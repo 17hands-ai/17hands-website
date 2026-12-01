@@ -47,6 +47,21 @@ export const pages: PageMeta[] = [
     answers: "Anastasia Blodgett's links: save her contact, book a call, request a free SEO and AEO website audit, custom websites and link-in-bio pages, AI automation, Digital Defenders workshops and community projects.",
     standalone: true,
   },
+  // Client bio pages hosted by 17hands.ai: standalone documents under public/bio/.
+  {
+    path: "/bio/kam",
+    title: "Kam Ayapova, Owner of The Tox Folsom",
+    description: "Kam Ayapova, owner of The Tox Folsom: save her contact, call, text or email, follow on Instagram, and find the studio on East Bidwell Street in Folsom, CA.",
+    answers: "Kam Ayapova's links: owner of The Tox Folsom, a lymphatic drainage and body sculpting studio in Folsom, CA. Save her contact, call, text, email, Instagram, the studio page and directions.",
+    standalone: true,
+  },
+  {
+    path: "/bio/max",
+    title: "Max Visockas, Owner of The Tox Folsom",
+    description: "Max Visockas, owner of The Tox Folsom: save his contact, call, text or email, follow on Instagram, and find the studio on East Bidwell Street in Folsom, CA.",
+    answers: "Max Visockas's links: owner of The Tox Folsom, a lymphatic drainage and body sculpting studio in Folsom, CA. Save his contact, call, text, email, Instagram, the studio page and directions.",
+    standalone: true,
+  },
   {
     path: "/digital-defenders",
     title: "Digital Defenders | Cybersecurity Workshops | 17hands.ai",
