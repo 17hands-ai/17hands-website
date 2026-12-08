@@ -31,6 +31,10 @@
       ]
     },
     {
+      "source": "/blodgetts2026(/.*)?",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+    },
+    {
       "source": "/bio-pages/start",
       "headers": [
         { "key": "Content-Security-Policy", "value": "frame-ancestors 'none'" },
