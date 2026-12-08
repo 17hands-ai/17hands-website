@@ -62,6 +62,14 @@ export const pages: PageMeta[] = [
     answers: "Max Visockas's links: owner of The Tox Folsom, a lymphatic drainage and body sculpting studio in Folsom, CA. Save his contact, call, text, email, Instagram, the studio page and directions.",
     standalone: true,
   },
+  // Family year-in-review, linked from the Christmas card QR code. Private: not indexed or listed.
+  {
+    path: "/blodgetts2026",
+    title: "The Blodgetts · 2026",
+    description: "The Blodgett family's 2026, coming together.",
+    standalone: true,
+    noindex: true,
+  },
   {
     path: "/digital-defenders",
     title: "Digital Defenders | Cybersecurity Workshops | 17hands.ai",
