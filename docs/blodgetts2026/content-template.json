@@ -1,0 +1,16 @@
+{
+  "year": 2026,
+  "title": "The Blodgetts' 2026",
+  "intro": "Opening paragraph. Leave a blank line between paragraphs.",
+  "cover": { "path": "2026/photos/cover.jpg", "alt": "What the photo shows" },
+  "highlights": [
+    { "when": "March", "title": "Highlight title", "text": "Two or three sentences.", "photo": { "path": "2026/photos/march.jpg", "alt": "What the photo shows" } },
+    { "when": "Summer", "title": "A highlight without a photo", "text": "Photos are optional." }
+  ],
+  "people": [
+    { "name": "Name", "tagline": "Age 9 · 3rd grade", "text": "Their year in a short paragraph.", "photo": { "path": "2026/photos/name.jpg", "alt": "Name smiling" }, "favorites": ["Lego", "Soccer"] }
+  ],
+  "closing": "A closing wish for the new year.",
+  "signoff": "With love, the Blodgetts",
+  "music": { "path": "2026/music/track.mp3", "title": "Track name", "credit": "Artist · license" }
+}

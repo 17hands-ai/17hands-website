@@ -165,6 +165,55 @@ function intakeDevApi(): Plugin {
   };
 }
 
+/**
+ * Serves /api/family/* from the Vite dev server with the same handlers Vercel runs (api/family/*.ts).
+ * Without Supabase keys in .env it uses sample content and the passcode "dev"; see server/family/config.ts.
+ */
+function familyDevApi(): Plugin {
+  return {
+    name: "family-dev-api",
+    apply: "serve",
+    configureServer(server) {
+      const env = { ...process.env, ...loadEnv(server.config.mode, server.config.root, "") };
+      type Memory = import("./server/family/memory-store").MemoryFamilyStore;
+      let memory: Memory | undefined;
+      server.middlewares.use(async (req, res, next) => {
+        const url = new URL(req.url ?? "/", `http://${req.headers.host}`);
+        if (!url.pathname.startsWith("/api/family/")) return next();
+        try {
+          const config = (await server.ssrLoadModule("/server/family/config.ts")) as typeof import("./server/family/config");
+          const handlers = (await server.ssrLoadModule("/server/family/handlers.ts")) as typeof import("./server/family/handlers");
+          const { MemoryFamilyStore } = (await server.ssrLoadModule("/server/family/memory-store.ts")) as typeof import("./server/family/memory-store");
+          memory ??= new MemoryFamilyStore();
+          const handler = {
+            "/api/family/unlock": handlers.handleUnlock,
+            "/api/family/content": handlers.handleContent,
+            "/api/family/note": handlers.handleNote,
+          }[url.pathname];
+          if (!handler) {
+            res.statusCode = 404;
+            return res.end("{}");
+          }
+          const chunks: Buffer[] = [];
+          for await (const chunk of req) chunks.push(chunk as Buffer);
+          const headers = new Headers();
+          for (const [name, value] of Object.entries(req.headers)) if (typeof value === "string") headers.set(name, value);
+          const request = new Request(url, { method: req.method, headers, body: req.method === "POST" ? Buffer.concat(chunks) : undefined });
+          const response = await handlers.guarded(handler, () => config.devFamilyDeps(env, [url.origin], memory!))(request);
+          response.headers.forEach((value, name) => res.setHeader(name, value));
+          res.statusCode = response.status;
+          res.end(await response.text());
+        } catch (error) {
+          server.ssrFixStacktrace(error as Error);
+          console.error(error);
+          res.statusCode = 500;
+          res.end(JSON.stringify({ ok: false, message: "Dev API error. See the terminal." }));
+        }
+      });
+    },
+  };
+}
+
 const EMPTY_ROOT = '<div id="root"></div>';
 
 /** Load src/entry-server.tsx through a throwaway Vite server so it gets the same aliases and JSX transform. */
@@ -287,7 +336,7 @@ function staticRoutes(): Plugin {
 
 export default defineConfig({
   base: process.env.BASE_PATH || "/",
-  plugins: [react(), tailwindcss(), staticRoutes(), intakeDevApi()],
+  plugins: [react(), tailwindcss(), staticRoutes(), intakeDevApi(), familyDevApi()],
   resolve: {
     alias: {
       "@": path.resolve(import.meta.dirname, "src"),

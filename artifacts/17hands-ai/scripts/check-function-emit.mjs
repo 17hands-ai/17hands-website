@@ -18,7 +18,7 @@ const parsed = ts.parseJsonConfigFileContent(config, ts.sys, root, undefined, cf
 const fmt = (d) => ts.flattenDiagnosticMessageText(d.messageText, "\n");
 parsed.errors.forEach((d) => console.log("config:", fmt(d)));
 const sources = (dir) => readdirSync(path.join(root, dir)).filter((f) => f.endsWith(".ts") && !f.endsWith(".test.ts")).map((f) => path.join(root, dir, f));
-const files = [...sources("api/bio-intake"), ...sources("server/intake"), path.join(root, "src/lib/intake/schema.ts")];
+const files = [...sources("api/bio-intake"), ...sources("server/intake"), path.join(root, "src/lib/intake/schema.ts"), ...sources("api/family"), ...sources("server/family")];
 const host = {
   getScriptFileNames: () => files, getScriptVersion: () => "1",
   getScriptSnapshot: (f) => ts.sys.fileExists(f) ? ts.ScriptSnapshot.fromString(ts.sys.readFile(f)) : undefined,
