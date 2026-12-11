@@ -44,6 +44,7 @@ const I18N = {
     hero_tagline:
       '“AI systems with a <span class="highlight-rosegold">human touch</span>.”',
     msoc_contact: "Email Anastasia",
+    msoc_book: "Book a call",
     save_hint:
       "This app's browser can't save contacts. Tap <strong>···</strong> at the top, choose <strong>Open in browser</strong>, then tap Save contact again.",
     msoc_save: "Save contact to phone",
@@ -95,6 +96,7 @@ const I18N = {
     hero_tagline:
       '«AI-системы с <span class="highlight-rosegold">человеческим теплом</span>».',
     msoc_contact: "Написать Анастасии",
+    msoc_book: "Записаться на звонок",
     save_hint:
       "Браузер этого приложения не умеет сохранять контакты. Нажмите <strong>···</strong> вверху, выберите <strong>Открыть в браузере</strong> и снова нажмите «Сохранить контакт».",
     msoc_save: "Сохранить контакт",
