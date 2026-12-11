@@ -262,15 +262,23 @@ export default function BioPages() {
                 <tr className="border-b border-white/15 text-sm text-[var(--brand-text-2)]">
                   <th scope="col" className="py-3 pr-4 font-medium"><span className="sr-only">Compared on</span></th>
                   <th scope="col" className="py-3 pr-4 font-medium">Link-in-bio apps</th>
-                  <th scope="col" className="py-3 font-medium rose-text">Your bio page</th>
+                  <th scope="col" className="py-3 px-4 font-semibold rose-text bg-[var(--brand-rose)]/20 border-x border-t border-[var(--brand-rose)]/60">
+                    Your page by 17hands
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/10">
-                {comparison.map(([row, apps, ours]) => (
+                {comparison.map(([row, apps, ours], i) => (
                   <tr key={row}>
                     <th scope="row" className="py-4 pr-4 font-semibold text-[var(--brand-text)] align-top">{row}</th>
                     <td className="py-4 pr-4 text-[var(--brand-text-2)] align-top">{apps}</td>
-                    <td className="py-4 text-[var(--brand-text)] align-top">{ours}</td>
+                    <td
+                      className={`py-4 px-4 font-medium text-[var(--brand-text)] align-top bg-[var(--brand-rose)]/[0.13] border-x border-[var(--brand-rose)]/60 ${
+                        i === comparison.length - 1 ? "border-b" : ""
+                      }`}
+                    >
+                      {ours}
+                    </td>
                   </tr>
                 ))}
               </tbody>
