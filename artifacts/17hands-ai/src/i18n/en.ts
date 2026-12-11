@@ -1,5 +1,5 @@
 /**
- * English copy for the translated routes (/, /packages, /faq, /contact) and the shared
+ * English copy for the translated routes (/, /ai-automation, /packages, /bio-pages, /faq, /contact) and the shared
  * header and footer. ru.ts and es.ts must match this shape exactly: `Content` is derived
  * from this object, so a missing key in a translation fails typecheck.
  *
@@ -417,6 +417,135 @@ export const en = {
     eyebrow: "Contact",
     title: "Let's talk about your business.",
     body: "Book a call and tell me how your business works, what worries you and where your team gets stuck. We'll look for a practical place to start.",
+  },
+  /** /bio-pages. {price} and {spots} are filled from lib/site.ts. */
+  bio: {
+    hero: {
+      eyebrow: "Bio pages for small businesses",
+      title: "Not a Linktree. ",
+      accent: "A page that turns followers into clients.",
+      body: "One page behind your Instagram and LinkedIn bio, your business card and your QR code. Built on your brand and your domain, so people can save your contact, book you or send an inquiry in one tap. And you see exactly what it brings in.",
+      foundingLabel: "Founding rate:",
+      founding: "{price} flat for the first {spots} clients.",
+      cta: "Book a 15-minute call",
+      example: "See a live example",
+    },
+    converts: {
+      eyebrow: "Why it works",
+      title: "It doesn't invent traffic. It turns the visitors you already get into contacts.",
+      body: "People already tap the link in your bio, scan your card and look you up. A list of links sends them somewhere else. Your page gives them a reason and a way to reach you.",
+      items: [
+        { name: "Saved to their phone", body: "One tap adds you to their contacts with your name, number, email and booking link. Next time they need you, you're already there." },
+        { name: "One tap to call, text, email or book", body: "No hunting for a contact page. The actions that bring you business sit at the top, in the order that matters to you." },
+        { name: "Leads land in your inbox", body: "A short contact form sends each inquiry straight to your email, so a late-night visitor doesn't slip away." },
+        { name: "Found on Google and in AI answers", body: "Your page tells search engines and assistants like ChatGPT who you are, what you do and where you work." },
+      ],
+    },
+    roi: {
+      eyebrow: "The math",
+      title: "One new client pays for it.",
+      body: "Before we start, I ask how many inquiries you get from social media in a normal month. Thirty days after launch we compare. You see exactly what the page did.",
+      dashboardTitle: "What your dashboard shows",
+      metrics: [
+        "Page views, and where visitors came from: Instagram, LinkedIn, a QR code or Google",
+        "Clicks on each link, so you know what people actually want",
+        "Contact saves, calls, texts and emails tapped",
+        "Form inquiries and booking clicks",
+      ],
+      caption: "What one new client is worth, by type of business",
+      colBusiness: "Business",
+      colWorth: "One new client is worth",
+      colPayback: "On a {price} page",
+      rows: [
+        ["Realtor", "One closing, about $10,000 in commission", "Pays for the page about 50 times"],
+        ["Salon or med spa", "One regular client, $500 to $1,500 a year", "Pays for the page in the first visit or two"],
+        ["Coach or consultant", "One client, $1,000 to $5,000", "One discovery call that converts"],
+      ],
+      note: "Typical values, not a promise. Results depend on the traffic you already have, which is why we measure.",
+    },
+    pricing: {
+      eyebrow: "Founding rate · first {spots} clients",
+      title: " flat. Everything you need to start getting leads.",
+      body: "Founding clients get this rate in exchange for letting me show their page as an example, a short testimonial and sharing their 30-day numbers. The price goes up after the first {spots}.",
+      includedTitle: "What's included",
+      included: [
+        "One mobile-first page on your existing brand: your logo, colors and fonts",
+        "Up to 8 links, ordered by what brings you business",
+        "Contact card with save to phone, plus tap to call, text and email",
+        "Your booking link: Calendly, cal.com, Square or similar",
+        "One contact form that sends inquiries to your email",
+        "A share image, so your link looks good when posted",
+        "Search basics: title, description and business details for Google and AI assistants",
+        "A QR code for print, cards and events",
+        "Your own domain connected, or a free subdomain",
+        "Analytics dashboard and a 30-day results summary",
+        "One round of revisions, delivered in 5 business days",
+      ],
+      provideTitle: "What you send me",
+      provide: [
+        "A headshot or photo",
+        "Your logo, if you have one",
+        "The links you want on the page",
+        "Phone, email and booking link",
+        "Two or three sentences about you",
+      ],
+      domain: "Your domain is about $12 a year, paid directly to the registrar, so it stays in your name.",
+      addOnsTitle: "Add when you need them",
+      addOns: [
+        ["Logo and brand kit", "+$150", "A simple logo, color palette and font pairing if you don't have them yet."],
+        ["Copywriting", "+$75", "We write your bio and link labels, not just polish them."],
+        ["Edit it yourself", "+$100", "Update links and text from a Google Sheet. No login, nothing new to learn."],
+        ["Care plan", "$15 to $25/mo", "Hosting, two small edits a month and a monthly results report."],
+      ],
+    },
+    compare: {
+      title: "Why not Linktree or Later?",
+      comparedOn: "Compared on",
+      apps: "Link-in-bio apps",
+      ours: "Your page by 17hands",
+      rows: [
+        ["Who builds it", "You fill in a template", "Designed around your business"],
+        ["Where it lives", "Their platform and their address", "Your own domain"],
+        ["Cost", "$5 to $80 a month, every month", "{price} once, optional care plan"],
+        ["Save contact to phone", "Not offered", "Built in"],
+        ["Google and AI visibility", "Title and description", "Full business details"],
+        ["If you stop paying", "The page goes with the plan", "The page is yours"],
+        ["Tracking on your page", "Platform cookies, plus ad pixels you're encouraged to add", "No third-party ad trackers or marketing cookies"],
+        ["Your visitors' details", "Stored on their platform, under their privacy policy", "Sent to your inbox. Never sold or shared"],
+        ["Branding", "Their logo on free plans", "Only yours"],
+        ["The price of free", "Paid for with your audience's attention and data", "You pay once. Your visitors aren't the product"],
+      ],
+      note: "Every page runs on the same tested engine, so it's fast and secure. What's different is everything people see: your brand, your words, and the parts your business needs, like a license number and service areas for a realtor, or services and booking for a salon.",
+    },
+    privacy: {
+      eyebrow: "Privacy first",
+      title: "Your brand. Your connections. ",
+      accent: "Your data.",
+      body: "Unlike conventional digital networking platforms, 17hands.ai provides privacy-first, custom-branded digital business cards designed around your business.",
+      items: [
+        "No third-party advertising trackers by default.",
+        "No marketing cookies on your business card.",
+        "No selling of your customer contact information.",
+        "Optional, privacy-conscious business analytics.",
+        "Access to and export of your collected leads.",
+        "Your branding, without unnecessary third-party branding.",
+      ],
+      closing: "We believe privacy should be a standard feature, not a premium upgrade.",
+    },
+    how: {
+      title: "How it works",
+      steps: [
+        ["Book a call", "15 minutes on who you serve and what a good lead looks like for you."],
+        ["Send your content", "A short checklist: photo, logo, links and a few sentences."],
+        ["Review your page", "You get a preview link and one round of changes."],
+        ["Go live and measure", "We connect your domain, and after 30 days you get your numbers."],
+      ],
+      alreadyBooked: "Already booked? Send your details",
+    },
+    cta: {
+      title: "Claim a founding spot.",
+      body: "{price} flat for the first {spots} clients. Book a short call and we'll see if it's a fit.",
+    },
   },
 };
 
