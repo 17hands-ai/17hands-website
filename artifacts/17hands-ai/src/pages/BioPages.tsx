@@ -72,6 +72,19 @@ const comparison = [
   ["Save contact to phone", "Not offered", "Built in"],
   ["Google and AI visibility", "Title and description", "Full business details"],
   ["If you stop paying", "The page goes with the plan", "The page is yours"],
+  ["Tracking on your page", "Platform cookies, plus ad pixels you're encouraged to add", "No third-party ad trackers or marketing cookies"],
+  ["Your visitors' details", "Stored on their platform, under their privacy policy", "Sent to your inbox. Never sold or shared"],
+  ["Branding", "Their logo on free plans", "Only yours"],
+  ["The price of free", "Paid for with your audience's attention and data", "You pay once. Your visitors aren't the product"],
+];
+
+const privacy = [
+  "No third-party advertising trackers by default.",
+  "No marketing cookies on your business card.",
+  "No selling of your customer contact information.",
+  "Optional, privacy-conscious business analytics.",
+  "Access to and export of your collected leads.",
+  "Your branding, without unnecessary third-party branding.",
 ];
 
 const steps = [
@@ -268,6 +281,32 @@ export default function BioPages() {
             see: your brand, your words, and the parts your business needs, like a license number and service areas for
             a realtor, or services and booking for a salon.
           </p>
+
+          <div className="mt-16 grid lg:grid-cols-[1fr_1.1fr] gap-10 lg:gap-16 border-t border-[var(--brand-rose)]/40 pt-12">
+            <div className="reveal">
+              <p className="eyebrow mb-4">Privacy first</p>
+              <h3 id="privacy-title" className="display text-2xl md:text-3xl text-[var(--brand-text)] mb-6">
+                Your brand. Your connections. <span className="rose-text">Your data.</span>
+              </h3>
+              <p className="text-lg text-[var(--brand-text-2)] leading-relaxed">
+                Unlike conventional digital networking platforms, 17hands.ai provides privacy-first, custom-branded
+                digital business cards designed around your business.
+              </p>
+            </div>
+            <div className="reveal">
+              <ul aria-labelledby="privacy-title" className="space-y-4 mb-8">
+                {privacy.map((item) => (
+                  <li key={item} className="flex gap-3 text-[var(--brand-text)] leading-relaxed">
+                    <Check size={18} className="mt-1 shrink-0 text-[var(--brand-rose)]" aria-hidden="true" />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+              <p className="rose-text text-lg font-semibold leading-relaxed">
+                We believe privacy should be a standard feature, not a premium upgrade.
+              </p>
+            </div>
+          </div>
         </div>
       </section>
 
