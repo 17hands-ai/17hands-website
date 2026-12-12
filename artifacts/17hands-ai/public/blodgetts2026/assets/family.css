@@ -111,9 +111,6 @@ input:focus, textarea:focus { outline: none; border-color: var(--rose); box-shad
 .hero__year { font: 700 clamp(4.5rem, 20vw, 9rem)/0.9 var(--serif); color: transparent; -webkit-text-stroke: 1.5px var(--rose); }
 .hero__title { font-size: clamp(2.2rem, 7vw, 3.6rem); margin-top: 0.5rem; }
 .hero__intro { margin: 1.25rem auto 0; font-size: 1.15rem; }
-.hero__cover { margin-top: 2.5rem; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--rose-soft); }
-.hero__cover img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
-@media (min-width: 48rem) { .hero__cover img { aspect-ratio: 16 / 9; } }
 
 /* Highlights: a rose-gold thread with a node at each moment. */
 .highlights { list-style: none; margin: 2.5rem 0 0; padding: 0 0 0 1.75rem; position: relative; }
@@ -132,14 +129,6 @@ input:focus, textarea:focus { outline: none; border-color: var(--rose); box-shad
   .highlight--photo:nth-child(even) .highlight__photo { order: -1; }
 }
 
-/* People */
-.people { display: grid; gap: 1.25rem; margin-top: 2.5rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); }
-.person { background: linear-gradient(180deg, var(--surface-2), var(--surface)); border: 1px solid rgba(224, 167, 134, 0.18); border-radius: var(--radius); padding: 1.75rem 1.5rem; text-align: center; }
-.person__photo { width: 8.5rem; height: 8.5rem; margin: 0 auto 1.25rem; border-radius: 50%; overflow: hidden; border: 2px solid var(--rose); padding: 3px; background: var(--canvas); }
-.person__photo img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
-.person__name { font-size: 1.5rem; }
-.person__tagline { color: var(--rose); font-size: 0.9rem; margin-top: 0.25rem; }
-.person__text { color: var(--text-2); margin-top: 0.9rem; text-align: left; }
 .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem; list-style: none; padding: 0; margin: 1.1rem 0 0; }
 .chips li { font-size: 0.8125rem; color: var(--text-2); border: 1px solid var(--rose-soft); border-radius: 999px; padding: 0.3rem 0.7rem; }
 
@@ -171,3 +160,112 @@ footer b { color: var(--rose); font-weight: 600; }
   .reveal { opacity: 0; transform: translateY(14px); transition: opacity 0.7s ease, transform 0.7s ease; }
   .reveal.is-visible { opacity: 1; transform: none; }
 }
+
+/* ---------- Painted tree ---------- */
+.tree { max-width: 40rem; text-align: center; padding-top: clamp(2rem, 6vw, 3.5rem); }
+.tree__stage { position: relative; width: 100%; aspect-ratio: 1000 / 1170; margin: 0 auto; touch-action: manipulation; }
+.tree__canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.tree__ornaments { position: absolute; inset: 0; }
+.tree__brush { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; z-index: 3; will-change: transform; }
+/* The bristle tip is at the svg's bottom-left, so it sits on the paint point. */
+.tree__brush svg { position: absolute; left: -14px; bottom: -8px; width: clamp(56px, 15vw, 92px); height: auto; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45)); }
+.tree__hint { color: var(--muted); font-size: 0.95rem; margin-top: 1.25rem; opacity: 0; transition: opacity 0.6s ease 0.8s; }
+.tree__hint.is-visible { opacity: 1; }
+.tree__replay {
+  appearance: none; cursor: pointer; background: none; border: 1px solid var(--rose-soft); color: var(--text-2);
+  font: 600 0.875rem/1 var(--sans); border-radius: 999px; padding: 0.6rem 1rem; margin-top: 0.9rem;
+}
+.tree__replay:hover { border-color: var(--rose); color: var(--text); }
+
+/* ---------- Ornaments ---------- */
+.ornament {
+  position: absolute; aspect-ratio: 1; padding: 0; border: 0; background: none; cursor: pointer;
+  color: inherit; font: inherit; border-radius: 50%;
+  transform-origin: 50% -30%;
+  transform: scale(0.2) translateY(-20px); opacity: 0;
+  transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease;
+  z-index: 2;
+}
+.ornament.is-hung { transform: none; opacity: 1; }
+/* The string it hangs from. */
+.ornament::before {
+  content: ""; position: absolute; left: 50%; bottom: 100%; width: 1.5px; height: 34%;
+  background: linear-gradient(transparent, var(--rose)); transform: translateX(-50%);
+}
+.ornament__cap {
+  position: absolute; left: 50%; top: -9%; width: 26%; height: 14%; transform: translateX(-50%);
+  border-radius: 3px 3px 2px 2px;
+  background: linear-gradient(90deg, #8e5f45, #f3cdb4 45%, #c98b69 70%, #8e5f45);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+.ornament__face {
+  position: absolute; inset: 0; border-radius: 50%; overflow: hidden;
+  border: clamp(2px, 0.7vw, 4px) solid var(--rose);
+  background: radial-gradient(circle at 32% 28%, #a86ad8, #7928ca 45%, #3d1466);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.45), inset 0 0 0 2px rgba(255, 255, 255, 0.08);
+  display: grid; place-items: center;
+}
+.ornament__face img { width: 100%; height: 100%; object-fit: cover; }
+/* Glass shine over the photo. */
+.ornament__face::after {
+  content: ""; position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0) 32%),
+              radial-gradient(circle at 70% 85%, rgba(0, 0, 0, 0.28), transparent 55%);
+}
+.ornament__initials { font: 700 clamp(1rem, 4vw, 1.6rem)/1 var(--serif); color: var(--text); }
+.ornament__name {
+  position: absolute; left: 50%; top: 100%; transform: translate(-50%, 0.35rem); white-space: nowrap;
+  font: 600 clamp(0.62rem, 2.2vw, 0.78rem)/1 var(--sans); color: var(--text);
+  background: rgba(19, 9, 30, 0.85); border: 1px solid var(--rose-soft); border-radius: 999px; padding: 0.22rem 0.5rem;
+  pointer-events: none;
+}
+.ornament--family .ornament__face { border-width: clamp(3px, 1vw, 6px); box-shadow: 0 0 0 clamp(3px, 0.8vw, 6px) rgba(224, 167, 134, 0.25), 0 12px 28px rgba(0, 0, 0, 0.5); }
+.ornament--family .ornament__name { font-size: clamp(0.75rem, 2.6vw, 0.9rem); }
+.ornament:focus-visible { outline: none; }
+.ornament:focus-visible .ornament__face { outline: 3px solid var(--text); outline-offset: 3px; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .ornament.is-hung:hover { animation: sway 1.2s ease-in-out; }
+}
+@keyframes sway {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(7deg); }
+  60% { transform: rotate(-5deg); }
+  80% { transform: rotate(2deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ornament { transition: none; }
+  .tree__hint { transition: none; }
+}
+
+/* ---------- Story dialog ---------- */
+.story {
+  width: min(36rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); padding: 0;
+  border: 1px solid var(--rose-soft); border-radius: 22px; color: var(--text);
+  background: linear-gradient(180deg, var(--surface-2), var(--surface));
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+  overflow: auto; overscroll-behavior: contain;
+}
+.story::backdrop { background: rgba(8, 4, 14, 0.72); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+.story[open] { animation: rise 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+@keyframes rise { from { opacity: 0; transform: translateY(18px) scale(0.98); } }
+@media (prefers-reduced-motion: reduce) { .story[open] { animation: none; } }
+.story__close {
+  position: sticky; top: 0.75rem; float: right; margin: 0.75rem 0.75rem 0 0; z-index: 1;
+  width: 2.5rem; height: 2.5rem; border-radius: 50%; cursor: pointer;
+  background: rgba(19, 9, 30, 0.85); color: var(--text); border: 1px solid var(--rose-soft);
+  font: 400 1.6rem/1 var(--sans);
+}
+.story__close:hover { border-color: var(--rose); }
+.story__body { padding: 2rem 1.75rem 2.25rem; text-align: center; }
+.story__portrait {
+  width: min(13rem, 55vw); aspect-ratio: 1; margin: 0.5rem auto 1.25rem; border-radius: 50%; overflow: hidden;
+  border: 4px solid var(--rose); padding: 4px; background: var(--canvas);
+}
+.story__portrait img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.story__portrait--initials { display: grid; place-items: center; font: 700 3rem/1 var(--serif); background: radial-gradient(circle at 32% 28%, #a86ad8, #7928ca 45%, #3d1466); }
+.story__cover { margin: 1.5rem 0 1.5rem; border-radius: 16px; overflow: hidden; border: 1px solid var(--rose-soft); }
+.story__cover img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.story__title { font-size: clamp(1.7rem, 6vw, 2.2rem); }
+.story__tagline { color: var(--rose); margin-top: 0.3rem; }
+.story__text { margin: 1rem auto 0; text-align: left; }
+.story__more { margin-top: 1.5rem; }

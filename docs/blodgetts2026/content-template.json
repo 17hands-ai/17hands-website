@@ -2,7 +2,8 @@
   "year": 2026,
   "title": "The Blodgetts' 2026",
   "intro": "Opening paragraph. Leave a blank line between paragraphs.",
-  "cover": { "path": "2026/photos/cover.jpg", "alt": "What the photo shows" },
+  "cover": { "path": "2026/photos/family.jpg", "alt": "The five of us together" },
+  "together": { "title": "Our year together", "text": "What the large family ornament opens: the year as a family." },
   "highlights": [
     { "when": "March", "title": "Highlight title", "text": "Two or three sentences.", "photo": { "path": "2026/photos/march.jpg", "alt": "What the photo shows" } },
     { "when": "Summer", "title": "A highlight without a photo", "text": "Photos are optional." }

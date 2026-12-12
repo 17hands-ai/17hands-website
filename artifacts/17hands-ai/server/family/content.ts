@@ -18,6 +18,7 @@ export interface RecapHighlight {
   photo?: RecapPhoto;
 }
 
+/** Each person hangs on the tree as an ornament with their face; tapping it opens their year. */
 export interface RecapPerson {
   name: string;
   /** e.g. "Age 9" or "Mom". */
@@ -32,7 +33,10 @@ export interface RecapContent {
   year: number;
   title: string;
   intro: string;
+  /** The family group photo, shown in the large ornament on the tree. */
   cover?: RecapPhoto;
+  /** What the large family ornament opens: the year as a family. */
+  together?: { title?: string; text: string };
   highlights: RecapHighlight[];
   people: RecapPerson[];
   closing?: string;
@@ -70,6 +74,7 @@ export function signContent(content: RecapContent, urls: Record<string, string>)
     title: content.title,
     intro: content.intro,
     cover: photo(content.cover),
+    together: content.together,
     highlights: content.highlights.map((h) => ({ ...h, photo: photo(h.photo) })),
     people: content.people.map((p) => ({ ...p, photo: photo(p.photo) })),
     closing: content.closing,
