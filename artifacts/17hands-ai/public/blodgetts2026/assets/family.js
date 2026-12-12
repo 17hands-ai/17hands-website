@@ -119,16 +119,16 @@
     }
 
     // Hero
-    const cover = image(content.cover, "(min-width: 64rem) 64rem, 100vw");
-    if (cover) cover.loading = "eager";
     recap.append(
       el("header", { class: "hero" }, [
         el("p", { class: "hero__year", "aria-hidden": "true", text: String(content.year || 2026) }),
         el("h1", { class: "hero__title", text: content.title }),
         paragraphs(content.intro, "prose hero__intro"),
-        cover && el("figure", { class: "hero__cover" }, cover),
       ]),
     );
+
+    // The painted tree, with an ornament for the family and one for each person.
+    recap.append(treeScene(content));
 
     // Highlights
     if (content.highlights && content.highlights.length) {
@@ -155,32 +155,6 @@
       );
     }
 
-    // People
-    if (content.people && content.people.length) {
-      recap.append(
-        el("section", { class: "section", "aria-labelledby": "people-title" }, [
-          el("p", { class: "eyebrow", text: "Who we are this year" }),
-          el("h2", { class: "section__title", id: "people-title", text: "The family" }),
-          el(
-            "div",
-            { class: "people" },
-            content.people.map((p) => {
-              const photo = image(p.photo, "136px");
-              return el("article", { class: "person reveal" }, [
-                photo && el("div", { class: "person__photo" }, photo),
-                el("h3", { class: "person__name", text: p.name }),
-                p.tagline && el("p", { class: "person__tagline", text: p.tagline }),
-                paragraphs(p.text, "person__text"),
-                p.favorites && p.favorites.length
-                  ? el("ul", { class: "chips", "aria-label": `${p.name}'s favorites` }, p.favorites.map((f) => el("li", { text: f })))
-                  : null,
-              ]);
-            }),
-          ),
-        ]),
-      );
-    }
-
     // Closing
     if (content.closing || content.signoff) {
       recap.append(
@@ -195,7 +169,174 @@
     recap.append(el("footer", {}, el("a", { href: "/" }, ["Made with love · ", el("b", { text: "17hands.ai" })])));
 
     setupMusic(content.music);
+    startTree();
     setupReveal();
+  }
+
+  /* ---------- Painted tree and ornaments ---------- */
+
+  // Ornament centres and radii in the tree's 1000 x 1170 drawing space.
+  const FAMILY_SPOT = { x: 500, y: 636, r: 112 };
+  const PERSON_SPOTS = [
+    { x: 398, y: 392, r: 58 },
+    { x: 626, y: 418, r: 58 },
+    { x: 286, y: 772, r: 60 },
+    { x: 714, y: 792, r: 60 },
+    { x: 500, y: 912, r: 60 },
+    { x: 340, y: 560, r: 50 },
+    { x: 668, y: 590, r: 50 },
+    { x: 650, y: 965, r: 50 },
+  ];
+
+  let startTree = () => {};
+
+  const initials = (name) =>
+    String(name || "?")
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((w) => w[0].toUpperCase())
+      .join("");
+
+  function ornament(spot, { label, name, photo, big, onOpen }) {
+    const face = photo && photo.src
+      ? el("img", { src: photo.src, alt: "", loading: "lazy", decoding: "async" })
+      : el("span", { class: "ornament__initials", text: initials(name) });
+    const button = el("button", { type: "button", class: `ornament${big ? " ornament--family" : ""}`, "aria-label": label }, [
+      el("span", { class: "ornament__cap", "aria-hidden": "true" }),
+      el("span", { class: "ornament__face" }, face),
+      el("span", { class: "ornament__name", "aria-hidden": "true", text: name }),
+    ]);
+    const W = window.PaintedTree.WIDTH;
+    const H = window.PaintedTree.HEIGHT;
+    button.style.left = `${((spot.x - spot.r) / W) * 100}%`;
+    button.style.top = `${((spot.y - spot.r) / H) * 100}%`;
+    button.style.width = `${((spot.r * 2) / W) * 100}%`;
+    button.addEventListener("click", onOpen);
+    return button;
+  }
+
+  function treeScene(content) {
+    const canvas = el("canvas", { class: "tree__canvas", "aria-hidden": "true" });
+    const brush = el("div", { class: "tree__brush", "aria-hidden": "true", hidden: true });
+    brush.innerHTML =
+      '<svg viewBox="0 0 64 160" width="64" height="160"><path d="M14 150c-6-10-4-26 4-36l14-4c8 10 8 28 0 38-6 6-14 8-18 2z" fill="#2f7a4f"/><path d="M18 114l14-4 2-12-16 4z" fill="#cfd3de"/><rect x="20" y="10" width="12" height="92" rx="6" transform="rotate(4 26 56)" fill="#7928ca"/><circle cx="27" cy="20" r="3" fill="#e0a786"/></svg>';
+    const ornaments = el("div", { class: "tree__ornaments" });
+    const stage = el("div", { class: "tree__stage" }, [canvas, ornaments, brush]);
+    const replay = el("button", { type: "button", class: "tree__replay", hidden: true, text: "Paint it again" });
+    const hint = el("p", { class: "tree__hint", text: "Tap an ornament to open each of our years." });
+
+    ornaments.append(
+      ornament(FAMILY_SPOT, {
+        big: true,
+        name: "All of us",
+        label: "Open our year together",
+        photo: content.cover,
+        onOpen: () => openStory(familyStory(content)),
+      }),
+    );
+    (content.people || []).slice(0, PERSON_SPOTS.length).forEach((person, i) => {
+      ornaments.append(
+        ornament(PERSON_SPOTS[i], {
+          name: person.name,
+          label: `Open ${person.name}'s year`,
+          photo: person.photo,
+          onOpen: () => openStory(personStory(person)),
+        }),
+      );
+    });
+
+    const hang = () => {
+      [...ornaments.children].forEach((node, i) => {
+        node.style.transitionDelay = reduceMotion ? "0ms" : `${i * 160}ms`;
+        node.classList.add("is-hung");
+      });
+      hint.classList.add("is-visible");
+      replay.hidden = false;
+    };
+    const unhang = () => {
+      [...ornaments.children].forEach((node) => {
+        node.style.transitionDelay = "0ms";
+        node.classList.remove("is-hung");
+      });
+      hint.classList.remove("is-visible");
+      replay.hidden = true;
+    };
+
+    startTree = () => {
+      const tree = window.PaintedTree.create(canvas, brush, { onStart: unhang, onDone: hang });
+      // Tapping the tree while it paints skips to the finished tree.
+      stage.addEventListener("click", (event) => {
+        if (!tree.done && !event.target.closest(".ornament")) tree.finish();
+      });
+      replay.addEventListener("click", () => tree.play());
+      // Paint once the tree is on screen, so nobody misses it.
+      if ("IntersectionObserver" in window) {
+        const seen = new IntersectionObserver((entries) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            seen.disconnect();
+            tree.play();
+          }
+        }, { threshold: 0.35 });
+        seen.observe(stage);
+      } else tree.play();
+    };
+
+    return el("section", { class: "section tree", "aria-labelledby": "tree-title" }, [
+      el("h2", { class: "sr-only", id: "tree-title", text: "Our tree" }),
+      stage,
+      hint,
+      replay,
+    ]);
+  }
+
+  /* ---------- Story dialog ---------- */
+
+  let dialog;
+  function openStory(body) {
+    if (!dialog) {
+      dialog = el("dialog", { class: "story", "aria-labelledby": "story-title" });
+      dialog.addEventListener("click", (event) => {
+        if (event.target === dialog) dialog.close();
+      });
+      document.body.append(dialog);
+    }
+    const close = el("button", { type: "button", class: "story__close", "aria-label": "Close" });
+    close.textContent = "\u00d7";
+    close.addEventListener("click", () => dialog.close());
+    dialog.replaceChildren(close, body);
+    dialog.showModal();
+    dialog.scrollTop = 0;
+  }
+
+  function personStory(person) {
+    const photo = image(person.photo, "(min-width: 40rem) 18rem, 60vw");
+    return el("article", { class: "story__body" }, [
+      photo ? el("div", { class: "story__portrait" }, photo) : el("div", { class: "story__portrait story__portrait--initials", text: initials(person.name) }),
+      el("h2", { class: "story__title", id: "story-title", text: person.name }),
+      person.tagline && el("p", { class: "story__tagline", text: person.tagline }),
+      paragraphs(person.text, "prose story__text"),
+      person.favorites && person.favorites.length
+        ? el("ul", { class: "chips", "aria-label": `${person.name}'s favorites` }, person.favorites.map((f) => el("li", { text: f })))
+        : null,
+    ]);
+  }
+
+  function familyStory(content) {
+    const photo = image(content.cover, "(min-width: 40rem) 36rem, 90vw");
+    const together = content.together || {};
+    const toHighlights = el("button", { type: "button", class: "button story__more", text: "See our highlights" });
+    toHighlights.addEventListener("click", () => {
+      dialog.close();
+      const target = document.getElementById("highlights-title");
+      if (target) target.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+    });
+    return el("article", { class: "story__body" }, [
+      photo && el("div", { class: "story__cover" }, photo),
+      el("h2", { class: "story__title", id: "story-title", text: together.title || "Our year together" }),
+      paragraphs(together.text || content.intro, "prose story__text"),
+      content.highlights && content.highlights.length ? toHighlights : null,
+    ]);
   }
 
   /* ---------- Notes ---------- */

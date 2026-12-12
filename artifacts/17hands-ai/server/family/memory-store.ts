@@ -23,10 +23,16 @@ export const SAMPLE_CONTENT: RecapContent = {
     { when: "Summer", title: "The big trip", text: "Where you went and the one story everyone still tells.", photo: { path: "sample/h3", alt: "Placeholder photo" } },
     { when: "Fall", title: "A highlight without a photo", text: "Highlights work without a photo too." },
   ],
+  together: {
+    title: "Our year together",
+    text: "Sample text. What 2026 was like for all of you as a family: the routines, the trips, the inside jokes.\n\nA second paragraph works too.",
+  },
   people: [
     { name: "Person one", tagline: "Tagline", text: "A short paragraph on their year.", photo: { path: "sample/p1", alt: "Placeholder portrait" }, favorites: ["Favorite thing", "Another one"] },
     { name: "Person two", tagline: "Tagline", text: "A short paragraph on their year.", photo: { path: "sample/p2", alt: "Placeholder portrait" }, favorites: ["Favorite thing"] },
     { name: "Person three", tagline: "Tagline", text: "A short paragraph on their year.", photo: { path: "sample/p3", alt: "Placeholder portrait" } },
+    { name: "Person four", tagline: "Tagline", text: "A short paragraph on their year.", photo: { path: "sample/p4", alt: "Placeholder portrait" } },
+    { name: "Person five", tagline: "Tagline", text: "A short paragraph on their year. No photo yet, so the ornament shows initials." },
   ],
   closing: "Sample text. A closing wish for the new year.",
   signoff: "With love, the Blodgetts",
@@ -40,6 +46,7 @@ const SAMPLE_MEDIA: Record<string, string> = {
   "sample/p1": placeholder("Portrait", 300),
   "sample/p2": placeholder("Portrait", 330),
   "sample/p3": placeholder("Portrait", 260),
+  "sample/p4": placeholder("Portrait", 200),
 };
 
 export class MemoryFamilyStore implements FamilyStore {
