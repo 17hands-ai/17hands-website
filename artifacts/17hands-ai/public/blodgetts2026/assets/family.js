@@ -105,16 +105,17 @@
 
   function render(content) {
     recap.replaceChildren();
+    // Before the recap is uploaded, still paint the tree, just without ornaments.
     if (!content) {
       recap.append(
-        el("section", { class: "empty" }, [
-          el("div", {}, [
-            el("p", { class: "hero__year", "aria-hidden": "true", text: "2026" }),
-            el("h1", { class: "hero__title", text: "The Blodgetts' year in review" }),
-            el("p", { class: "prose empty__text", text: "We're putting it together. Check back soon." }),
-          ]),
+        el("header", { class: "hero" }, [
+          el("p", { class: "hero__year", "aria-hidden": "true", text: "2026" }),
+          el("h1", { class: "hero__title", text: "The Blodgetts' year in review" }),
+          el("p", { class: "prose hero__intro", text: "We're putting it together. Check back soon for our ornaments." }),
         ]),
+        treeScene(null),
       );
+      startTree();
       return;
     }
 
@@ -224,27 +225,32 @@
     const ornaments = el("div", { class: "tree__ornaments" });
     const stage = el("div", { class: "tree__stage" }, [canvas, ornaments, brush]);
     const replay = el("button", { type: "button", class: "tree__replay", hidden: true, text: "Paint it again" });
-    const hint = el("p", { class: "tree__hint", text: "Tap an ornament to open each of our years." });
+    const hint = el("p", {
+      class: "tree__hint",
+      text: content ? "Tap an ornament to open each of our years." : "Our ornaments are on their way.",
+    });
 
-    ornaments.append(
-      ornament(FAMILY_SPOT, {
-        big: true,
-        name: "All of us",
-        label: "Open our year together",
-        photo: content.cover,
-        onOpen: () => openStory(familyStory(content)),
-      }),
-    );
-    (content.people || []).slice(0, PERSON_SPOTS.length).forEach((person, i) => {
+    if (content) {
       ornaments.append(
-        ornament(PERSON_SPOTS[i], {
-          name: person.name,
-          label: `Open ${person.name}'s year`,
-          photo: person.photo,
-          onOpen: () => openStory(personStory(person)),
+        ornament(FAMILY_SPOT, {
+          big: true,
+          name: "All of us",
+          label: "Open our year together",
+          photo: content.cover,
+          onOpen: () => openStory(familyStory(content)),
         }),
       );
-    });
+      (content.people || []).slice(0, PERSON_SPOTS.length).forEach((person, i) => {
+        ornaments.append(
+          ornament(PERSON_SPOTS[i], {
+            name: person.name,
+            label: `Open ${person.name}'s year`,
+            photo: person.photo,
+            onOpen: () => openStory(personStory(person)),
+          }),
+        );
+      });
+    }
 
     const hang = () => {
       [...ornaments.children].forEach((node, i) => {
