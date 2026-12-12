@@ -270,14 +270,16 @@
         if (!tree.done && !event.target.closest(".ornament")) tree.finish();
       });
       replay.addEventListener("click", () => tree.play());
-      // Paint once the tree is on screen, so nobody misses it.
+      // Paint once the tree's top has scrolled a quarter of the way up the screen, so nobody misses
+      // it. A margin rather than a visibility ratio, because a ratio can be unreachable when the
+      // tree is taller than a short (e.g. landscape phone) viewport.
       if ("IntersectionObserver" in window) {
         const seen = new IntersectionObserver((entries) => {
           if (entries.some((e) => e.isIntersecting)) {
             seen.disconnect();
             tree.play();
           }
-        }, { threshold: 0.35 });
+        }, { rootMargin: "0px 0px -25% 0px", threshold: 0 });
         seen.observe(stage);
       } else tree.play();
     };
