@@ -66,7 +66,7 @@ export const pages: PageMeta[] = [
   {
     path: "/blodgetts2026",
     title: "The Blodgetts · 2026",
-    description: "The Blodgett family's 2026, coming together.",
+    description: "The Blodgett family's 2026.",
     standalone: true,
     noindex: true,
   },
