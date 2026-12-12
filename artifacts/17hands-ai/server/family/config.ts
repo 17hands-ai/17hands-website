@@ -29,14 +29,15 @@ let cached: FamilyDeps | undefined;
 
 export function familyDeps(env: Env = process.env): FamilyDeps {
   if (cached) return cached;
-  const missing = ["SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY", "FAMILY_PASSCODE", "FAMILY_SIGNING_SECRET"].filter((name) => !env[name]);
+  // Its own Supabase project, never the bio-intake one, so family and client data stay apart.
+  const missing = ["FAMILY_SUPABASE_URL", "FAMILY_SUPABASE_SERVICE_ROLE_KEY", "FAMILY_PASSCODE", "FAMILY_SIGNING_SECRET"].filter((name) => !env[name]);
   if (missing.length) throw new Error(`family recap is not configured. Missing: ${missing.join(", ")}`);
   if (env.FAMILY_SIGNING_SECRET!.length < 32) throw new Error("FAMILY_SIGNING_SECRET must be at least 32 characters.");
   const deploymentOrigins = [env.VERCEL_URL, env.VERCEL_BRANCH_URL].filter(Boolean).map((host) => `https://${host}`);
   // Note emails are optional: they reuse the site's Resend sender when FAMILY_NOTIFY_EMAIL is set.
   const canEmail = Boolean(env.RESEND_API_KEY && env.INTAKE_EMAIL_FROM && env.FAMILY_NOTIFY_EMAIL);
   cached = {
-    store: supabaseFamilyStore({ url: env.SUPABASE_URL!, serviceKey: env.SUPABASE_SERVICE_ROLE_KEY!, bucket: env.FAMILY_BUCKET || undefined }),
+    store: supabaseFamilyStore({ url: env.FAMILY_SUPABASE_URL!, serviceKey: env.FAMILY_SUPABASE_SERVICE_ROLE_KEY!, bucket: env.FAMILY_BUCKET || undefined }),
     passcode: env.FAMILY_PASSCODE!,
     signingSecret: env.FAMILY_SIGNING_SECRET!,
     allowedOrigins: [...list(env.FAMILY_ALLOWED_ORIGINS || "https://17hands.ai,https://www.17hands.ai"), ...deploymentOrigins],
@@ -47,9 +48,9 @@ export function familyDeps(env: Env = process.env): FamilyDeps {
 
 /** Dependencies for `pnpm dev`: real Supabase when its keys are in .env, sample content otherwise. */
 export function devFamilyDeps(env: Env, origins: string[], memory: MemoryFamilyStore): FamilyDeps {
-  const hasSupabase = Boolean(env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY);
+  const hasSupabase = Boolean(env.FAMILY_SUPABASE_URL && env.FAMILY_SUPABASE_SERVICE_ROLE_KEY);
   return {
-    store: hasSupabase ? supabaseFamilyStore({ url: env.SUPABASE_URL!, serviceKey: env.SUPABASE_SERVICE_ROLE_KEY!, bucket: env.FAMILY_BUCKET || undefined }) : memory,
+    store: hasSupabase ? supabaseFamilyStore({ url: env.FAMILY_SUPABASE_URL!, serviceKey: env.FAMILY_SUPABASE_SERVICE_ROLE_KEY!, bucket: env.FAMILY_BUCKET || undefined }) : memory,
     passcode: env.FAMILY_PASSCODE || "dev",
     signingSecret: env.FAMILY_SIGNING_SECRET || "dev-only-family-signing-secret-not-for-production",
     allowedOrigins: origins,

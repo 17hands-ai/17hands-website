@@ -16,8 +16,7 @@ export function supabaseFamilyStore(options: { url: string; serviceKey: string; 
 
   return {
     async hitRateLimit(key, windowSeconds) {
-      // Shares the generic counter created by the bio-intake migration.
-      const { data, error } = await client.rpc("bio_intake_rate_hit", { p_key: key, p_window_seconds: windowSeconds });
+      const { data, error } = await client.rpc("family_rate_hit", { p_key: key, p_window_seconds: windowSeconds });
       if (error) throw new Error(`supabase rate limit: ${error.message}`);
       return Number(data);
     },

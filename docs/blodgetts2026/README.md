@@ -19,17 +19,21 @@ signed URLs that expire after 6 hours.
 
 ## One-time setup
 
-1. Supabase SQL Editor: run `supabase/migrations/20261208000000_family_recap.sql`.
+The recap uses its own Supabase project, separate from bio-intake, so family and client data never share a database or keys.
+
+1. In the family Supabase project's SQL Editor, run `supabase/migrations/20261208000000_family_recap.sql`.
 2. Vercel → Project → Settings → Environment Variables (Production and Preview):
-   - `FAMILY_PASSCODE`: the code printed on the card. Two or three words are best, e.g. "snowy pinecone".
+   - `FAMILY_SUPABASE_URL`, `FAMILY_SUPABASE_SERVICE_ROLE_KEY`: from the family project's Settings → API (the `service_role` key, not `anon`).
+   - `FAMILY_PASSCODE`: the code printed on the card. Two or three words are best.
    - `FAMILY_SIGNING_SECRET`: 32+ random characters (`openssl rand -base64 36`).
    - Optional `FAMILY_NOTIFY_EMAIL`: where note emails go (uses the existing Resend sender).
-   - `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are already set for bio-intake.
 3. Redeploy.
+
+A free Supabase project pauses after about a week without visits; restore it from the dashboard if the page stops opening.
 
 ## Adding content
 
-Upload to the `family-recap` bucket (Supabase → Storage):
+Upload to the `family-recap` bucket in the family project (Supabase → Storage):
 
 - `content/2026.json`: copy `content-template.json` and fill it in.
 - `2026/photos/*.jpg`: about 2000px on the long edge. Strip location (GPS) data before uploading.
