@@ -44,6 +44,13 @@
       ]
     },
     {
+      "source": "/chelsey(/.*)?",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow" },
+        { "key": "Referrer-Policy", "value": "no-referrer" }
+      ]
+    },
+    {
       "source": "/bio-pages/start",
       "headers": [
         { "key": "Content-Security-Policy", "value": "frame-ancestors 'none'" },
