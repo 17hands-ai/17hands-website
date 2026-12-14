@@ -3,7 +3,8 @@
   "redirects": [
     { "source": "/link-in-bio", "destination": "/anastasia", "permanent": true },
     { "source": "/link-in-bio/", "destination": "/anastasia", "permanent": true },
-    { "source": "/link-in-bio/:path*", "destination": "/anastasia/:path*", "permanent": true }
+    { "source": "/link-in-bio/:path*", "destination": "/anastasia/:path*", "permanent": true },
+    { "source": "/projects/chelsey-birthday-2026", "destination": "/chelsey/", "permanent": false }
   ],
   "crons": [{ "path": "/api/bio-intake/purge", "schedule": "0 10 * * *" }],
   "headers": [

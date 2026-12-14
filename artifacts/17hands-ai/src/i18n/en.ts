@@ -59,6 +59,7 @@ export const en = {
     linkedin: "LinkedIn",
     packages: "Packages and prices",
     forIndividuals: "For individuals",
+    projects: "Projects",
     getInTouch: "Get in touch",
     contact: "Contact",
     legal: "Legal",

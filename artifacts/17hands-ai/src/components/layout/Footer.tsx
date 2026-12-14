@@ -42,6 +42,7 @@ export function Footer() {
               <li><Link href="/digital-defenders" className={linkClass}>{content.nav.digitalDefenders}</Link></li>
               <li><Link href="/for-you" className={linkClass}>{t.forIndividuals}</Link></li>
               <li><Link href="/packages" className={linkClass}>{t.packages}</Link></li>
+              <li><Link href="/projects" className={linkClass}>{t.projects}</Link></li>
               <li><Link href="/about" className={linkClass}>{content.nav.about}</Link></li>
               <li><Link href="/faq" className={linkClass}>{content.nav.faq}</Link></li>
               <li><a href="/anastasia" className={linkClass}>{t.linksBooking}</a></li>

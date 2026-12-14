@@ -78,6 +78,7 @@ export const es: Content = {
     linkedin: "LinkedIn",
     packages: "Paquetes y precios",
     forIndividuals: "Para personas",
+    projects: "Proyectos",
     getInTouch: "Contacto",
     contact: "Contacto",
     legal: "Legal",
