@@ -138,12 +138,14 @@ export const es: Content = {
       title: "Páginas reales, en línea ahora.",
       body: "Diseñadas y construidas por 17hands.ai. Abre cualquiera y pruébala.",
       visit: "Ver en vivo",
+      all: "Ver todos los proyectos",
       items: {
         anastasia: { name: "Anastasia Blodgett", kind: "Link-in-bio · Fundadora", body: "Mi propia página: guarda mi contacto con un toque, reserva una llamada y ve lo que construyo." },
         karla: { name: "Karla Newton", kind: "Link-in-bio · Agente inmobiliaria", body: "Dorado sobre negro para una agente inmobiliaria, con tarjeta de contacto que se voltea y llamada, mensaje y correo con un toque." },
         kam: { name: "Kam Ayapova", kind: "Link-in-bio · Dueña de estudio", body: "Una página de lanzamiento para un estudio: registro para la inauguración, la historia del estudio y guardar contacto." },
         teaspoon: { name: "Teaspoon El Dorado Hills", kind: "Sitio web · Pedidos de catering", body: "Un formulario de catering navideño para una tienda de boba: elige un paquete y una fecha, y envía la solicitud." },
         stuniverse: { name: "The Stuniverse", kind: "Sitio web · Libros infantiles", body: "Un mundo de cuento para una serie de libros infantiles que se abre en un escenario de terciopelo." },
+        aloha: { name: "Aloha Dancers", kind: "Sitio web · Escuela de hula", body: "La casa en línea de un hālau de hula en El Dorado Hills: clases para niños y adultos, reservas de presentaciones y el linaje detrás de la escuela." },
       },
     },
     start: {

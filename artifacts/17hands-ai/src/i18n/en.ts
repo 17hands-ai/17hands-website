@@ -119,12 +119,14 @@ export const en = {
       title: "Real pages, live right now.",
       body: "Designed and built by 17hands.ai. Open any of them and try it.",
       visit: "Visit live",
+      all: "See all projects",
       items: {
         anastasia: { name: "Anastasia Blodgett", kind: "Link-in-bio · Founder", body: "My own page: save my contact in one tap, book a call, see what I build." },
         karla: { name: "Karla Newton", kind: "Link-in-bio · Realtor", body: "Gold on black for a realtor, with a flip-over contact card and one-tap call, text and email." },
         kam: { name: "Kam Ayapova", kind: "Link-in-bio · Studio owner", body: "A launch page for a studio owner: grand opening sign-ups, the story behind the studio and save contact." },
         teaspoon: { name: "Teaspoon El Dorado Hills", kind: "Website · Catering requests", body: "A holiday catering request form for a boba shop: pick a package, choose a date, send the request." },
         stuniverse: { name: "The Stuniverse", kind: "Website · Children's books", body: "A storybook world for a children's book series that opens on a velvet stage." },
+        aloha: { name: "Aloha Dancers", kind: "Website · Hula school", body: "A home for a hula hālau in El Dorado Hills: keiki and adult classes, performance bookings, and the lineage behind the school." },
       },
     },
     start: {
