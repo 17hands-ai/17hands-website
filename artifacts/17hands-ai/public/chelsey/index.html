@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/chelsey/">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Billboard in 3D</title>
+<meta name="claude:search" content="A birthday reveal with music: a veil of blonde wig hair shakes off a billboard to unveil it. Then an interactive 3D street scene of a rooftop billboard on a steel lattice tower above a boulevard of shops, parked cars, streetlights and Canary Island date palms under a clear blue sky. Look up from the sidewalk while a woman in a blue dress and heels walks by, see realistic parked and passing cars, fly around the billboard, make its face flow like fabric or ripple where you tap, and switch to an LA sunset to see the billboard lights. Like a WebGL outdoor-ad viewer or a virtual street view.">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Josefin+Sans:wght@300;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#fff;--soft:#e6eefc;--rose:#b4546f;--bar:#14213ad9}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#7fa9e0;color:var(--ink);font:16px/1.5 "Josefin Sans",system-ui,sans-serif;overflow:hidden}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="veiled">
+<style>
+#stage{position:fixed;inset:0;touch-action:none}
+header{position:fixed;top:0;left:0;right:0;padding:18px 20px 40px;pointer-events:none;background:linear-gradient(#0b1a3399,#0b1a3300);text-shadow:0 1px 8px #0004}
+h1{margin:0;font-weight:300;font-size:clamp(26px,4.4vw,46px);line-height:1.05}
+header p{margin:6px 0 0;color:var(--soft);font-size:15px}
+nav{position:fixed;left:12px;right:12px;margin:0 auto;width:fit-content;bottom:16px;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:8px;border-radius:28px;background:var(--bar);backdrop-filter:blur(10px)}
+nav button{min-height:44px;padding:0 14px;border:0;border-radius:22px;background:transparent;color:var(--ink);font:600 15px "Josefin Sans",sans-serif;cursor:pointer}
+nav button[aria-pressed=true]{background:var(--rose)}
+nav button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+nav a.sw{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:22px;background:#ffffff1f;color:var(--ink);font:600 15px "Josefin Sans",sans-serif;text-decoration:none}
+nav a.sw:focus-visible{outline:2px solid #fff;outline-offset:2px}
+nav span{width:1px;background:#ffffff33;margin:8px 2px}
+#hint{position:fixed;right:20px;top:22px;font-size:14px;color:#ffffffd0;text-align:right;pointer-events:none;text-shadow:0 1px 6px #0006}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:#7fa9e0;font-size:18px;transition:opacity .8s;pointer-events:none}
+@media(max-width:700px){#hint{display:none}nav button{padding:0 10px;font-size:14px}nav span{display:none}}
+</style>
+<canvas id="stage"></canvas>
+<header>
+  <h1>Up in lights, LA</h1>
+  <p>Stand on the boulevard, look up, then fly around it.</p>
+</header>
+<div id="hint">Drag to look around · scroll or pinch to zoom<br>Tap the billboard to ripple it</div>
+<nav aria-label="Billboard controls">
+  <button id="vStreet" aria-pressed="true">Street view</button>
+  <button id="vClose" aria-pressed="false">Up close</button>
+  <button id="vBack" aria-pressed="false">Behind</button>
+  <button id="spin" aria-pressed="false">Fly around</button>
+  <span></span>
+  <button id="mStill" aria-pressed="false">Still</button>
+  <button id="mFlow" aria-pressed="true">Flow</button>
+  <button id="mRipple" aria-pressed="false">Ripple</button>
+  <span></span>
+  <button id="day" aria-pressed="true">Day</button>
+  <button id="night" aria-pressed="false">LA sunset</button>
+  <button id="full">Full screen</button>
+  <button id="replay">Replay</button>
+  <a class="sw" href="classic.html">Classic</a>
+</nav>
+<style>
+#intro{position:fixed;left:0;right:0;bottom:0;padding:40px 20px max(28px,env(safe-area-inset-bottom));text-align:center;background:linear-gradient(#1a0d1e00,#1a0d1ee6 45%);transition:opacity .7s}
+#intro p{margin:0 auto;max-width:34em;font-size:clamp(17px,2.2vw,21px);line-height:1.45;color:#fff3f7}
+#intro h2{margin:6px 0 18px;font:400 clamp(44px,7vw,76px)/1.05 "Great Vibes",cursive;color:#f6c6d6;text-shadow:0 2px 18px #b4546f88}
+#intro button{min-height:52px;padding:0 34px;border:0;border-radius:26px;background:#b4546f;color:#fff;font:600 17px "Josefin Sans",sans-serif;letter-spacing:.02em;cursor:pointer;box-shadow:0 6px 24px #b4546f66}
+#intro button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+#intro .tip{margin:-8px auto 14px;font-size:14px;color:#f6c6d6cc}
+#intro .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+#intro button.ghost{background:#ffffff26;box-shadow:none}
+#mute{position:fixed;right:16px;top:50%;transform:translateY(-50%);width:52px;height:52px;border:0;border-radius:50%;background:#14213ad9;color:#fff;display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(8px);z-index:5}
+#mute:focus-visible{outline:2px solid #fff;outline-offset:3px}
+#mute #waves{display:none}#mute[aria-pressed=true] #waves{display:block}#mute[aria-pressed=true] #slash{display:none}
+body.veiled nav,body.veiled header,body.veiled #hint{opacity:0;pointer-events:none}
+nav,header,#hint{transition:opacity .6s}
+</style>
+<section id="intro" aria-label="Birthday message">
+  <p>What a year to celebrate. Another trip around the sun, wrapped up with this huge accomplishment.</p>
+  <h2>Happy birthday, Chelsey</h2>
+  <p class="tip">Tap the hair to give it a shake</p>
+  <div class="row"><button id="sound">Play with sound</button><button id="unveil" class="ghost">Unveil now</button></div>
+</section>
+<button id="mute" aria-pressed="false" aria-label="Play music" title="Music"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path id="waves" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><path id="slash" d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+<div id="load">Loading the boulevard…</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
+<script>
+{
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = id => document.getElementById(id);
+// seeded random so the street looks the same on every visit
+let seed = 7; const R1 = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const rnd = (a, b) => a + R1() * (b - a);
+const pick = a => a[Math.floor(R1() * a.length)];
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+
+const cv = $('stage');
+const R = new THREE.WebGLRenderer({canvas: cv, antialias: true});
+R.setPixelRatio(Math.min(devicePixelRatio, 2));
+R.outputEncoding = THREE.sRGBEncoding;
+R.toneMapping = THREE.ACESFilmicToneMapping;
+R.toneMappingExposure = 1.0;
+R.shadowMap.enabled = true;
+R.shadowMap.type = THREE.PCFSoftShadowMap;
+const ANI = R.capabilities.getMaxAnisotropy();
+
+const S = new THREE.Scene();
+const cam = new THREE.PerspectiveCamera(50, 1, .1, 900);
+const ctl = new THREE.OrbitControls(cam, cv);
+ctl.enableDamping = true; ctl.dampingFactor = .08;
+ctl.minDistance = 5; ctl.maxDistance = 140;
+ctl.maxPolarAngle = Math.PI * .72;
+ctl.autoRotateSpeed = .5;
+
+function tex(w, h, draw, rx = 1, ry = 1) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = ANI;
+  if (rx !== 1 || ry !== 1) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); }
+  return t;
+}
+function noise(g, w, h, base, amt, n) {
+  g.fillStyle = base; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < n; i++) { const v = rnd(-amt, amt); g.fillStyle = v > 0 ? `rgba(255,255,255,${v})` : `rgba(0,0,0,${-v})`; g.fillRect(rnd(0, w), rnd(0, h), rnd(1, 3), rnd(1, 3)); }
+}
+const mat = (o) => new THREE.MeshStandardMaterial(o);
+function mesh(geo, m, cast = true, recv = true) { const o = new THREE.Mesh(geo, m); o.castShadow = cast; o.receiveShadow = recv; return o; }
+function box(w, h, d, m, x, y, z, parent = S) { const o = mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); parent.add(o); return o; }
+// thin steel member between two points
+function strut(a, b, r, m, parent) {
+  const d = b.clone().sub(a), L = d.length();
+  const o = mesh(new THREE.CylinderGeometry(r, r, L, 6), m, true, false);
+  o.position.copy(a).addScaledVector(d, .5);
+  o.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize());
+  parent.add(o); return o;
+}
+
+/* ---------- sky ---------- */
+const SUN = V(.55, .62, .56).normalize();
+const SUNSET_DIR = V(.75, .06, .66).normalize();
+const skyU = {top: {value: new THREE.Color('#2a63c9')}, hor: {value: new THREE.Color('#a8c8ee')}, sunDir: {value: SUN.clone()}, sunAmt: {value: 1}, spr: {value: 0}};
+S.add(new THREE.Mesh(new THREE.SphereGeometry(600, 32, 16), new THREE.ShaderMaterial({
+  side: THREE.BackSide, depthWrite: false, uniforms: skyU, fog: false,
+  vertexShader: `varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  fragmentShader: `uniform vec3 top,hor,sunDir;uniform float sunAmt,spr;varying vec3 p;
+  void main(){float h=max(p.y,0.);vec3 c=mix(hor,top,pow(smoothstep(0.,mix(.6,1.15,spr),h),mix(.8,1.6,spr)));
+  float s=max(dot(p,sunDir),0.);c+=vec3(1.,.85,.6)*(pow(s,600.)*2.+pow(s,12.)*.18)*sunAmt;gl_FragColor=vec4(c,1.);}`
+})));
+S.fog = new THREE.Fog('#b4cdee', 140, 520);
+const sg = new THREE.BufferGeometry(), sp = [];
+for (let i = 0; i < 600; i++) { const a = rnd(0, 6.283), e = rnd(.2, 1.4), r = 560; sp.push(r * Math.cos(e) * Math.cos(a), r * Math.sin(e), r * Math.cos(e) * Math.sin(a)); }
+sg.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3));
+const stars = new THREE.Points(sg, new THREE.PointsMaterial({color: '#fff', size: 1.2, transparent: true, opacity: 0, fog: false}));
+S.add(stars);
+
+const hemi = new THREE.HemisphereLight('#cfe2ff', '#8a7b68', .75); S.add(hemi);
+const sun = new THREE.DirectionalLight('#fff0d8', 2.1);
+sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, {left: -60, right: 60, top: 60, bottom: -60, near: 1, far: 260});
+sun.shadow.bias = -.0004; sun.shadow.normalBias = .03;
+sun.target.position.set(-10, 0, -5); sun.position.copy(sun.target.position).addScaledVector(SUN, 120);
+S.add(sun, sun.target);
+
+/* ---------- ground, road, sidewalks ---------- */
+const ground = mesh(new THREE.PlaneGeometry(1400, 1400), mat({color: '#8f8a80', roughness: 1}), false, true);
+ground.rotation.x = -Math.PI / 2; ground.position.y = -.02; S.add(ground);
+
+const roadT = tex(256, 256, (g, w, h) => {
+  noise(g, w, h, '#4b4c4f', .06, 5000);
+  const X = x => (x + 10) / 20 * w;
+  g.fillStyle = '#e9e6dc';
+  for (const s of [-1, 1]) {
+    g.fillRect(X(s * 7.2) - 1.5, 0, 3, h);                       // parking lane line
+    for (let y = 0; y < h; y += h / 3) g.fillRect(Math.min(X(s * 7.2), X(s * 9.6)), y, Math.abs(X(s * 9.6) - X(s * 7.2)), 2); // stall ticks
+    for (const y0 of [0, h / 2]) g.fillRect(X(s * 3.6) - 1.2, y0, 2.4, h * .15); // dashes
+  }
+  g.fillStyle = '#e2b53a'; g.fillRect(X(-.18) - 1, 0, 2, h); g.fillRect(X(.18) - 1, 0, 2, h);
+}, 1, 30);
+const road = mesh(new THREE.PlaneGeometry(20, 600), mat({map: roadT, roughness: .95}), false, true);
+road.rotation.x = -Math.PI / 2; road.position.set(0, 0, -200); S.add(road);
+
+const walkT = tex(128, 128, (g, w, h) => { noise(g, w, h, '#b9b3a8', .07, 1500); g.strokeStyle = '#9c968b'; g.lineWidth = 2; g.strokeRect(0, 0, w, h); }, 2, 150);
+const walkM = mat({map: walkT, roughness: 1});
+for (const s of [-1, 1]) { const w = mesh(new THREE.BoxGeometry(4.2, .16, 600), walkM, false, true); w.position.set(s * 12.1, .08, -200); S.add(w); }
+
+/* ---------- materials shared by the street ---------- */
+const stuccos = ['#d9c9a8', '#cdb994', '#e3d6bd', '#c9b08a', '#d6cbb7', '#bfa27c'];
+const glassM = mat({color: '#1d2733', roughness: .15, metalness: .7});
+const litM = mat({color: '#1d2733', roughness: .2, metalness: .6, emissive: '#ffd49a', emissiveIntensity: 0});
+const frameM = mat({color: '#e8dfcc', roughness: .8});
+const brickT = tex(128, 128, (g, w, h) => { g.fillStyle = '#c9c0b4'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 8) for (let x = (y / 8 % 2) * 8; x < w; x += 16) { g.fillStyle = `hsl(${rnd(8, 18)},${rnd(45, 60)}%,${rnd(32, 42)}%)`; g.fillRect(x + 1, y + 1, 14, 6); } }, 3, 3);
+const brickM = mat({map: brickT, roughness: 1});
+const navyM = mat({color: '#28324a', roughness: .9});
+const woodT = tex(64, 256, (g, w, h) => { for (let x = 0; x < w; x += 8) { g.fillStyle = `hsl(${rnd(20, 30)},${rnd(50, 65)}%,${rnd(22, 38)}%)`; g.fillRect(x, 0, 8, h); } for (let i = 0; i < 80; i++) { g.fillStyle = '#0003'; g.fillRect(rnd(0, w), rnd(0, h), 1, rnd(10, 60)); } }, 4, 1);
+const woodM = mat({map: woodT, roughness: .8});
+const fabrics = [navyM, woodM, mat({color: '#5a2a24', roughness: .9}), mat({color: '#2f4a3a', roughness: .9}), navyM];
+const signWords = ['Barber Shop', 'Gallery · Rugs · Silver', 'Café', 'Jewelry', 'Insurance', 'Tailor', 'Books', 'Florist', 'Kabob House', 'Pharmacy', 'Shoe Repair', 'Bakery', 'Optical'];
+function signTex(word, bg, fg) {
+  return tex(512, 96, (g, w, h) => { g.fillStyle = bg; g.fillRect(0, 0, w, h); g.fillStyle = fg; g.font = '600 46px Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(word, w / 2, h / 2 + 2); });
+}
+
+/* photo facades (Higgsfield): one textured front per building */
+const facT = ['fac0.jpg', 'fac1.jpg', 'fac2.jpg', 'fac3.jpg', 'office.jpg'].map(f => { const t = new THREE.TextureLoader().load(f); t.encoding = THREE.sRGBEncoding; t.anisotropy = ANI; return t; });
+const facM = facT.map(t => mat({map: t, roughness: .9}));
+const sideM = ['#d9c9a8', '#a8553f', '#e3d6bd', '#d8c3a4'].map(c => mat({color: c, roughness: 1}));
+/* a storefront segment; s = -1 (left side) or +1 (right side) */
+function shop(s, z0, len, h, detail = true, opts = {}) {
+  const front = s * 14, depth = opts.depth || 14, ry = s < 0 ? Math.PI / 2 : -Math.PI / 2;
+  const f = opts.brick ? 1 : pick([0, 2, 3]);
+  box(depth, h, len, sideM[f], s * (14 + depth / 2), h / 2, z0 - len / 2);
+  const fp = mesh(new THREE.PlaneGeometry(len, h), facM[f], false, true);
+  fp.position.set(front - s * .02, h / 2, z0 - len / 2); fp.rotation.y = ry; S.add(fp);
+}
+
+/* ---------- left side of the boulevard ---------- */
+const ROOF = 8;
+shop(-1, 46, 12, 7.6); shop(-1, 34, 12, 8.2, true, {brick: true}); shop(-1, 22, 13, 7.8); shop(-1, 9, 3, 8.4);
+shop(-1, 6, 12, ROOF); shop(-1, -6, 8, ROOF, true, {brick: true});            // the billboard sits on these roofs
+// white concrete office tower with vertical fins
+{
+  const z0 = -14, len = 22, h = 17, wM = mat({color: '#e9e5dd', roughness: .95});
+  box(16, h, len, wM, -14 - 8, h / 2, z0 - len / 2);
+  const of = mesh(new THREE.PlaneGeometry(len, h), facM[4], false, true); of.position.set(-13.99, h / 2, z0 - len / 2); of.rotation.y = Math.PI / 2; S.add(of);
+  box(5, h + 5, 3.5, wM, -26, (h + 5) / 2, z0 - len + 2.5);                       // tall slab
+  box(4, h + 3, 3, wM, -30.5, (h + 3) / 2, z0 - len + 1.6);
+}
+{ let z = -37; while (z > -280) { const L = rnd(8, 16); shop(-1, z, L, rnd(6.5, 11), z > -90, {brick: R1() < .2}); z -= L + rnd(0, 1.5); } }
+{ let z = 70; while (z > -280) { const L = rnd(8, 16); shop(1, z, L, rnd(6.5, 10.5), z > -60 && z < 50, {brick: R1() < .2}); z -= L + rnd(0, 1.5); } }
+// distant blocks for skyline depth (photo office facade, tiled by floors)
+const distM = [0, 1, 2].map(i => { const t = facT[4].clone(); t.needsUpdate = true; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 2 + i); return mat({map: t, color: ['#ffffff', '#efe6da', '#e2e6ea'][i], roughness: .95}); });
+for (let i = 0; i < 40; i++) {
+  const s = R1() < .5 ? -1 : 1, h = rnd(10, 38), z = rnd(-380, 40), x = s * rnd(40, 130);
+  box(rnd(14, 30), h, rnd(14, 30), distM[i % 3], x, h / 2, z);
+}
+
+/* ---------- street furniture ---------- */
+const poleM = mat({color: '#7e8489', metalness: .6, roughness: .5});
+const lampHeadM = mat({color: '#b8bcc0', emissive: '#ffd9a8', emissiveIntensity: 0, roughness: .4});
+for (let z = 40; z > -300; z -= 38) for (const s of [-1, 1]) {
+  const x = s * 10.6, zz = z + (s > 0 ? 19 : 0);
+  if (s > 0 && Math.abs(zz - 24) < 8) continue;                       // keep the street-view sightline clear
+  const p = mesh(new THREE.CylinderGeometry(.1, .16, 9, 8), poleM); p.position.set(x, 4.5, zz); S.add(p);
+  box(2.6, .1, .1, poleM, x - s * 1.3, 8.95, zz);
+  box(.9, .18, .4, lampHeadM, x - s * 2.6, 8.85, zz);
+}
+// ficus street trees
+const leafDark = mat({color: '#355a2c', roughness: .95, flatShading: true}), barkM = mat({color: '#6a5a4a', roughness: 1});
+function ficus(x, z) {
+  const t = mesh(new THREE.CylinderGeometry(.16, .22, 3, 7), barkM); t.position.set(x, 1.5, z); S.add(t);
+  for (let i = 0; i < 4; i++) { const c = mesh(new THREE.IcosahedronGeometry(rnd(1.3, 2), 1), leafDark); c.position.set(x + rnd(-1, 1), rnd(3.6, 4.8), z + rnd(-1, 1)); c.scale.y = .8; S.add(c); }
+}
+
+
+/* ---------- Canary Island date palms ---------- */
+const frondT = tex(128, 512, (g, w, h) => {
+  g.lineCap = 'round';
+  for (let y = h * .86; y > 4; y -= 4.5) {
+    const t = 1 - y / h, L = 6 + 58 * Math.sin(Math.PI * Math.min(1, Math.max(0, (t - .1) / .9))), a = .95 + rnd(-.12, .12);
+    for (const sd of [-1, 1]) {
+      const k = rnd(0, 1); g.strokeStyle = `rgb(${52 + k * 34 | 0},${84 + k * 34 | 0},${38 + k * 16 | 0})`; g.lineWidth = rnd(2, 3.2);
+      g.beginPath(); g.moveTo(w / 2, y); g.quadraticCurveTo(w / 2 + sd * L * .5, y - L * .55, w / 2 + sd * L * Math.sin(a), y - L * Math.cos(a) + L * .12); g.stroke();
+    }
+  }
+  const gr = g.createLinearGradient(0, h, 0, 0); gr.addColorStop(0, '#d9b45a'); gr.addColorStop(.25, '#a8a24c'); gr.addColorStop(1, '#5d7a3a');
+  g.strokeStyle = gr; g.lineWidth = 5; g.beginPath(); g.moveTo(w / 2, h); g.lineTo(w / 2, 0); g.stroke();
+});
+const frondM = mat({map: frondT, alphaTest: .45, side: THREE.DoubleSide, roughness: .8});
+function frondGeo(L, bend) {
+  const seg = 16, W = 2.1, g = new THREE.PlaneGeometry(1, 1, 2, seg), p = g.attributes.position;
+  const pts = []; let y = 0, z = 0, phi = 0; const ds = L / seg;
+  for (let k = 0; k <= seg; k++) { pts.push([y, z]); phi += bend * ds; y += Math.cos(phi) * ds; z += Math.sin(phi) * ds; }
+  for (let iy = 0; iy <= seg; iy++) for (let ix = 0; ix <= 2; ix++) {
+    const k = seg - iy, i = iy * 3 + ix, t = k / seg;
+    p.setXYZ(i, (ix - 1) * W / 2, pts[k][0] + (ix !== 1 ? .28 * t : 0), pts[k][1]);
+  }
+  g.computeVertexNormals(); return g;
+}
+const frondGeos = [frondGeo(5.2, .16), frondGeo(5.8, .22), frondGeo(4.8, .12), frondGeo(5.5, .28)];
+const diamondT = tex(128, 128, (g, w, h) => {
+  g.fillStyle = '#4e4237'; g.fillRect(0, 0, w, h);
+  for (let r = 0; r < 9; r++) for (let c = -1; c < 5; c++) {
+    const cx = c * 32 + (r % 2) * 16, cy = r * 16;
+    g.fillStyle = `hsl(${rnd(25, 35)},${rnd(14, 24)}%,${rnd(36, 50)}%)`;
+    g.beginPath(); g.moveTo(cx, cy - 9); g.lineTo(cx + 15, cy); g.lineTo(cx, cy + 9); g.lineTo(cx - 15, cy); g.closePath(); g.fill();
+    g.strokeStyle = '#2c241d'; g.lineWidth = 1.5; g.stroke();
+  }
+}, 3, 1);
+const crowns = [];
+function datePalm(x, z, h) {
+  const grp = new THREE.Group(); grp.position.set(x, 0, z); S.add(grp);
+  const tm = mat({map: diamondT.clone(), roughness: 1}); tm.map.needsUpdate = true; tm.map.repeat.set(3, h / 1.3);
+  const tr = mesh(new THREE.CylinderGeometry(.62, .72, h, 20, 1), tm); tr.position.y = h / 2; grp.add(tr);
+  const knob = mesh(new THREE.SphereGeometry(.95, 16, 12), mat({color: '#9c8456', roughness: 1})); knob.scale.y = 1.15; knob.position.y = h + .1; grp.add(knob);
+  const crown = new THREE.Group(); crown.position.y = h + .45; grp.add(crown);
+  const n = 54;
+  for (let i = 0; i < n; i++) {
+    const f = mesh(pick(frondGeos), frondM, true, false);
+    f.rotation.order = 'YXZ'; f.rotation.y = i * 2.39996 + rnd(-.1, .1);
+    f.rotation.x = .12 + (i / n) ** .8 * 1.5 + rnd(-.12, .12);   // inner upright → outer drooping
+    f.rotation.z = rnd(-.15, .15); crown.add(f);
+  }
+  crowns.push({c: crown, p: rnd(0, 6)});
+}
+// photo palms (Higgsfield): three crossed cut-out planes each; normals point up so every plane takes the same light
+function photoPalm(file, ratio) {
+  const t = new THREE.TextureLoader().load(file); t.encoding = THREE.sRGBEncoding; t.anisotropy = ANI;
+  const m = mat({map: t, alphaTest: .5, side: THREE.DoubleSide, roughness: .9});
+  const g = new THREE.PlaneGeometry(ratio, 1); g.translate(0, .5, 0);
+  const n = g.attributes.normal; for (let i = 0; i < n.count; i++) n.setXYZ(i, 0, 1, 0);
+  return (x, z, H) => { const grp = new THREE.Group(); grp.position.set(x, 0, z); grp.rotation.y = rnd(0, 3);
+    for (let k = 0; k < 3; k++) { const p = mesh(g, m, true, false); p.scale.set(H, H, 1); p.rotation.y = k * Math.PI / 3; grp.add(p); }
+    S.add(grp); return grp; };
+}
+const datePhoto = photoPalm('palm_date.webp', 672 / 900), fanPhoto = photoPalm('palm_fan.webp', 236 / 1100);
+[[-11.6, 58, 8], [-11.6, -24, 7.5], [11.6, -2, 7.8], [11.6, -32, 8.2], [11.6, -58, 7.6], [-11.6, -60, 8], [11.6, -96, 8], [-11.6, -110, 7.8], [-11.6, 50, 10.5], [-11.6, -1.5, 9.4], [-11.6, -44, 10], [11.6, -12, 9.8], [11.6, 40, 11], [-11.6, -86, 10.2], [11.6, -78, 9.4], [11.6, -130, 10]].forEach(a => datePhoto(...a));
+// tall skinny fan palms rising behind the rooftops, the classic LA skyline
+[[-34, 12, 27], [-40, -26, 30], [-31, -60, 25], [33, 18, 28], [38, -30, 31], [30, -70, 26], [-45, 40, 29], [44, 52, 27], [-28, -120, 28], [26, -150, 30], [-60, -10, 32], [58, -50, 29]].forEach(a => fanPhoto(...a));
+
+/* ---------- cars ---------- */
+const paints = ['#111214', '#f2f2f0', '#b9bcc0', '#1b1d22', '#5b5e63', '#e8e8e6', '#0d0e10', '#2a3345'].map(c => mat({color: c, metalness: .55, roughness: .32}));
+const tireM = mat({color: '#151515', roughness: .9}), carGlass = mat({color: '#0f141a', metalness: .8, roughness: .1});
+const headM = mat({color: '#fff', emissive: '#fff4dc', emissiveIntensity: .2}), tailM = mat({color: '#600', emissive: '#ff2020', emissiveIntensity: .3});
+const allCars = [];
+function car(x, z, dir) {
+  const g = new THREE.Group(), p = pick(paints), suv = R1() < .45, L = suv ? 4.9 : 4.6, bh = suv ? .95 : .72;
+  box(1.86, bh, L, p, 0, .3 + bh / 2, 0, g);
+  box(1.62, suv ? .72 : .58, suv ? 3.1 : 2.3, carGlass, 0, .3 + bh + (suv ? .36 : .29), suv ? .25 : .2, g);
+  box(1.58, .07, suv ? 2.9 : 1.9, p, 0, .3 + bh + (suv ? .74 : .6), suv ? .25 : .25, g);
+  for (const sx of [-.86, .86]) for (const sz of [-L * .32, L * .32]) { const w = mesh(new THREE.CylinderGeometry(.35, .35, .26, 14), tireM); w.rotation.z = Math.PI / 2; w.position.set(sx, .35, sz); g.add(w); }
+  for (const sx of [-.62, .62]) { box(.38, .12, .05, headM, sx, .3 + bh * .7, -L / 2 - .02, g); box(.4, .12, .05, tailM, sx, .3 + bh * .7, L / 2 + .02, g); }
+  g.position.set(x, 0, z); g.rotation.y = dir > 0 ? Math.PI : 0; S.add(g);
+  g.userData = {suv, tint: suv ? null : pick([null, null, '#c4c7cb', '#8c9096'])}; allCars.push(g); return g;
+}
+for (const s of [-1, 1]) { let z = 44; while (z > -120) { const free = (s < 0 && z < 30 && z > 4) || (s > 0 && z < 34 && z > 12); if (R1() > .15 && !free) car(s * 8.5, z, s); z -= rnd(5.6, 7.5); } }  // open curb where Chelsey walks
+const traffic = [];
+for (let i = 0; i < 12; i++) { const lane = pick([-5.4, -1.8, 1.8, 5.4]), dir = lane < 0 ? 1 : -1; traffic.push({g: car(lane, rnd(-260, 60), dir), dir, v: rnd(7, 11)}); }
+
+
+/* real car models (Higgsfield 3D): replace the box cars once they load */
+const CAR_FILES = {suv: {file: 'car_suv.glb', len: 4.95, yaw: -Math.PI / 2}, sedan: {file: 'car_sedan.glb', len: 4.7, yaw: -Math.PI / 2}};
+if (THREE.GLTFLoader) {
+  const gl = new THREE.GLTFLoader(), protos = {};
+  const prep = (root, spec) => {
+    root.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; if (o.material.map) o.material.map.anisotropy = ANI; } });
+    const holder = new THREE.Group(); holder.add(root); root.rotation.y = spec.yaw;
+    const b = new THREE.Box3().setFromObject(root), sz = b.getSize(V(0, 0, 0)), k = spec.len / Math.max(sz.x, sz.z);
+    root.scale.setScalar(k); b.setFromObject(root); const c = b.getCenter(V(0, 0, 0));
+    root.position.x -= c.x; root.position.z -= c.z; root.position.y -= b.min.y; return holder;
+  };
+  const done = () => {
+    if (!protos.suv || !protos.sedan) return;
+    allCars.forEach(g => {
+      const m = protos[g.userData.suv ? 'suv' : 'sedan'].clone(true);
+      if (g.userData.tint) m.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.color.set(g.userData.tint); } });
+      g.clear(); g.add(m);
+    });
+  };
+  for (const k of ['suv', 'sedan']) gl.load(CAR_FILES[k].file, r => { protos[k] = prep(r.scene, CAR_FILES[k]); done(); }, undefined, () => {});
+}
+
+/* distant pole billboard down the boulevard (abstract art) */
+{
+  const g = new THREE.Group(); g.position.set(19, 0, -120); g.rotation.y = -.35; S.add(g);
+  const p = mesh(new THREE.CylinderGeometry(.6, .7, 14, 12), poleM); p.position.y = 7; g.add(p);
+  const art = tex(512, 160, (c, w, h) => { const gr = c.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, '#264d73'); gr.addColorStop(1, '#c9763d'); c.fillStyle = gr; c.fillRect(0, 0, w, h); for (let i = 0; i < 7; i++) { c.fillStyle = `hsla(${rnd(20, 50)},70%,${rnd(40, 70)}%,.8)`; c.beginPath(); c.arc(rnd(0, w), rnd(0, h), rnd(20, 60), 0, 7); c.fill(); } });
+  box(16, 5, .4, mat({color: '#ccc'}), 0, 16.5, 0, g);
+  const f = mesh(new THREE.PlaneGeometry(15.6, 4.7), mat({map: art, roughness: .7}), false, false); f.position.set(0, 16.5, .21); g.add(f);
+}
+
+/* ---------- THE billboard: rooftop lattice tower ---------- */
+const W = 9.6, H = W * 2703 / 5202;
+const CAT = ROOF + 5.4, FY = CAT + .4 + H / 2;
+const steelM = mat({color: '#8d9096', metalness: .55, roughness: .55});
+const frameBB = mat({color: '#d9d6d1', metalness: .3, roughness: .6});
+const bb = new THREE.Group(); bb.position.set(-19.5, 0, -1.5); bb.rotation.y = .85; S.add(bb);
+// lattice legs + bracing
+const legsX = [-3.6, -1.2, 1.2, 3.6], legsZ = [-1.5, .1], MID = (ROOF + CAT) / 2;
+for (const lx of legsX) for (const lz of legsZ) strut(V(lx, ROOF, lz), V(lx, CAT, lz), .075, steelM, bb);
+for (const lz of legsZ) for (const y of [ROOF + .3, MID, CAT - .05]) strut(V(-3.6, y, lz), V(3.6, y, lz), .05, steelM, bb);
+for (const lz of legsZ) for (let i = 0; i < 3; i++) {
+  const a = legsX[i], b = legsX[i + 1];
+  strut(V(a, ROOF + .3, lz), V(b, MID, lz), .04, steelM, bb); strut(V(b, ROOF + .3, lz), V(a, MID, lz), .04, steelM, bb);
+  strut(V(a, MID, lz), V(b, CAT - .05, lz), .04, steelM, bb); strut(V(b, MID, lz), V(a, CAT - .05, lz), .04, steelM, bb);
+}
+for (const lx of legsX) { strut(V(lx, ROOF + .3, -1.5), V(lx, MID, .1), .04, steelM, bb); strut(V(lx, MID, -1.5), V(lx, CAT, .1), .04, steelM, bb); }
+// back raker struts out to the far corners of the face
+strut(V(-3.6, MID, -1.5), V(-W / 2 + .2, CAT + .1, -.2), .05, steelM, bb); strut(V(3.6, MID, -1.5), V(W / 2 - .2, CAT + .1, -.2), .05, steelM, bb);
+// face frame + back channels
+box(W + .36, H + .36, .28, frameBB, 0, FY, .2, bb);
+for (const y of [-H / 3, 0, H / 3]) box(W + .2, .16, .16, steelM, 0, FY + y, -.02, bb);
+for (let i = -3; i <= 3; i++) box(.14, H + .2, .14, steelM, i * W / 7, FY, -.1, bb);
+box(W + .4, .12, .4, steelM, 0, CAT + .15, .25, bb);           // header beam under the face
+// catwalk + rail
+box(W + .4, .06, 1.0, mat({color: '#6f7277', metalness: .5, roughness: .7}), 0, CAT, 1.0, bb);
+strut(V(-W / 2 - .2, CAT + .95, 1.48), V(W / 2 + .2, CAT + .95, 1.48), .03, steelM, bb);
+strut(V(-W / 2 - .2, CAT + .5, 1.48), V(W / 2 + .2, CAT + .5, 1.48), .025, steelM, bb);
+for (let i = -4; i <= 4; i++) strut(V(i * W / 8.4, CAT, 1.48), V(i * W / 8.4, CAT + .95, 1.48), .025, steelM, bb);
+for (const lx of legsX) strut(V(lx, CAT - 1.2, .1), V(lx, CAT, 1.45), .035, steelM, bb);
+// panel number plate under the catwalk
+{
+  const pt = tex(256, 48, (g, w, h) => { g.fillStyle = '#111'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.font = '600 34px Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('003655', w / 2, h / 2 + 1); });
+  const pl = mesh(new THREE.PlaneGeometry(1.5, .28), mat({map: pt}), false, false); pl.position.set(W / 2 - 1.1, CAT - .25, 1.52); bb.add(pl);
+}
+
+// the flowing face
+const SX = 120, SY = Math.round(SX * H / W);
+const geo = new THREE.PlaneGeometry(W, H, SX, SY), pos = geo.attributes.position, base = pos.array.slice();
+const faceM = mat({roughness: .95, metalness: 0, emissive: '#ffffff', emissiveIntensity: .12});
+const face = mesh(geo, faceM, true, true); face.position.set(0, FY, .62); bb.add(face);
+face.add(mesh(geo, mat({color: '#e9e6e1', roughness: .9, side: THREE.BackSide}), false, false));
+
+// floodlights: fixtures on arms off the catwalk, aimed up at the face
+bb.updateMatrixWorld(true);
+const glowT = tex(128, 128, (g, w, h) => { const r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, 'rgba(255,248,230,1)'); r.addColorStop(.25, 'rgba(255,230,190,.4)'); r.addColorStop(1, 'rgba(255,220,170,0)'); g.fillStyle = r; g.fillRect(0, 0, w, h); });
+const beamU = {uI: {value: 0}};
+const beamM = new THREE.ShaderMaterial({uniforms: beamU, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+  vertexShader: `varying float vH;varying vec3 vN,vV;void main(){vH=uv.y;vec4 mv=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}`,
+  fragmentShader: `uniform float uI;varying float vH;varying vec3 vN,vV;void main(){float f=pow(abs(dot(vN,vV)),1.6);float a=uI*f*(.2+.8*pow(vH,1.3));gl_FragColor=vec4(vec3(1.,.95,.84)*a,1.);}`});
+const lensM = new THREE.MeshBasicMaterial({color: '#9a9a96', toneMapped: false});
+const fixM = mat({color: '#3a3b3f', metalness: .5, roughness: .5});
+const spots = [], glows = [];
+for (const fx of [-.36, -.12, .12, .36]) {
+  const x = fx * W, lamp = V(x, CAT + .25, 2.25), aim = V(x * 1.05, FY + H * .12, .62);
+  strut(V(x, CAT, 1.45), V(x, CAT + .2, 2.15), .03, steelM, bb);
+  const head = new THREE.Group(); head.position.copy(lamp); bb.add(head); head.lookAt(bb.localToWorld(aim.clone()));
+  head.add(mesh(new THREE.BoxGeometry(.55, .3, .25), fixM));
+  const lens = new THREE.Mesh(new THREE.PlaneGeometry(.48, .24), lensM); lens.position.z = .13; head.add(lens);
+  const gw = new THREE.Sprite(new THREE.SpriteMaterial({map: glowT, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0}));
+  gw.position.copy(lamp).lerp(aim, .05); gw.scale.setScalar(1.1); bb.add(gw); glows.push(gw);
+  const dir = aim.clone().sub(lamp), L = dir.length() * 1.04;
+  const cg = new THREE.CylinderGeometry(.16, 1.9, L, 32, 1, true); cg.translate(0, -L / 2, 0);
+  const beam = new THREE.Mesh(cg, beamM); beam.position.copy(lamp).addScaledVector(dir.clone().normalize(), .15);
+  beam.quaternion.setFromUnitVectors(V(0, -1, 0), dir.normalize()); bb.add(beam);
+  const sl = new THREE.SpotLight('#ffefd6', 0, 14, .7, .7, 1.1); sl.position.copy(lamp); sl.target.position.copy(aim); bb.add(sl, sl.target); spots.push(sl);
+}
+
+const FACE_C = bb.localToWorld(V(0, FY, .62)), FACE_N = V(0, 0, 1).applyQuaternion(bb.quaternion);
+
+$('load').textContent = 'Loading billboard…';
+new THREE.TextureLoader().load('billboard.jpg', t => {
+  t.encoding = THREE.sRGBEncoding; t.anisotropy = ANI;
+  faceM.map = t; faceM.emissiveMap = t; faceM.needsUpdate = true;
+  $('load').style.opacity = 0; setTimeout(() => $('load').remove(), 800);
+}, undefined, () => { $('load').textContent = 'Could not load the billboard image.'; });
+
+
+/* ---------- Chelsey walks by now and then ---------- */
+// AI walk cycle (Higgsfield) as a stacked-alpha video: top half colour, bottom half matte
+const vid = document.createElement('video');
+Object.assign(vid, {src: 'chelsey_walk.mp4', muted: true, loop: false, playsInline: true, autoplay: true, preload: 'auto', crossOrigin: 'anonymous'});
+vid.setAttribute('playsinline', ''); vid.setAttribute('muted', '');
+const vtex = new THREE.VideoTexture(vid); vtex.encoding = THREE.sRGBEncoding;
+const still = new THREE.TextureLoader().load('chelsey.png'); still.encoding = THREE.sRGBEncoding;
+const chelU = {vmap: {value: vtex}, smap: {value: still}, useVid: {value: 0}, flip: {value: 0}, tint: {value: new THREE.Color(1, 1, 1)}, op: {value: 1}};
+const chelM = new THREE.ShaderMaterial({uniforms: chelU, transparent: true, side: THREE.DoubleSide,
+  vertexShader: `varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  fragmentShader: `uniform sampler2D vmap,smap;uniform float useVid,flip,op;uniform vec3 tint;varying vec2 vUv;
+  void main(){vec2 u=vec2(flip>.5?1.-vUv.x:vUv.x,vUv.y);vec4 c;
+   if(useVid>.5){vec3 rgb=texture2D(vmap,vec2(u.x,.5+u.y*.5)).rgb;float a=texture2D(vmap,vec2(u.x,u.y*.5)).g;c=vec4(rgb,a);}
+   else c=texture2D(smap,u);
+   if(c.a<.04)discard;gl_FragColor=vec4(c.rgb*tint,c.a*op);
+   #include <encodings_fragment>
+  }`});
+const walker = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), chelM); walker.visible = false; S.add(walker);
+let WH = 1.86;
+new THREE.ImageLoader().load('chelsey.png', im => { if (!chelU.useVid.value) walker.scale.set(WH * im.width / im.height, WH, 1); walker.userData.ready = true; });
+vid.addEventListener('loadeddata', () => {
+  chelU.useVid.value = 1;                                                  // clip frames her head to toe
+  walker.scale.set(WH * vid.videoWidth / (vid.videoHeight / 2), WH, 1); walker.userData.ready = true; walker.userData.vid = true;
+});
+const kick = () => { vid.play().catch(() => {}); };
+kick(); addEventListener('pointerdown', kick, {once: true});
+const SIDEWALK = .16;
+const WALK = {z0: 18.5, z1: 8.1, x: -10.6, rest: 9, t0: Infinity};   // 10.4 m in one 8 s clip ≈ her stride
+const _a = V(0, 0, 0), _b = V(0, 0, 0), _v = V(0, 0, 0);
+// soft contact shadow under her feet
+const blobT = tex(64, 64, (g, w, h) => { const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(0,0,0,.55)'); r.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, w, h); });
+const blobM = new THREE.MeshBasicMaterial({map: blobT, transparent: true, depthWrite: false});
+const blob = new THREE.Mesh(new THREE.PlaneGeometry(1.1, .5), blobM); blob.rotation.x = -Math.PI / 2; blob.visible = false; S.add(blob);
+let pass = -1;
+function walk(t) {
+  if (!walker.userData.ready) return;
+  const isVid = walker.userData.vid, lift = isVid ? SIDEWALK - .01 : SIDEWALK + .3;
+  const clip = isVid && vid.duration ? vid.duration - .1 : 8;
+  const place = (z, op) => {
+    walker.position.set(WALK.x, lift + WH / 2, z); walker.rotation.set(0, Math.atan2(cam.position.x - WALK.x, cam.position.z - z), 0);
+    blob.position.set(WALK.x, SIDEWALK + .005, z); blob.visible = walker.visible = op > .01; blobM.opacity = op; chelU.op.value = op;
+  };
+  if (reduce) { if (WALK.t0 < Infinity) place(13, 1); return; }
+  const cyc = clip + WALK.rest, k = (t - WALK.t0) / cyc, n = Math.floor(k), u = (k - n) * cyc;
+  if (k < 0 || u > clip) { walker.visible = blob.visible = false; if (isVid && !vid.paused) vid.pause(); return; }
+  if (n !== pass) { pass = n; if (isVid) { vid.currentTime = 0; vid.play().catch(() => {}); } }
+  const fwd = n % 2 === 0, p = isVid ? Math.min(1, vid.currentTime / clip) : u / clip;
+  const z = fwd ? WALK.z0 + (WALK.z1 - WALK.z0) * p : WALK.z1 + (WALK.z0 - WALK.z1) * p, dz = fwd ? -1 : 1;
+  // only show her when the camera sees her walk sideways across the view (no moonwalking toward the lens)
+  _v.set(cam.position.x - WALK.x, 0, cam.position.z - z).normalize();
+  const side = Math.abs(_v.x);                                           // |sin| between view and the sidewalk
+  let op = Math.min(1, p / .06, (1 - p) / .06) * Math.min(1, Math.max(0, (side - .55) / .2));
+  place(z, op);
+  // the clip walks left → right; mirror it when she moves right → left on screen
+  _a.copy(walker.position).project(cam); _b.set(WALK.x, walker.position.y, z + dz).project(cam);
+  if (Math.abs(_b.x - _a.x) > 1e-4) chelU.flip.value = (_b.x - _a.x) < 0 ? 1 : 0;
+}
+
+/* ---------- the unveil: a veil of wig hair over the billboard ---------- */
+const hairT = new THREE.TextureLoader().load('hair_veil.jpg'); hairT.encoding = THREE.sRGBEncoding; hairT.anisotropy = ANI;
+const VW2 = W * 1.14, VH = H * 1.42, VTOP = FY + H / 2 + .45, VZ = 2.75;   // hangs in front of the floodlights
+const vGeo = new THREE.PlaneGeometry(VW2, VH, 48, 40); vGeo.translate(0, -VH / 2, 0);
+const vPos = vGeo.attributes.position, vBase = vPos.array.slice();
+const veilM = mat({map: hairT, roughness: .45, metalness: .05, side: THREE.DoubleSide, transparent: true, color: '#fff7ee'});
+const veil = mesh(vGeo, veilM, true, false);
+const veilRig = new THREE.Group(); veilRig.position.set(0, VTOP, VZ); veilRig.add(veil); bb.add(veilRig);
+const rod = mesh(new THREE.CylinderGeometry(.07, .07, VW2 + .4, 10), mat({color: '#d9b26a', metalness: .8, roughness: .3}));
+rod.rotation.z = Math.PI / 2; veilRig.add(rod);
+// loose strands that fly off during the hair flip
+const NS = 300, sGeo = new THREE.BufferGeometry(), sP = new Float32Array(NS * 6), sV = [];
+sGeo.setAttribute('position', new THREE.BufferAttribute(sP, 3));
+const strands = new THREE.LineSegments(sGeo, new THREE.LineBasicMaterial({color: '#e8cf9c', transparent: true, opacity: 0})); bb.add(strands); strands.frustumCulled = false;
+let veilState = 'cover', vT0 = 0;
+const poke = {x: 0, y: 0, t: -99};
+let analyser = null, abuf = null, lvl = 0;
+function level() {                                  // smoothed loudness of the song, 0–1
+  if (!analyser || music.paused || music.muted) { lvl *= .9; return lvl; }
+  analyser.getByteTimeDomainData(abuf); let s2 = 0; for (let i = 0; i < abuf.length; i++) { const v = (abuf[i] - 128) / 128; s2 += v * v; }
+  const r = Math.min(1, Math.sqrt(s2 / abuf.length) * 3.2); lvl += (r - lvl) * (r > lvl ? .5 : .08); return lvl;
+}
+function veilFrame(t) {
+  const a = vPos.array, dt = t - vT0;
+  let k = 0;
+  if (veilState === 'shake' && dt > 1.5) { veilState = 'flip'; vT0 = t; launchStrands(); }
+  if (veilState === 'flip') { k = Math.min(1, (t - vT0) / 1.5); if (k >= 1) { veilState = 'gone'; veilRig.visible = false; afterUnveil(); } }
+  if (veilState === 'gone') return;
+  const sh = veilState === 'shake' ? Math.min(1, dt / .5) * (reduce ? 0 : 1) : 0, e = k * k * (3 - 2 * k);
+  let jig = 0;
+  if (veilState === 'cover' && !reduce) {
+    const gust = Math.max(0, Math.sin(t * 1.7)) ** 10 + .7 * Math.max(0, Math.sin(t * .93 + 1.3)) ** 14;   // a shimmy every few seconds
+    const pk = Math.max(0, 1 - (t - poke.t) / 1.2);                                                         // a tap shakes it
+    const soon = Math.max(0, 1 - (REVEAL_AT - timeline()) / 2.5);                                          // trembles before the flip
+    jig = .05 + .32 * gust + .9 * level() + .45 * pk + .5 * soon * soon;
+  }
+  for (let i = 0; i < a.length; i += 3) {
+    const x = vBase[i], d = -vBase[i + 1], f = d / VH;             // d: distance down from the rod
+    let px = x, py = -d, pz = 0;
+    pz += .06 * Math.sin(t * 1.4 + d * 1.3 + x * .4) * f;            // gentle breathing
+    if (veilState === 'cover' && jig > .005) {                       // gusts, beat, taps and the build-up
+      px += jig * .5 * Math.sin(t * 9.5 + d * .55 + x * .08) * f ** 1.3;
+      pz += jig * .9 * Math.sin(t * 7.3 + d * 2.1 + x * .45) * f + jig * .25 * Math.sin(t * 15 + x * 1.3) * f;
+      const pd = Math.hypot(x - poke.x, -d - poke.y), pa = t - poke.t;
+      if (pa < 2.5) pz += .55 * Math.sin(pd * 3 - pa * 11) * Math.exp(-pa * 1.6) * Math.exp(-pd * .35) * (.3 + f);
+    }
+    if (sh) { px += sh * .45 * Math.sin(t * 17 + d * .4) * f ** 1.3; pz += sh * .35 * Math.sin(t * 13 + d * 2.2 + x * .5) * f; }
+    if (k) {                                                         // hair flip: curl up and over the top, away from us
+      const th = e * Math.PI * 1.15 * (.35 + .65 * f);
+      py = -d * Math.cos(th); pz = -d * Math.sin(th) + pz * (1 - e); px += e * 1.5 * f * Math.sin(x * .3);
+    }
+    if (!k) pz = Math.max(pz, -.12);
+    a[i] = px; a[i + 1] = py; a[i + 2] = pz;
+  }
+  vPos.needsUpdate = true; vGeo.computeVertexNormals();
+  veilRig.position.set(-e * e * 5, VTOP + e * e * 9, VZ - e * 2.5); veilRig.rotation.z = e * .5;
+  veilM.opacity = 1 - Math.max(0, (k - .55) / .45);
+}
+function launchStrands() {
+  for (let i = 0; i < NS; i++) {
+    const x = rnd(-VW2 / 2, VW2 / 2), y = VTOP - rnd(.3, VH), z = VZ + .05, L = rnd(.25, .7), ang = rnd(-.4, .4);
+    sP.set([x, y, z, x + Math.sin(ang) * L, y + Math.cos(ang) * L, z], i * 6);
+    sV[i] = V(rnd(-3, 3) + x * .4, rnd(4, 10), rnd(-1, 3));
+  }
+  sGeo.attributes.position.needsUpdate = true; strands.userData.t0 = clock.getElapsedTime(); strands.material.opacity = .9;
+}
+function strandFrame(t, dt) {
+  const s0 = strands.userData.t0; if (s0 == null) return;
+  const age = t - s0; if (age > 3.2) { strands.material.opacity = 0; strands.userData.t0 = null; return; }
+  for (let i = 0; i < NS; i++) { const v = sV[i]; v.y -= 9.8 * dt * .55; v.multiplyScalar(.995);
+    for (const o of [0, 3]) { sP[i * 6 + o] += v.x * dt; sP[i * 6 + o + 1] += v.y * dt; sP[i * 6 + o + 2] += v.z * dt; } }
+  sGeo.attributes.position.needsUpdate = true; strands.material.opacity = .9 * Math.max(0, 1 - age / 3.2);
+}
+function startUnveil() {
+  if (veilState !== 'cover') return;
+  $('intro').style.opacity = 0; $('intro').style.pointerEvents = 'none';
+  vid.play().then(() => vid.pause()).catch(() => {});                 // unlock video on phones with this tap
+  veilState = 'shake'; vT0 = clock.getElapsedTime();
+}
+function afterUnveil() {
+  document.body.classList.remove('veiled');
+  flyTo('street', 3.2, () => {}); WALK.t0 = clock.getElapsedTime() + 3;
+}
+function resetVeil() {
+  veilState = 'cover'; veilRig.visible = true; veilM.opacity = 1; veilRig.position.set(0, VTOP, VZ); veilRig.rotation.z = 0;
+  pass = -1; WALK.t0 = Infinity; walker.visible = blob.visible = false;
+  document.body.classList.add('veiled'); $('intro').style.opacity = 1; $('intro').style.pointerEvents = '';
+  setSpin(false); flyTo('close', 4);
+}
+/* ---------- music: "The Crown Is Yours" ---------- */
+// The veil comes off right after "Ladies and gentlemen… let me introduce Chelsey Smith".
+const REVEAL_AT = 18;                       // seconds into the song: after the opening announcement and "let me introduce Chelsey Smith"
+const music = new Audio('crown.mp3'); music.loop = true; music.preload = 'auto';
+let musicOn = false, introT0 = Infinity;     // the silent countdown starts once the camera has arrived
+const timeline = () => musicOn && !music.paused ? music.currentTime : clock.getElapsedTime() - introT0;
+function setMuteUI() { const on = musicOn && !music.muted && !music.paused; $('mute').setAttribute('aria-pressed', on); $('mute').setAttribute('aria-label', on ? 'Mute music' : 'Play music'); }
+function playFrom(sec, unmute) { try { music.currentTime = sec; } catch (e) {} if (unmute) music.muted = false; return music.play().then(() => { musicOn = true; setMuteUI(); }).catch(() => setMuteUI()); }
+function hookAnalyser() {
+  if (analyser) return;
+  try { const AC = window.AudioContext || window.webkitAudioContext, ac = new AC(), src = ac.createMediaElementSource(music);
+    analyser = ac.createAnalyser(); analyser.fftSize = 1024; abuf = new Uint8Array(analyser.fftSize); src.connect(analyser); analyser.connect(ac.destination); ac.resume && ac.resume(); } catch (e) { analyser = null; }
+}
+function startSound() { hookAnalyser(); $('sound').textContent = 'Sound on'; $('sound').disabled = true; introT0 = clock.getElapsedTime(); playFrom(veilState === 'cover' ? 0 : music.currentTime, true); }
+$('sound').onclick = startSound;
+$('mute').onclick = () => { hookAnalyser(); if (!musicOn || music.paused) { veilState === 'cover' ? startSound() : playFrom(music.currentTime, true); return; } music.muted = !music.muted; setMuteUI(); };
+$('unveil').onclick = () => { if (!musicOn) { hookAnalyser(); playFrom(REVEAL_AT, true); } startUnveil(); };
+function autoReveal() { if (veilState === 'cover' && timeline() >= REVEAL_AT) startUnveil(); }
+
+/* ---------- face motion ---------- */
+let mode = 'flow', amp = 1; const ripples = [];
+function deform(t) {
+  amp += ((mode === 'flow' ? 1 : 0) - amp) * .05;
+  const a = pos.array;
+  for (let i = 0; i < a.length; i += 3) {
+    const x = base[i], y = base[i + 1], u = x / W + .5, v = y / H + .5;
+    const env = Math.max(0, Math.sin(Math.PI * u)) ** .6 * Math.max(0, Math.sin(Math.PI * v)) ** .6;
+    let z = 0;
+    if (amp > .002) z += amp * env * (.28 * Math.sin(x * .7 - t * 1.6) + .15 * Math.sin(y * 1.1 + x * .3 - t * 2.3) + .07 * Math.sin(x * 2 + y * 1.4 + t * 1.1));
+    for (const r of ripples) { const age = t - r.t, d = Math.hypot(x - r.x, y - r.y), fr = age * 6; if (d < fr) z += .34 * env * Math.sin((d - fr) * 2) * Math.exp(-age * .9) * Math.exp(-d * .1); }
+    a[i + 2] = z;
+  }
+  for (let k = ripples.length - 1; k >= 0; k--) if (t - ripples[k].t > 5) ripples.splice(k, 1);
+  pos.needsUpdate = true; geo.computeVertexNormals();
+}
+
+/* ---------- camera views ---------- */
+const clock = new THREE.Clock();
+const views = {
+  street: () => ({p: V(5.2, 1.7, 21), t: V(-12, 6.4, 8.5)}),
+  close: () => ({p: FACE_C.clone().addScaledVector(FACE_N, 15).add(V(0, -1.5, 0)), t: FACE_C.clone()}),
+  back: () => ({p: FACE_C.clone().addScaledVector(FACE_N, -14).add(V(-2, 2, 0)), t: FACE_C.clone().add(V(0, -2, 0))}),
+  orbit: () => ({p: FACE_C.clone().addScaledVector(FACE_N, 34).add(V(0, 10, 0)), t: FACE_C.clone()})
+};
+let fly = null;
+function flyTo(name, dur = 1.8, done) {
+  const v = views[name]();
+  fly = {p0: cam.position.clone(), t0: ctl.target.clone(), p1: v.p, t1: v.t, s: clock.getElapsedTime(), d: reduce ? .01 : dur, done};
+  ['Street', 'Close', 'Back'].forEach(n => $('v' + n).setAttribute('aria-pressed', 'v' + n === 'v' + name[0].toUpperCase() + name.slice(1)));
+}
+function setSpin(on) { ctl.autoRotate = on; $('spin').setAttribute('aria-pressed', on); }
+$('vStreet').onclick = () => { setSpin(false); flyTo('street'); };
+$('vClose').onclick = () => { setSpin(false); flyTo('close'); };
+$('vBack').onclick = () => { setSpin(false); flyTo('back'); };
+$('spin').onclick = () => { if (ctl.autoRotate) return setSpin(false); flyTo('orbit', 2, () => setSpin(true)); $('spin').setAttribute('aria-pressed', true); };
+ctl.addEventListener('start', () => { fly = null; setSpin(false); });
+$('replay').onclick = () => { resetVeil(); introT0 = clock.getElapsedTime(); $('sound').disabled = false; $('sound').textContent = musicOn ? 'Sound on' : 'Play with sound'; if (musicOn) { $('sound').disabled = true; playFrom(0); } };
+
+function setMode(m) { mode = m; ['Still', 'Flow', 'Ripple'].forEach(n => $('m' + n).setAttribute('aria-pressed', m === n.toLowerCase())); }
+$('mStill').onclick = () => setMode('still');
+$('mFlow').onclick = () => setMode('flow');
+$('mRipple').onclick = () => { setMode('ripple'); ripples.push({x: rnd(-.3, .3) * W, y: rnd(-.25, .25) * H, t: clock.getElapsedTime()}); };
+let night = false;
+function setSky(n) { night = n; $('night').setAttribute('aria-pressed', n); $('day').setAttribute('aria-pressed', !n); }
+$('night').onclick = () => setSky(true);
+$('day').onclick = () => setSky(false);
+$('full').onclick = () => { const d = document.documentElement; try { const p = document.fullscreenElement ? document.exitFullscreen() : d.requestFullscreen && d.requestFullscreen(); p && p.catch && p.catch(() => {}); } catch (e) {} };
+
+const ray = new THREE.Raycaster(), p2 = new THREE.Vector2(); let down = null;
+cv.addEventListener('pointerdown', e => { down = {x: e.clientX, y: e.clientY}; });
+cv.addEventListener('pointerup', e => {
+  if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6) return;
+  const r = cv.getBoundingClientRect(); p2.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+  ray.setFromCamera(p2, cam);
+  if (veilState === 'cover' && veilRig.visible) { const vh = ray.intersectObject(veil, false)[0]; if (vh) { const l = veil.worldToLocal(vh.point.clone()); Object.assign(poke, {x: l.x, y: l.y, t: clock.getElapsedTime()}); return; } }
+  const hit = ray.intersectObject(face, false)[0];
+  if (hit) { const l = face.worldToLocal(hit.point.clone()); ripples.push({x: l.x, y: l.y, t: clock.getElapsedTime()}); if (mode === 'still') setMode('ripple'); }
+});
+
+/* ---------- day ↔ night ---------- */
+const DAY = {top: '#2a63c9', hor: '#a8c8ee', fog: '#b4cdee', hemi: .75, sun: 2.1, sunAmt: 1, lit: 0, lamps: 0, beam: 0, spot: 0, glow: 0, stars: 0, face: .12, lens: .35, exp: 1};
+const NIGHT = {top: '#3d2468', hor: '#f590a6', fog: '#c97a96', hemi: .5, sun: .6, sunAmt: .7, lit: .85, lamps: 2, beam: .2, spot: 6.5, glow: .9, stars: .35, face: .1, lens: 1, exp: 1.05};
+const cA = new THREE.Color(), cB = new THREE.Color(); let mix = 0;
+function apply(k) {
+  const L = (a, b) => a + (b - a) * k, C = (o, a, b) => o.copy(cA.set(a)).lerp(cB.set(b), k);
+  C(skyU.top.value, DAY.top, NIGHT.top); C(skyU.hor.value, DAY.hor, NIGHT.hor); C(S.fog.color, DAY.fog, NIGHT.fog);
+  skyU.sunDir.value.copy(SUN).lerp(SUNSET_DIR, k).normalize(); sun.position.copy(sun.target.position).addScaledVector(skyU.sunDir.value.clone().setY(Math.max(.25, skyU.sunDir.value.y)).normalize(), 120);
+  skyU.sunAmt.value = L(1, NIGHT.sunAmt); skyU.spr.value = k; C(sun.color, '#fff0d8', '#ff9478'); C(hemi.color, '#cfe2ff', '#ffc2d6'); C(hemi.groundColor, '#8a7b68', '#4a2b46'); hemi.intensity = L(DAY.hemi, NIGHT.hemi); sun.intensity = L(DAY.sun, NIGHT.sun);
+  litM.emissiveIntensity = L(0, NIGHT.lit); lampHeadM.emissiveIntensity = L(0, NIGHT.lamps);
+  headM.emissiveIntensity = L(.2, 2); tailM.emissiveIntensity = L(.3, 2.2);
+  beamU.uI.value = L(0, NIGHT.beam); spots.forEach(s => s.intensity = L(0, NIGHT.spot)); glows.forEach(g => g.material.opacity = L(0, NIGHT.glow));
+  stars.material.opacity = L(0, NIGHT.stars); faceM.emissiveIntensity = L(DAY.face, NIGHT.face);
+  lensM.color.setScalar(L(DAY.lens, NIGHT.lens)); chelU.tint.value.set('#ffffff').lerp(cA.set('#f2c2c8'), k); R.toneMappingExposure = L(1, NIGHT.exp);
+}
+
+function size() { const w = innerWidth, h = innerHeight; R.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h ? 62 : 50; cam.updateProjectionMatrix(); }
+addEventListener('resize', size); size();
+
+// intro: drop from above the rooftops to the sidewalk
+cam.position.copy(FACE_C).add(V(34, 20, 46)); ctl.target.copy(FACE_C);
+flyTo('close', 7, () => { if (introT0 === Infinity && !musicOn) introT0 = clock.getElapsedTime(); });
+setMode(reduce ? 'still' : 'flow');
+apply(0);
+
+const ease = x => x < .5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2;
+let last = 0;
+function loop() {
+  const t = clock.getElapsedTime(), dt = Math.min(.05, t - last); last = t;
+  if (fly) { const k = Math.min(1, (t - fly.s) / fly.d), e = ease(k); cam.position.lerpVectors(fly.p0, fly.p1, e); ctl.target.lerpVectors(fly.t0, fly.t1, e); if (k >= 1) { const d = fly.done; fly = null; d && d(); } }
+  const m0 = mix; mix += ((night ? 1 : 0) - mix) * .04; if (Math.abs(mix - m0) > 1e-4) apply(mix);
+  if (!reduce) {
+    crowns.forEach(o => { o.c.rotation.z = Math.sin(t * .8 + o.p) * .025; o.c.rotation.x = Math.sin(t * .6 + o.p * 1.3) * .018; });
+    traffic.forEach(c => { c.g.position.z += c.dir * c.v * dt; if (c.g.position.z > 70) c.g.position.z = -270; if (c.g.position.z < -270) c.g.position.z = 70; });
+  }
+  walk(t);
+  autoReveal(); veilFrame(t); strandFrame(t, dt);
+  deform(t);
+  ctl.update();
+  if (cam.position.y < 1.2) cam.position.y = 1.2;
+  R.render(S, cam);
+  requestAnimationFrame(loop);
+}
+loop();
+}
+</script>
+</body>
+</html>
