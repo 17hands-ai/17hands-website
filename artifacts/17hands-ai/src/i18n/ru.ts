@@ -78,6 +78,7 @@ export const ru: Content = {
     linkedin: "LinkedIn",
     packages: "Пакеты и цены",
     forIndividuals: "Для частных лиц",
+    projects: "Проекты",
     getInTouch: "Связаться",
     contact: "Контакты",
     legal: "Документы",

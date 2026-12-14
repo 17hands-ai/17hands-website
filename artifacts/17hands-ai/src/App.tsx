@@ -19,6 +19,7 @@ import AiAutomation from "@/pages/AiAutomation";
 import DigitalDefenders from "@/pages/DigitalDefenders";
 import ForYou from "@/pages/ForYou";
 import Packages from "@/pages/Packages";
+import Projects from "@/pages/Projects";
 import BioPages from "@/pages/BioPages";
 import BioPagesStart from "@/pages/BioPagesStart";
 import FAQ from "@/pages/FAQ";
@@ -74,6 +75,7 @@ function Router() {
       <Route path="/digital-defenders" component={DigitalDefenders} />
       <Route path="/for-you" component={ForYou} />
       <Route path="/packages" component={Packages} />
+      <Route path="/projects" component={Projects} />
       <Route path="/bio-pages" component={BioPages} />
       <Route path="/bio-pages/start" component={BioPagesStart} />
       <Route path="/faq" component={FAQ} />

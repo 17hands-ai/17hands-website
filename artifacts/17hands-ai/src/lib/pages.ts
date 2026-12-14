@@ -120,6 +120,12 @@ export const pages: PageMeta[] = [
     answers: "Every 17hands.ai package with its starting price: websites, Protect, automation and custom tools, agent-monitored care plans, and workshops.",
   },
   {
+    path: "/projects",
+    title: "Projects | Websites, Bio Pages and More | 17hands.ai",
+    description: "Live work by 17hands.ai: custom websites, link-in-bio pages for local business owners, and personal projects like a birthday song page.",
+    answers: "A portfolio of live 17hands.ai work: the Teaspoon El Dorado Hills catering request form, The Stuniverse children's book website, link-in-bio pages for a founder, a realtor and a studio owner, and personal projects such as a birthday song page.",
+  },
+  {
     path: "/bio-pages",
     title: "Custom Bio Pages for Small Businesses | 17hands.ai",
     description: `A branded link-in-bio page that turns followers into clients: save to contacts, one-tap booking, a lead form and analytics you can see. Founding rate ${BIO_PAGE_PRICE} flat.`,
