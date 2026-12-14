@@ -36,6 +36,7 @@ nav span{width:1px;background:#ffffff33;margin:8px 2px}
 <header>
   <h1>Up in lights, LA</h1>
   <p>Stand on the boulevard, look up, then fly around it.</p>
+  <p class="rotate">Turn your phone sideways for the wide view</p>
   <a class="made" href="https://17hands.ai/projects?utm_source=chelsey-birthday&amp;utm_medium=gift" target="_blank" rel="noopener">Made with love by 17hands.ai</a>
 </header>
 <div id="hint">Drag to look around · scroll or pinch to zoom<br>Tap the billboard to ripple it</div>
@@ -75,11 +76,52 @@ a.made:hover{color:#fff;border-color:#fff}
 a.made:focus-visible{outline:2px solid #fff;outline-offset:3px}
 #intro a.made{margin-top:16px;color:#f6c6d6cc;border-color:#f6c6d655}
 body.veiled header a.made{pointer-events:none}
+.rotate{display:none}
+/* Phones, portrait: the scene is framed into the top part of the screen (see views in the script),
+   so keep the intro short and the controls on one scrollable row. */
+@media (max-width:700px) and (orientation:portrait){
+  .rotate{display:block}
+  #intro{padding:28px 16px max(14px,env(safe-area-inset-bottom))}
+  #intro p{font-size:15px;line-height:1.4}
+  #intro h2{margin:4px 0 10px;font-size:44px}
+  #intro .tip{margin:-4px auto 2px;font-size:13px}
+  #intro .rotate{margin:0 auto 12px;font-size:13px;color:#f6c6d6aa}
+  #intro .row{flex-wrap:nowrap}
+  #intro button{min-height:48px;padding:0 22px;font-size:16px}
+  #intro a.made{margin-top:12px}
+  #mute{top:max(14px,env(safe-area-inset-top));transform:none;width:46px;height:46px;right:12px}
+  header{padding:max(12px,env(safe-area-inset-top)) 70px 24px 16px}
+  h1{font-size:24px}
+  header p{font-size:13px;margin-top:4px}
+  header .rotate{color:#ffffffb0}
+}
+/* Phones: one row of controls that scrolls sideways instead of wrapping over the scene. */
+@media (max-width:700px),(max-height:500px){
+  nav{left:8px;right:8px;width:auto;bottom:max(10px,env(safe-area-inset-bottom));flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;padding:6px;-webkit-overflow-scrolling:touch}
+  nav::-webkit-scrollbar{display:none}
+  nav button,nav a.sw{flex:none;min-height:40px;padding:0 12px;font-size:14px}
+  nav span{display:none}
+}
+/* Phones, landscape: very little height, so the intro shrinks to fit. */
+@media (max-height:500px) and (orientation:landscape){
+  #hint{display:none}
+  #intro{padding:16px 16px max(10px,env(safe-area-inset-bottom))}
+  #intro p{font-size:14px;max-width:46em}
+  #intro h2{margin:2px 0 6px;font-size:36px}
+  #intro .tip{margin:0 auto 8px;font-size:12px}
+  #intro button{min-height:42px;padding:0 22px;font-size:15px}
+  #intro a.made{margin-top:6px;font-size:12px}
+  header{padding:8px 70px 14px 16px;background:none}
+  h1{font-size:18px}
+  header p{display:none}
+  #mute{top:12px;transform:none;width:44px;height:44px}
+}
 </style>
 <section id="intro" aria-label="Birthday message">
   <p>What a year to celebrate. Another trip around the sun, wrapped up with this huge accomplishment.</p>
-  <h2>Happy birthday, Chelsey</h2>
+  <h2>Happy birthday, Chelsey!</h2>
   <p class="tip">Tap the hair to give it a shake</p>
+  <p class="rotate">Turn your phone sideways for the wide view</p>
   <div class="row"><button id="sound">Play with sound</button><button id="unveil" class="ghost">Unveil now</button></div>
   <a class="made" href="https://17hands.ai/projects?utm_source=chelsey-birthday&amp;utm_medium=gift" target="_blank" rel="noopener">Made with love by 17hands.ai</a>
 </section>
@@ -634,15 +676,36 @@ function deform(t) {
 
 /* ---------- camera views ---------- */
 const clock = new THREE.Clock();
+// On a tall phone screen the horizontal field of view is narrow, so the camera backs off until the
+// billboard fits, and aims low so the face sits in the top part of the screen above the intro text.
+const tall = () => cam.aspect < .8;
+const halfTan = () => Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
+const fitDist = w => (w / 2) / (halfTan() * cam.aspect);
 const views = {
-  street: () => ({p: V(5.2, 1.7, 21), t: V(-12, 6.4, 8.5)}),
-  close: () => ({p: FACE_C.clone().addScaledVector(FACE_N, 15).add(V(0, -1.5, 0)), t: FACE_C.clone()}),
+  street: () => {
+    if (!tall() && innerHeight < 500) return {p: V(3, 1.6, 18), t: V(-12, 4, 8)};   // phone sideways: closer, and Chelsey above the controls
+    if (!tall()) return {p: V(5.2, 1.7, 21), t: V(-12, 6.4, 8.5)};
+    // across the road and looking up: the billboard sits in the upper middle, and Chelsey crosses the
+    // lower part sideways (she walks out past the left edge near the end of each pass)
+    return {p: V(4, 1.7, 22), t: V(-13, 6.8, 7)};
+  },
+  close: () => {
+    const short = !tall() && innerHeight < 500;                          // phone held sideways
+    if (!tall() && !short) return {p: FACE_C.clone().addScaledVector(FACE_N, 15).add(V(0, -1.5, 0)), t: FACE_C.clone()};
+    // frame the hanging veil while it is up (it is wider than the face and hangs below it), else the face
+    const box = new THREE.Box3();
+    if (veilRig.visible && veilState === 'cover') box.setFromObject(veilRig); else box.setFromCenterAndSize(FACE_C, V(W, H, 0));
+    const c = box.getCenter(V(0, 0, 0)), sz = box.getSize(V(0, 0, 0)), wide = Math.max(W, Math.hypot(sz.x, sz.z));
+    // tall: back off until the width fits; short: back off until the veil fits above the intro text
+    const d = short ? Math.max(15, sz.y / (halfTan() * .95)) : Math.max(15, fitDist(wide * 1.2)), lift = d * halfTan() * (short ? .45 : .42);
+    return {p: c.clone().addScaledVector(FACE_N, d), t: c.clone().add(V(0, -lift, 0))};
+  },
   back: () => ({p: FACE_C.clone().addScaledVector(FACE_N, -14).add(V(-2, 2, 0)), t: FACE_C.clone().add(V(0, -2, 0))}),
   orbit: () => ({p: FACE_C.clone().addScaledVector(FACE_N, 34).add(V(0, 10, 0)), t: FACE_C.clone()})
 };
-let fly = null;
+let fly = null, curView = null;
 function flyTo(name, dur = 1.8, done) {
-  const v = views[name]();
+  const v = views[name](); curView = name;
   fly = {p0: cam.position.clone(), t0: ctl.target.clone(), p1: v.p, t1: v.t, s: clock.getElapsedTime(), d: reduce ? .01 : dur, done};
   ['Street', 'Close', 'Back'].forEach(n => $('v' + n).setAttribute('aria-pressed', 'v' + n === 'v' + name[0].toUpperCase() + name.slice(1)));
 }
@@ -691,7 +754,14 @@ function apply(k) {
   lensM.color.setScalar(L(DAY.lens, NIGHT.lens)); chelU.tint.value.set('#ffffff').lerp(cA.set('#f2c2c8'), k); R.toneMappingExposure = L(1, NIGHT.exp);
 }
 
-function size() { const w = innerWidth, h = innerHeight; R.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h ? 62 : 50; cam.updateProjectionMatrix(); }
+let layout = '';                             // which framing the views use: tall phone, sideways phone or wide
+function size() {
+  const w = innerWidth, h = innerHeight, was = layout;
+  R.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h ? 62 : 50; cam.updateProjectionMatrix();
+  layout = cam.aspect < .8 ? 'tall' : h < 500 ? 'short' : 'wide';
+  // turning the phone changes the framing: re-aim at the current view (orbit has its own)
+  if (was && was !== layout && curView && curView !== 'orbit') flyTo(curView, .8, fly && fly.done);
+}
 addEventListener('resize', size); size();
 
 // intro: drop from above the rooftops to the sidewalk
