@@ -6,7 +6,7 @@ export const BIO_PAGE_FOUNDING_SPOTS = 5;
  * Umami Cloud website ID (Settings > Websites in cloud.umami.is). Empty turns analytics off
  * everywhere: no script is emitted and the privacy policy leaves the Umami section out.
  */
-export const UMAMI_WEBSITE_ID = "";
+export const UMAMI_WEBSITE_ID = "0cb9a244-8dfc-49bd-ba79-5642332fd5f4";
 export const CONTACT_EMAIL = "info@17hands.ai";
 export const LINKEDIN_PROFILE_URL = "https://www.linkedin.com/in/anastasia-blodgett";
 export const LINKEDIN_COMPANY_URL = "https://www.linkedin.com/company/143977946/";
