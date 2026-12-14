@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { Link } from "wouter";
 import { useContent } from "@/i18n";
 import { work } from "@/lib/work";
 import { PhoneFrame, Shot } from "./Devices";
@@ -49,7 +50,7 @@ export function LiveWork() {
       id="work"
       ref={ref}
       data-sc-act="pin"
-      data-sc-span="4.5"
+      data-sc-span={String(last * 1.125)}
       aria-labelledby="work-title"
       className="work-act relative border-t border-border scroll-mt-0"
       style={{ "--last": last } as React.CSSProperties}
@@ -59,7 +60,10 @@ export function LiveWork() {
           <div className="work-copy">
             <p className="eyebrow mb-4">{t.eyebrow}</p>
             <h2 id="work-title" data-rail-node className="display text-3xl md:text-5xl text-[var(--brand-text)] mb-4">{t.title}</h2>
-            <p className="work-intro text-lg text-[var(--brand-text-2)] mb-8 max-w-md">{t.body}</p>
+            <p className="work-intro text-lg text-[var(--brand-text-2)] mb-3 max-w-md">{t.body}</p>
+            <Link href="/projects" className="work-all mb-8 inline-flex items-center gap-2 font-semibold rose-text underline underline-offset-4 hover:text-[var(--brand-text)]">
+              {t.all} <ArrowRight size={16} aria-hidden="true" />
+            </Link>
             <ol className="work-list space-y-1">
               {work.map((w, i) => {
                 const copy = t.items[w.id];

@@ -138,6 +138,7 @@ export const es: Content = {
       title: "Páginas reales, en línea ahora.",
       body: "Diseñadas y construidas por 17hands.ai. Abre cualquiera y pruébala.",
       visit: "Ver en vivo",
+      all: "Ver todos los proyectos",
       items: {
         anastasia: { name: "Anastasia Blodgett", kind: "Link-in-bio · Fundadora", body: "Mi propia página: guarda mi contacto con un toque, reserva una llamada y ve lo que construyo." },
         karla: { name: "Karla Newton", kind: "Link-in-bio · Agente inmobiliaria", body: "Dorado sobre negro para una agente inmobiliaria, con tarjeta de contacto que se voltea y llamada, mensaje y correo con un toque." },

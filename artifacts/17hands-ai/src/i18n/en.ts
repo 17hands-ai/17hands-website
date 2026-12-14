@@ -119,6 +119,7 @@ export const en = {
       title: "Real pages, live right now.",
       body: "Designed and built by 17hands.ai. Open any of them and try it.",
       visit: "Visit live",
+      all: "See all projects",
       items: {
         anastasia: { name: "Anastasia Blodgett", kind: "Link-in-bio · Founder", body: "My own page: save my contact in one tap, book a call, see what I build." },
         karla: { name: "Karla Newton", kind: "Link-in-bio · Realtor", body: "Gold on black for a realtor, with a flip-over contact card and one-tap call, text and email." },
