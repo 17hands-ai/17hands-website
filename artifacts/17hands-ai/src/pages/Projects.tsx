@@ -9,14 +9,14 @@ import { useScrollCraft } from "@/hooks/use-scrollcraft";
 
 /**
  * Personal projects: gifts and experiments, shown to give a sense of range. Each `href` is a
- * page on this site (a standalone document under public/projects/, reached with a native <a>).
+ * page on this site (a standalone document under public/, reached with a native <a>).
  */
 const personal = [
   {
-    href: "/projects/chelsey-birthday-2026",
+    href: "/chelsey",
     name: "The Crown Is Yours",
-    kind: "Birthday gift · Song and page",
-    body: "A birthday surprise for Chelsey, a friend who runs a wig brand built on confidence: an original song and a page to play it on.",
+    kind: "Birthday gift · 3D billboard and song",
+    body: "A birthday surprise for Chelsey, a friend who runs a wig brand built on confidence: her own billboard on an LA street, unveiled in 3D to an original song.",
   },
 ];
 

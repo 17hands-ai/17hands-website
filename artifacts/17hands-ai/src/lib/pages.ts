@@ -122,8 +122,8 @@ export const pages: PageMeta[] = [
   {
     path: "/projects",
     title: "Projects | Websites, Bio Pages and More | 17hands.ai",
-    description: "Live work by 17hands.ai: custom websites, link-in-bio pages for local business owners, and personal projects like a birthday song page.",
-    answers: "A portfolio of live 17hands.ai work: the Teaspoon El Dorado Hills catering request form, The Stuniverse children's book website, link-in-bio pages for a founder, a realtor and a studio owner, and personal projects such as a birthday song page.",
+    description: "Live work by 17hands.ai: custom websites, link-in-bio pages for local business owners, and personal projects like a 3D birthday billboard.",
+    answers: "A portfolio of live 17hands.ai work: the Teaspoon El Dorado Hills catering request form, The Stuniverse children's book website, link-in-bio pages for a founder, a realtor and a studio owner, and personal projects such as a 3D birthday billboard with an original song.",
   },
   {
     path: "/bio-pages",
