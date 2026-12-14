@@ -1,7 +1,12 @@
 import { createRoot, hydrateRoot } from "react-dom/client";
+import { inject } from "@vercel/analytics";
 import App from "./App";
 import { loadContent, localeOf } from "./i18n";
 import "./index.css";
+
+// Vercel Web Analytics: loads /_vercel/insights/script.js (same origin, so strict-CSP pages
+// allow it) and records page views, including client-side route changes. Browser only.
+inject();
 
 const root = document.getElementById("root")!;
 const locale = localeOf(window.location.pathname);

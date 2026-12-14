@@ -86,6 +86,11 @@ export default function Privacy() {
           <strong>Fonts.</strong> Fonts are loaded from Google Fonts, so your browser sends your IP address and browser
           information to Google when a page loads.
         </li>
+        <li>
+          <strong>Page-view statistics.</strong> Vercel Web Analytics counts which pages are visited, the referring
+          site, and your country, browser and device type. It does not use cookies, and it identifies a visit only by a
+          hash that is discarded after 24 hours, so it cannot follow you across days or across other websites.
+        </li>
         {UMAMI_WEBSITE_ID && (
           <li>
             <strong>Visit statistics.</strong> We use Umami, a privacy-focused analytics service, to count page views,
@@ -99,7 +104,7 @@ export default function Privacy() {
         </li>
       </ul>
       <p>
-        We do not use advertising cookies{UMAMI_WEBSITE_ID ? "" : " or analytics tracking"}, and we do not sell any data.
+        We do not use advertising cookies or cookie-based tracking, and we do not sell any data.
       </p>
 
       <h2>How we use information</h2>
@@ -114,7 +119,7 @@ export default function Privacy() {
       <h2>Who we share information with</h2>
       <p>We share personal information only with the following categories of third parties, for the purposes above:</p>
       <ul>
-        <li>Website hosting (Vercel), which also runs the intake form and receives what you submit in order to pass it on.</li>
+        <li>Website hosting and page-view statistics (Vercel), which also runs the intake form and receives what you submit in order to pass it on.</li>
         <li>Database and file storage (Supabase), where intake form answers and uploaded photos and logos are kept. Uploaded files are stored privately and are not reachable by a public link.</li>
         <li>Email delivery (Resend), which sends us a notice that a form was submitted and sends the client a confirmation at the email address they entered. The notice contains the client's name and no other form answers or files. The confirmation contains none of the form answers.</li>
         <li>Spam protection (Cloudflare Turnstile).</li>

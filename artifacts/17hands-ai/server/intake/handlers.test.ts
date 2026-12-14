@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { handleStart, handleSubmit, type IntakeDeps } from "./handlers.js";
 import { MemoryStore } from "./memory-store.js";
+import { PRIVACY_POLICY_VERSION } from "../../src/lib/intake/schema.js";
 import { JPEG, PNG, SVG, validFields } from "./fixtures.js";
 
 const ORIGIN = "https://17hands.ai";
@@ -121,7 +122,7 @@ describe("POST /api/bio-intake/submit", () => {
       consent_privacy_at: "2026-11-16T18:00:00.000Z",
       consent_founding_at: "2026-11-16T18:00:00.000Z",
       consent_assets_at: "2026-11-16T18:00:00.000Z",
-      privacy_policy_version: "2026-11-17",
+      privacy_policy_version: PRIVACY_POLICY_VERSION,
       delete_files_after: "2027-11-16",
       notified_at: "2026-11-16T18:00:00.000Z",
     });
