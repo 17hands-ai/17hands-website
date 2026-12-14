@@ -36,6 +36,7 @@ nav span{width:1px;background:#ffffff33;margin:8px 2px}
 <header>
   <h1>Up in lights, LA</h1>
   <p>Stand on the boulevard, look up, then fly around it.</p>
+  <a class="made" href="https://17hands.ai/projects?utm_source=chelsey-birthday&amp;utm_medium=gift" target="_blank" rel="noopener">Made with love by 17hands.ai</a>
 </header>
 <div id="hint">Drag to look around · scroll or pinch to zoom<br>Tap the billboard to ripple it</div>
 <nav aria-label="Billboard controls">
@@ -68,12 +69,19 @@ nav span{width:1px;background:#ffffff33;margin:8px 2px}
 #mute #waves{display:none}#mute[aria-pressed=true] #waves{display:block}#mute[aria-pressed=true] #slash{display:none}
 body.veiled nav,body.veiled header,body.veiled #hint{opacity:0;pointer-events:none}
 nav,header,#hint{transition:opacity .6s}
+/* Credit: header has pointer-events:none, so the link opts back in. */
+a.made{display:inline-block;margin-top:8px;font-size:13px;letter-spacing:.04em;color:#ffffffcc;text-decoration:none;border-bottom:1px solid #ffffff55;pointer-events:auto}
+a.made:hover{color:#fff;border-color:#fff}
+a.made:focus-visible{outline:2px solid #fff;outline-offset:3px}
+#intro a.made{margin-top:16px;color:#f6c6d6cc;border-color:#f6c6d655}
+body.veiled header a.made{pointer-events:none}
 </style>
 <section id="intro" aria-label="Birthday message">
   <p>What a year to celebrate. Another trip around the sun, wrapped up with this huge accomplishment.</p>
   <h2>Happy birthday, Chelsey</h2>
   <p class="tip">Tap the hair to give it a shake</p>
   <div class="row"><button id="sound">Play with sound</button><button id="unveil" class="ghost">Unveil now</button></div>
+  <a class="made" href="https://17hands.ai/projects?utm_source=chelsey-birthday&amp;utm_medium=gift" target="_blank" rel="noopener">Made with love by 17hands.ai</a>
 </section>
 <button id="mute" aria-pressed="false" aria-label="Play music" title="Music"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path id="waves" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><path id="slash" d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
 <div id="load">Loading the boulevard…</div>
