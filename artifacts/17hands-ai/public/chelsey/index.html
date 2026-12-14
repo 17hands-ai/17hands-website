@@ -35,8 +35,8 @@ nav span{width:1px;background:#ffffff33;margin:8px 2px}
 <canvas id="stage"></canvas>
 <header>
   <h1>Up in lights, LA</h1>
-  <p>Stand on the boulevard, look up, then fly around it.</p>
-  <p class="rotate">Turn your phone sideways for the wide view</p>
+  <p class="mouse">Stand on the boulevard, look up, then fly around it.</p>
+  <p class="touch">Drag to move · pinch to zoom · twist two fingers to turn</p>
   <a class="made" href="https://17hands.ai/projects?utm_source=chelsey-birthday&amp;utm_medium=gift" target="_blank" rel="noopener">Made with love by 17hands.ai</a>
 </header>
 <div id="hint">Drag to look around · scroll or pinch to zoom<br>Tap the billboard to ripple it</div>
@@ -70,13 +70,16 @@ nav span{width:1px;background:#ffffff33;margin:8px 2px}
 #mute #waves{display:none}#mute[aria-pressed=true] #waves{display:block}#mute[aria-pressed=true] #slash{display:none}
 body.veiled nav,body.veiled header,body.veiled #hint{opacity:0;pointer-events:none}
 nav,header,#hint{transition:opacity .6s}
-/* Credit: header has pointer-events:none, so the link opts back in. */
-a.made{display:inline-block;margin-top:8px;font-size:13px;letter-spacing:.04em;color:#ffffffcc;text-decoration:none;border-bottom:1px solid #ffffff55;pointer-events:auto}
+a.made{display:inline-block;margin-top:8px;font-size:13px;letter-spacing:.04em;color:#ffffffcc;text-decoration:none;border-bottom:1px solid #ffffff55}
+/* The header ignores clicks so drags reach the scene; only its link opts back in, and only once the header shows.
+   The intro's link inherits the intro's pointer-events, so it goes dead when the intro fades. */
+header a.made{pointer-events:auto}
 a.made:hover{color:#fff;border-color:#fff}
 a.made:focus-visible{outline:2px solid #fff;outline-offset:3px}
 #intro a.made{margin-top:16px;color:#f6c6d6cc;border-color:#f6c6d655}
 body.veiled header a.made{pointer-events:none}
-.rotate{display:none}
+.rotate,.touch{display:none}
+@media (pointer:coarse){header .mouse{display:none}header .touch{display:block}}
 /* Phones, portrait: the scene is framed into the top part of the screen (see views in the script),
    so keep the intro short and the controls on one scrollable row. */
 @media (max-width:700px) and (orientation:portrait){
@@ -93,7 +96,6 @@ body.veiled header a.made{pointer-events:none}
   header{padding:max(12px,env(safe-area-inset-top)) 70px 24px 16px}
   h1{font-size:24px}
   header p{font-size:13px;margin-top:4px}
-  header .rotate{color:#ffffffb0}
 }
 /* Phones: one row of controls that scrolls sideways instead of wrapping over the scene. */
 @media (max-width:700px),(max-height:500px){
@@ -113,7 +115,7 @@ body.veiled header a.made{pointer-events:none}
   #intro a.made{margin-top:6px;font-size:12px}
   header{padding:8px 70px 14px 16px;background:none}
   h1{font-size:18px}
-  header p{display:none}
+  header p,header .touch{display:none}
   #mute{top:12px;transform:none;width:44px;height:44px}
 }
 </style>
@@ -158,6 +160,16 @@ ctl.enableDamping = true; ctl.dampingFactor = .08;
 ctl.minDistance = 5; ctl.maxDistance = 140;
 ctl.maxPolarAngle = Math.PI * .72;
 ctl.autoRotateSpeed = .5;
+// On touch screens a one-finger drag slides the view (like a map) instead of swinging the camera around
+// a point 20 m away; two fingers pinch to zoom and twist to turn. Mouse keeps orbit on drag.
+const touch = matchMedia('(pointer: coarse)').matches;
+if (touch) { ctl.touches = {ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_ROTATE}; ctl.screenSpacePanning = true; ctl.rotateSpeed = .6; }
+// keep panning inside the neighbourhood: clamp the target and carry the camera with it
+const PAN_MIN = new THREE.Vector3(-45, .5, -45), PAN_MAX = new THREE.Vector3(20, 30, 45), _clamp = new THREE.Vector3();
+ctl.addEventListener('change', () => {
+  _clamp.copy(ctl.target).clamp(PAN_MIN, PAN_MAX).sub(ctl.target);
+  if (_clamp.lengthSq() > 1e-8) { ctl.target.add(_clamp); cam.position.add(_clamp); }
+});
 
 function tex(w, h, draw, rx = 1, ry = 1) {
   const c = document.createElement('canvas'); c.width = w; c.height = h;
@@ -518,7 +530,7 @@ vid.addEventListener('loadeddata', () => {
 const kick = () => { vid.play().catch(() => {}); };
 kick(); addEventListener('pointerdown', kick, {once: true});
 const SIDEWALK = .16;
-const WALK = {z0: 18.5, z1: 8.1, x: -10.6, rest: 9, t0: Infinity};   // 10.4 m in one 8 s clip ≈ her stride
+const WALK = {z0: 18.5, z1: 8.1, x: -10.6, rest: innerWidth < 700 || innerHeight < 500 ? 3 : 9, t0: Infinity};   // 10.4 m in one 8 s clip ≈ her stride
 const _a = V(0, 0, 0), _b = V(0, 0, 0), _v = V(0, 0, 0);
 // soft contact shadow under her feet
 const blobT = tex(64, 64, (g, w, h) => { const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(0,0,0,.55)'); r.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, w, h); });
@@ -681,12 +693,12 @@ const clock = new THREE.Clock();
 const tall = () => cam.aspect < .8;
 const halfTan = () => Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
 const fitDist = w => (w / 2) / (halfTan() * cam.aspect);
+const ORBIT_UP = 14;                          // 30 m: clears the office tower; checked at six angles around the billboard
 const views = {
   street: () => {
     if (!tall() && innerHeight < 500) return {p: V(3, 1.6, 18), t: V(-12, 4, 8)};   // phone sideways: closer, and Chelsey above the controls
     if (!tall()) return {p: V(5.2, 1.7, 21), t: V(-12, 6.4, 8.5)};
-    // across the road and looking up: the billboard sits in the upper middle, and Chelsey crosses the
-    // lower part sideways (she walks out past the left edge near the end of each pass)
+    // across the road, looking up: the whole billboard in the upper half, Chelsey crossing the shopfronts below
     return {p: V(4, 1.7, 22), t: V(-13, 6.8, 7)};
   },
   close: () => {
@@ -697,11 +709,12 @@ const views = {
     if (veilRig.visible && veilState === 'cover') box.setFromObject(veilRig); else box.setFromCenterAndSize(FACE_C, V(W, H, 0));
     const c = box.getCenter(V(0, 0, 0)), sz = box.getSize(V(0, 0, 0)), wide = Math.max(W, Math.hypot(sz.x, sz.z));
     // tall: back off until the width fits; short: back off until the veil fits above the intro text
-    const d = short ? Math.max(15, sz.y / (halfTan() * .95)) : Math.max(15, fitDist(wide * 1.2)), lift = d * halfTan() * (short ? .45 : .42);
+    const d = short ? Math.max(15, sz.y / (halfTan() * .8)) : Math.max(15, fitDist(wide * 1.2)), lift = d * halfTan() * (short ? .4 : .26);
     return {p: c.clone().addScaledVector(FACE_N, d), t: c.clone().add(V(0, -lift, 0))};
   },
   back: () => ({p: FACE_C.clone().addScaledVector(FACE_N, -14).add(V(-2, 2, 0)), t: FACE_C.clone().add(V(0, -2, 0))}),
-  orbit: () => ({p: FACE_C.clone().addScaledVector(FACE_N, 34).add(V(0, 10, 0)), t: FACE_C.clone()})
+  // high enough that the office tower and nearby rooftops never fill the view
+  orbit: () => ({p: FACE_C.clone().addScaledVector(FACE_N, tall() ? Math.max(24, fitDist(W * 1.8)) : 30).setY(FACE_C.y + ORBIT_UP), t: FACE_C.clone()})
 };
 let fly = null, curView = null;
 function flyTo(name, dur = 1.8, done) {
@@ -757,7 +770,7 @@ function apply(k) {
 let layout = '';                             // which framing the views use: tall phone, sideways phone or wide
 function size() {
   const w = innerWidth, h = innerHeight, was = layout;
-  R.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h ? 62 : 50; cam.updateProjectionMatrix();
+  R.setSize(w, h, false); cam.aspect = w / h; cam.fov = w / h < .8 ? 70 : w < h ? 62 : 50;   // tall phones: wider lens, so the billboard and Chelsey's walk fit cam.updateProjectionMatrix();
   layout = cam.aspect < .8 ? 'tall' : h < 500 ? 'short' : 'wide';
   // turning the phone changes the framing: re-aim at the current view (orbit has its own)
   if (was && was !== layout && curView && curView !== 'orbit') flyTo(curView, .8, fly && fly.done);
