@@ -5,7 +5,7 @@
  *
  * Only list a project once the client has agreed to be featured.
  */
-export type WorkId = "anastasia" | "karla" | "kam" | "teaspoon" | "stuniverse";
+export type WorkId = "anastasia" | "karla" | "kam" | "teaspoon" | "stuniverse" | "aloha";
 
 export interface WorkItem {
   id: WorkId;
@@ -23,6 +23,7 @@ export const work: WorkItem[] = [
   { id: "kam", kind: "bio", url: "https://thetoxfolsom.com/kam", phone: "/work/kam.webp" },
   { id: "teaspoon", kind: "website", url: "https://teaspoonedh.com/catering", phone: "/work/teaspoon-catering.webp", desktop: "/work/teaspoon-desktop.webp" },
   { id: "stuniverse", kind: "website", url: "https://thestuniverse.com", phone: "/work/stuniverse-m.webp", desktop: "/work/stuniverse-desktop.webp" },
+  { id: "aloha", kind: "website", url: "https://www.alohadancersca.com", phone: "/work/aloha-m.webp", desktop: "/work/aloha-desktop.webp" },
 ];
 
 export const workById = (id: WorkId) => work.find((w) => w.id === id)!;

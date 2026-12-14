@@ -144,6 +144,7 @@ export const es: Content = {
         kam: { name: "Kam Ayapova", kind: "Link-in-bio · Dueña de estudio", body: "Una página de lanzamiento para un estudio: registro para la inauguración, la historia del estudio y guardar contacto." },
         teaspoon: { name: "Teaspoon El Dorado Hills", kind: "Sitio web · Pedidos de catering", body: "Un formulario de catering navideño para una tienda de boba: elige un paquete y una fecha, y envía la solicitud." },
         stuniverse: { name: "The Stuniverse", kind: "Sitio web · Libros infantiles", body: "Un mundo de cuento para una serie de libros infantiles que se abre en un escenario de terciopelo." },
+        aloha: { name: "Aloha Dancers", kind: "Sitio web · Escuela de hula", body: "La casa en línea de un hālau de hula en El Dorado Hills: clases para niños y adultos, reservas de presentaciones y el linaje detrás de la escuela." },
       },
     },
     start: {

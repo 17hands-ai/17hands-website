@@ -125,6 +125,7 @@ export const en = {
         kam: { name: "Kam Ayapova", kind: "Link-in-bio · Studio owner", body: "A launch page for a studio owner: grand opening sign-ups, the story behind the studio and save contact." },
         teaspoon: { name: "Teaspoon El Dorado Hills", kind: "Website · Catering requests", body: "A holiday catering request form for a boba shop: pick a package, choose a date, send the request." },
         stuniverse: { name: "The Stuniverse", kind: "Website · Children's books", body: "A storybook world for a children's book series that opens on a velvet stage." },
+        aloha: { name: "Aloha Dancers", kind: "Website · Hula school", body: "A home for a hula hālau in El Dorado Hills: keiki and adult classes, performance bookings, and the lineage behind the school." },
       },
     },
     start: {
