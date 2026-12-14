@@ -13,7 +13,7 @@ import { useScrollCraft } from "@/hooks/use-scrollcraft";
  */
 const personal = [
   {
-    href: "/chelsey",
+    href: "/chelsey/",
     name: "The Crown Is Yours",
     kind: "Birthday gift · 3D billboard and song",
     body: "A birthday surprise for Chelsey, a friend who runs a wig brand built on confidence: her own billboard on an LA street, unveiled in 3D to an original song.",
