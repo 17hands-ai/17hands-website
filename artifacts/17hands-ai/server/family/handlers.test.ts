@@ -147,7 +147,10 @@ describe("public photos and env content", () => {
     const { withEnvContent } = await import("./config.js");
     const store = new MemoryFamilyStore();
     const json = JSON.stringify({ year: 2026, title: "Env", intro: "", highlights: [], people: [] });
-    expect((await withEnvContent(store, json).getContent(2026))?.title).toBe("Env");
+    const wrapped = withEnvContent(store, json);
+    expect((await wrapped.getContent(2026))?.title).toBe("Env");
+    expect(await wrapped.hitRateLimit("k", 60)).toBe(1);
+    await expect(wrapped.signUrls([], 60)).resolves.toEqual({});
     expect(withEnvContent(store, undefined)).toBe(store);
     expect(() => withEnvContent(store, "{nope")).toThrow(/not valid JSON/);
     expect(() => withEnvContent(store, "{}")).toThrow(/needs year/);

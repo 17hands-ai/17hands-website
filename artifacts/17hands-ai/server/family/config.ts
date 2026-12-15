@@ -43,7 +43,13 @@ export function withEnvContent(store: FamilyStore, json: string | undefined): Fa
   if (typeof content?.year !== "number" || !Array.isArray(content.people) || !Array.isArray(content.highlights)) {
     throw new Error("FAMILY_CONTENT_JSON needs year, highlights and people.");
   }
-  return { ...store, getContent: async (year) => (year === content.year ? content : store.getContent(year)) };
+  // Delegate explicitly: spreading a class instance (the memory store) would drop its methods.
+  return {
+    hitRateLimit: (key, windowSeconds) => store.hitRateLimit(key, windowSeconds),
+    getContent: async (year) => (year === content.year ? content : store.getContent(year)),
+    signUrls: (paths, expiresInSeconds) => store.signUrls(paths, expiresInSeconds),
+    insertNote: (row) => store.insertNote(row),
+  };
 }
 
 let cached: FamilyDeps | undefined;
