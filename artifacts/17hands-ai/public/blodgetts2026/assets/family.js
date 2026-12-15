@@ -111,9 +111,9 @@
         el("header", { class: "hero" }, [
           el("p", { class: "hero__year", "aria-hidden": "true", text: "2026" }),
           el("h1", { class: "hero__title", text: "The Blodgetts' year in review" }),
-          el("p", { class: "prose hero__intro", text: "We're still putting our stories together. Check back soon!" }),
         ]),
         treeScene(null),
+        el("div", { class: "intro" }, el("p", { class: "prose hero__intro", text: "We're still putting our stories together. Check back soon!" })),
       );
       startTree();
       return;
@@ -124,12 +124,11 @@
       el("header", { class: "hero" }, [
         el("p", { class: "hero__year", "aria-hidden": "true", text: String(content.year || 2026) }),
         el("h1", { class: "hero__title", text: content.title }),
-        paragraphs(content.intro, "prose hero__intro"),
       ]),
     );
 
-    // The painted tree, with an ornament for the family and one for each person.
-    recap.append(treeScene(content));
+    // The painted tree, with an ornament for the family and one for each person, then the intro.
+    recap.append(treeScene(content), el("div", { class: "intro" }, paragraphs(content.intro, "prose hero__intro")));
 
     // Highlights
     if (content.highlights && content.highlights.length) {
@@ -280,6 +279,8 @@
       class: "tree__hint",
       text: content ? "Tap a photo ornament to open each of our years." : "Our photos and stories are on their way. Tap an ornament to peek.",
     });
+    // The intro now sits right under the tree and says the same, so skip the hint then.
+    if (content && String(content.intro || "").trim()) hint.hidden = true;
 
     // Decorations first, so photo ornaments sit on top of them.
     const decor = DECOR.map(decorOrnament);
