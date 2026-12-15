@@ -214,7 +214,10 @@ footer b { color: var(--rose); font-weight: 600; }
 }
 .ornament--family .ornament__name { font-size: clamp(0.72rem, 2.6vw, 0.9rem); }
 .ornament--photo:focus-visible { outline: none; }
-.ornament--photo:focus-visible .ornament__photo { outline: 3px solid var(--text); outline-offset: 2px; }
+/* The frame art covers the photo, so the focus indicator is a glow traced around the frame itself. */
+.ornament--photo:focus-visible .ornament__frame {
+  filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 0 3px #fff) drop-shadow(0 0 8px var(--rose)) drop-shadow(0 0 14px rgba(255, 255, 255, 0.8));
+}
 
 /* Idle sway from the hanging loop; `rotate` composes with the pop-in transform. */
 @media (prefers-reduced-motion: no-preference) {
