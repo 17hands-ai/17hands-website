@@ -17,6 +17,14 @@ signed URLs that expire after 6 hours.
   5 per hour per address, optional email notification.
 - Code: `server/family/`, `api/family/`. Tests: `pnpm test`.
 
+## Tree and ornaments
+
+After unlocking, `tree.js` paints the tree, then ornaments hang on it:
+
+- Painted decorations in `public/blodgetts2026/assets/ornaments/` were generated with Higgsfield (GPT Image 2.6, transparent PNG, saved as WebP). They hold nothing personal, so they live in the repo.
+- Photo ornaments use the painted frames `frame.webp` (each person) and `frame-family.webp` (the `cover` photo). Each one opens that person's story or the family's (`together`). People are placed in the order of `people` in the content file.
+- Until `content/2026.json` is uploaded, placeholder faces hang in the photo spots and open a "coming soon" note.
+
 ## One-time setup
 
 The recap uses its own Supabase project, separate from bio-intake, so family and client data never share a database or keys.

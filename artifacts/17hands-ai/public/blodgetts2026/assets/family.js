@@ -111,7 +111,7 @@
         el("header", { class: "hero" }, [
           el("p", { class: "hero__year", "aria-hidden": "true", text: "2026" }),
           el("h1", { class: "hero__title", text: "The Blodgetts' year in review" }),
-          el("p", { class: "prose hero__intro", text: "We're putting it together. Check back soon for our ornaments." }),
+          el("p", { class: "prose hero__intro", text: "We're still putting our stories together. Check back soon!" }),
         ]),
         treeScene(null),
       );
@@ -176,18 +176,41 @@
 
   /* ---------- Painted tree and ornaments ---------- */
 
-  // Ornament centres and radii in the tree's 1000 x 1170 drawing space.
-  const FAMILY_SPOT = { x: 500, y: 636, r: 112 };
+  // Positions in the tree's 1000 x 1170 drawing space. Photo ornaments: centre of the photo and its
+  // radius. Decorative ornaments: centre and width.
+  const FAMILY_SPOT = { x: 500, y: 668, r: 104 };
   const PERSON_SPOTS = [
-    { x: 398, y: 392, r: 58 },
-    { x: 626, y: 418, r: 58 },
-    { x: 286, y: 772, r: 60 },
-    { x: 714, y: 792, r: 60 },
-    { x: 500, y: 912, r: 60 },
-    { x: 340, y: 560, r: 50 },
-    { x: 668, y: 590, r: 50 },
-    { x: 650, y: 965, r: 50 },
+    { x: 390, y: 372, r: 54 },
+    { x: 622, y: 392, r: 54 },
+    { x: 282, y: 780, r: 56 },
+    { x: 718, y: 800, r: 56 },
+    { x: 500, y: 950, r: 56 },
+    { x: 330, y: 578, r: 46 },
+    { x: 676, y: 600, r: 46 },
+    { x: 650, y: 985, r: 46 },
   ];
+  const ASSETS = "/blodgetts2026/assets/ornaments/";
+  // Painted ornaments (made with Higgsfield), hung between the photo ornaments.
+  const DECOR = [
+    { img: "gold-dome", x: 466, y: 292, w: 46 },
+    { img: "amethyst-drop", x: 548, y: 326, w: 28 },
+    { img: "cranberry", x: 328, y: 532, w: 50 },
+    { img: "midnight", x: 662, y: 540, w: 52 },
+    { img: "copper-star", x: 744, y: 668, w: 56 },
+    { img: "emerald", x: 250, y: 636, w: 48 },
+    { img: "candy", x: 388, y: 858, w: 46 },
+    { img: "rose", x: 614, y: 872, w: 46 },
+    { img: "emerald", x: 214, y: 958, w: 52 },
+    { img: "cranberry", x: 790, y: 950, w: 50 },
+    { img: "amethyst-drop", x: 352, y: 960, w: 26 },
+  ];
+  // Frame art: where the empty circle sits inside each frame image, as fractions of its size.
+  const FRAMES = {
+    person: { src: "frame.webp", ratio: 520 / 428, cx: 0.495, cy: 306 / 520, inner: 352 / 428 },
+    family: { src: "frame-family.webp", ratio: 520 / 462, cx: 0.495, cy: 289 / 520, inner: 351 / 462 },
+  };
+  // Until the recap is uploaded, placeholders hang in every photo spot.
+  const PLACEHOLDER_PEOPLE = Array.from({ length: 5 }, () => ({ placeholder: true, name: "Coming soon" }));
 
   let startTree = () => {};
 
@@ -199,22 +222,50 @@
       .map((w) => w[0].toUpperCase())
       .join("");
 
-  function ornament(spot, { label, name, photo, big, onOpen }) {
-    const face = photo && photo.src
-      ? el("img", { src: photo.src, alt: "", loading: "lazy", decoding: "async" })
-      : el("span", { class: "ornament__initials", text: initials(name) });
-    const button = el("button", { type: "button", class: `ornament${big ? " ornament--family" : ""}`, "aria-label": label }, [
-      el("span", { class: "ornament__cap", "aria-hidden": "true" }),
-      el("span", { class: "ornament__face" }, face),
-      el("span", { class: "ornament__name", "aria-hidden": "true", text: name }),
-    ]);
+  const pct = (value, total) => `${(value / total) * 100}%`;
+
+  /** A painted frame with a photo (or placeholder) in its window. A real button that opens a story. */
+  function photoOrnament(spot, { label, name, photo, family, placeholder, onOpen }) {
     const W = window.PaintedTree.WIDTH;
     const H = window.PaintedTree.HEIGHT;
-    button.style.left = `${((spot.x - spot.r) / W) * 100}%`;
-    button.style.top = `${((spot.y - spot.r) / H) * 100}%`;
-    button.style.width = `${((spot.r * 2) / W) * 100}%`;
+    const frame = family ? FRAMES.family : FRAMES.person;
+    // Size the frame so its window is slightly larger than the photo circle, which tucks under the rim.
+    const width = (spot.r * 2) / frame.inner;
+    const height = width * frame.ratio;
+    const face = placeholder
+      ? el("span", { class: "ornament__placeholder" })
+      : photo && photo.src
+        ? el("img", { src: photo.src, alt: "", loading: "lazy", decoding: "async" })
+        : el("span", { class: "ornament__initials", text: initials(name) });
+    const window_ = el("span", { class: "ornament__photo" }, face);
+    window_.style.left = pct(frame.cx - frame.inner / 2 - 0.02, 1);
+    window_.style.top = pct(frame.cy - (frame.inner / 2 + 0.02) / frame.ratio, 1);
+    window_.style.width = pct(frame.inner + 0.04, 1);
+    const button = el(
+      "button",
+      { type: "button", class: `ornament ornament--photo${family ? " ornament--family" : ""}${placeholder ? " is-placeholder" : ""}`, "aria-label": label },
+      [
+        window_,
+        el("img", { class: "ornament__frame", src: ASSETS + frame.src, alt: "", decoding: "async" }),
+        // Placeholders hang unlabelled: six "coming soon" tags would crowd the tree.
+        placeholder ? null : el("span", { class: "ornament__name", "aria-hidden": "true", text: name }),
+      ],
+    );
+    button.style.left = pct(spot.x - width * frame.cx, W);
+    button.style.top = pct(spot.y - height * frame.cy, H);
+    button.style.width = pct(width, W);
     button.addEventListener("click", onOpen);
     return button;
+  }
+
+  function decorOrnament(d) {
+    const W = window.PaintedTree.WIDTH;
+    const H = window.PaintedTree.HEIGHT;
+    const img = el("img", { class: "ornament ornament--decor", src: `${ASSETS}${d.img}.webp`, alt: "", "aria-hidden": "true", decoding: "async" });
+    img.style.left = pct(d.x - d.w / 2, W);
+    img.style.top = pct(d.y - d.w * 0.6, H);
+    img.style.width = pct(d.w, W);
+    return img;
   }
 
   function treeScene(content) {
@@ -227,34 +278,43 @@
     const replay = el("button", { type: "button", class: "tree__replay", hidden: true, text: "Paint it again" });
     const hint = el("p", {
       class: "tree__hint",
-      text: content ? "Tap an ornament to open each of our years." : "Our ornaments are on their way.",
+      text: content ? "Tap a photo ornament to open each of our years." : "Our photos and stories are on their way. Tap an ornament to peek.",
     });
 
-    if (content) {
-      ornaments.append(
-        ornament(FAMILY_SPOT, {
-          big: true,
-          name: "All of us",
-          label: "Open our year together",
-          photo: content.cover,
-          onOpen: () => openStory(familyStory(content)),
+    // Decorations first, so photo ornaments sit on top of them.
+    const decor = DECOR.map(decorOrnament);
+    const people = content ? content.people || [] : PLACEHOLDER_PEOPLE;
+    const photos = [
+      photoOrnament(FAMILY_SPOT, {
+        family: true,
+        name: content ? "All of us" : "Coming soon",
+        label: "Open our year together",
+        photo: content && content.cover,
+        placeholder: !content,
+        onOpen: () => openStory(content ? familyStory(content) : comingSoonStory(true)),
+      }),
+      ...people.slice(0, PERSON_SPOTS.length).map((person, i) =>
+        photoOrnament(PERSON_SPOTS[i], {
+          name: person.name,
+          label: person.placeholder ? "A family member's year, coming soon" : `Open ${person.name}'s year`,
+          photo: person.photo,
+          placeholder: person.placeholder,
+          onOpen: () => openStory(person.placeholder ? comingSoonStory(false) : personStory(person)),
         }),
-      );
-      (content.people || []).slice(0, PERSON_SPOTS.length).forEach((person, i) => {
-        ornaments.append(
-          ornament(PERSON_SPOTS[i], {
-            name: person.name,
-            label: `Open ${person.name}'s year`,
-            photo: person.photo,
-            onOpen: () => openStory(personStory(person)),
-          }),
-        );
-      });
-    }
+      ),
+    ];
+    ornaments.append(...decor, ...photos);
 
     const hang = () => {
-      [...ornaments.children].forEach((node, i) => {
-        node.style.transitionDelay = reduceMotion ? "0ms" : `${i * 160}ms`;
+      // Decorations and photos pop in interleaved, then sway gently at their own pace.
+      const order = [];
+      for (let i = 0; i < Math.max(decor.length, photos.length); i++) {
+        if (photos[i]) order.push(photos[i]);
+        if (decor[i]) order.push(decor[i]);
+      }
+      order.forEach((node, i) => {
+        node.style.transitionDelay = reduceMotion ? "0ms" : `${i * 110}ms`;
+        node.style.animationDelay = `${-((i * 0.37) % 4)}s`;
         node.classList.add("is-hung");
       });
       hint.classList.add("is-visible");
@@ -327,6 +387,17 @@
       person.favorites && person.favorites.length
         ? el("ul", { class: "chips", "aria-label": `${person.name}'s favorites` }, person.favorites.map((f) => el("li", { text: f })))
         : null,
+    ]);
+  }
+
+  function comingSoonStory(family) {
+    return el("article", { class: "story__body" }, [
+      el("div", { class: `story__portrait story__portrait--placeholder${family ? " is-family" : ""}` }),
+      el("h2", { class: "story__title", id: "story-title", text: family ? "Our year together" : "Coming soon" }),
+      el("p", {
+        class: "prose story__text story__text--center",
+        text: family ? "Our family photo and story are on their way. Check back soon!" : "This ornament's story is on its way. Check back soon!",
+      }),
     ]);
   }
 
