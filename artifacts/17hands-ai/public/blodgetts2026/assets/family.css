@@ -110,6 +110,11 @@ input:focus, textarea:focus { outline: none; border-color: var(--rose); box-shad
 .hero { max-width: 64rem; margin: 0 auto; padding-top: clamp(4.5rem, 12vw, 7rem); text-align: center; }
 .hero__year { font: 700 clamp(4.5rem, 20vw, 9rem)/0.9 var(--serif); color: transparent; -webkit-text-stroke: 1.5px var(--rose); }
 .hero__title { font-size: clamp(2.2rem, 7vw, 3.6rem); margin-top: 0.5rem; }
+/* Phones: keep the title on one line, sized to the screen width. */
+@media (max-width: 40rem) {
+  .hero__title { font-size: clamp(1.1rem, calc((100vw - 2.5rem) / 15), 2.2rem); white-space: nowrap; }
+}
+.intro { max-width: 40rem; margin: 0 auto; text-align: center; }
 .hero__intro { margin: 1.25rem auto 0; font-size: 1.15rem; }
 
 /* Highlights: a rose-gold thread with a node at each moment. */
