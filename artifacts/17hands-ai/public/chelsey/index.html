@@ -68,12 +68,15 @@ nav.collapsed > :not(#navToggle){display:none}
 // Collapse the controls to one small pill so the scene (and Chelsey's walk) stays clear, mostly for phones.
 (() => {
   const nav = document.getElementById('controls'), t = document.getElementById('navToggle'), lbl = t.querySelector('b');
-  t.addEventListener('click', () => {
-    const open = nav.classList.toggle('collapsed') === false;
+  const setOpen = open => {
+    nav.classList.toggle('collapsed', !open);
     t.setAttribute('aria-expanded', open);
     t.setAttribute('aria-label', open ? 'Hide controls' : 'Show controls');
     lbl.textContent = open ? 'Hide' : 'Views';
-  });
+  };
+  t.addEventListener('click', () => setOpen(nav.classList.contains('collapsed')));
+  // Phones (touch, short side under 600 px, either orientation) start collapsed.
+  if (matchMedia('(pointer: coarse)').matches && Math.min(innerWidth, innerHeight) < 600) setOpen(false);
 })();
 </script>
 <style>
@@ -531,7 +534,8 @@ function walk(t) {
   const cyc = clip + WALK.rest, k = (t - WALK.t0) / cyc, n = Math.floor(k), u = (k - n) * cyc;
   if (k < 0 || u > clip) { walker.visible = blob.visible = false; if (isVid && !vid.paused) vid.pause(); return; }
   if (n !== pass) { pass = n; if (isVid) { vid.currentTime = 0; vid.play().catch(() => {}); } }
-  const fwd = n % 2 === 0, p = isVid ? Math.min(1, vid.currentTime / clip) : u / clip;
+  // first pass runs z1 → z0 (right → left from the street view), then alternates
+  const fwd = n % 2 === 1, p = isVid ? Math.min(1, vid.currentTime / clip) : u / clip;
   const z = fwd ? WALK.z0 + (WALK.z1 - WALK.z0) * p : WALK.z1 + (WALK.z0 - WALK.z1) * p, dz = fwd ? -1 : 1;
   // only show her when the camera sees her walk sideways across the view (no moonwalking toward the lens)
   _v.set(cam.position.x - WALK.x, 0, cam.position.z - z).normalize();
@@ -560,8 +564,17 @@ const strands = new THREE.LineSegments(sGeo, new THREE.LineBasicMaterial({color:
 let veilState = 'cover', vT0 = 0;
 const poke = {x: 0, y: 0, t: -99};
 let analyser = null, abuf = null, lvl = 0;
+// Mute is a gain node at the end of the Web Audio graph. The song is routed through the graph for the analyser,
+// and toggling the element's own .muted there only takes effect after the audio it has already buffered plays out
+// (a noticeable lag on phones). A gain change at the output is heard on the next audio block.
+let actx = null, gainN = null, silenced = false;
+function setSilenced(m) {
+  silenced = m;
+  if (gainN) { const t = actx.currentTime; gainN.gain.cancelScheduledValues(t); gainN.gain.setValueAtTime(m ? 0 : 1, t); music.muted = false; if (!m && actx.resume) actx.resume(); }
+  else music.muted = m;
+}
 function level() {                                  // smoothed loudness of the song, 0–1
-  if (!analyser || music.paused || music.muted) { lvl *= .9; return lvl; }
+  if (!analyser || music.paused || silenced) { lvl *= .9; return lvl; }
   analyser.getByteTimeDomainData(abuf); let s2 = 0; for (let i = 0; i < abuf.length; i++) { const v = (abuf[i] - 128) / 128; s2 += v * v; }
   const r = Math.min(1, Math.sqrt(s2 / abuf.length) * 3.2); lvl += (r - lvl) * (r > lvl ? .5 : .08); return lvl;
 }
@@ -638,16 +651,16 @@ const REVEAL_AT = 18;                       // seconds into the song: after the 
 const music = new Audio('crown.mp3'); music.loop = true; music.preload = 'auto';
 let musicOn = false, introT0 = Infinity;     // the silent countdown starts once the camera has arrived
 const timeline = () => musicOn && !music.paused ? music.currentTime : clock.getElapsedTime() - introT0;
-function setMuteUI() { const on = musicOn && !music.muted && !music.paused; $('mute').setAttribute('aria-pressed', on); $('mute').setAttribute('aria-label', on ? 'Mute music' : 'Play music'); }
-function playFrom(sec, unmute) { try { music.currentTime = sec; } catch (e) {} if (unmute) music.muted = false; return music.play().then(() => { musicOn = true; setMuteUI(); }).catch(() => setMuteUI()); }
+function setMuteUI() { const on = musicOn && !silenced && !music.paused; $('mute').setAttribute('aria-pressed', on); $('mute').setAttribute('aria-label', on ? 'Mute music' : 'Play music'); }
+function playFrom(sec, unmute) { try { music.currentTime = sec; } catch (e) {} if (unmute) setSilenced(false); return music.play().then(() => { musicOn = true; setMuteUI(); }).catch(() => setMuteUI()); }
 function hookAnalyser() {
   if (analyser) return;
-  try { const AC = window.AudioContext || window.webkitAudioContext, ac = new AC(), src = ac.createMediaElementSource(music);
-    analyser = ac.createAnalyser(); analyser.fftSize = 1024; abuf = new Uint8Array(analyser.fftSize); src.connect(analyser); analyser.connect(ac.destination); ac.resume && ac.resume(); } catch (e) { analyser = null; }
+  try { const AC = window.AudioContext || window.webkitAudioContext, ac = actx = new AC(), src = ac.createMediaElementSource(music);
+    analyser = ac.createAnalyser(); analyser.fftSize = 1024; abuf = new Uint8Array(analyser.fftSize); gainN = ac.createGain(); gainN.gain.value = silenced ? 0 : 1; src.connect(analyser); analyser.connect(gainN); gainN.connect(ac.destination); ac.resume && ac.resume(); } catch (e) { analyser = null; }
 }
 function startSound() { hookAnalyser(); $('sound').textContent = 'Sound on'; $('sound').disabled = true; introT0 = clock.getElapsedTime(); playFrom(veilState === 'cover' ? 0 : music.currentTime, true); }
 $('sound').onclick = startSound;
-$('mute').onclick = () => { hookAnalyser(); if (!musicOn || music.paused) { veilState === 'cover' ? startSound() : playFrom(music.currentTime, true); return; } music.muted = !music.muted; setMuteUI(); };
+$('mute').onclick = () => { hookAnalyser(); if (!musicOn || music.paused) { veilState === 'cover' ? startSound() : playFrom(music.currentTime, true); return; } setSilenced(!silenced); setMuteUI(); };
 $('unveil').onclick = () => { if (!musicOn) { hookAnalyser(); playFrom(REVEAL_AT, true); } startUnveil(); };
 function autoReveal() { if (veilState === 'cover' && timeline() >= REVEAL_AT) startUnveil(); }
 
