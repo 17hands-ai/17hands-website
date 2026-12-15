@@ -290,7 +290,8 @@
         name: content ? "All of us" : "Coming soon",
         label: "Open our year together",
         photo: content && content.cover,
-        placeholder: !content,
+        // No family photo yet: keep the placeholder silhouette rather than "AO" initials.
+        placeholder: !(content && content.cover),
         onOpen: () => openStory(content ? familyStory(content) : comingSoonStory(true)),
       }),
       ...people.slice(0, PERSON_SPOTS.length).map((person, i) =>

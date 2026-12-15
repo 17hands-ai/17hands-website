@@ -124,3 +124,35 @@ describe("notes", () => {
 it("normalizes passcodes", () => {
   expect(normalizePasscode(" Jingle-Bells 2026! ")).toBe("jinglebells2026");
 });
+
+describe("public photos and env content", () => {
+  it("serves site photo paths as they are and signs only bucket paths", async () => {
+    const { mediaPaths, signContent } = await import("./content.js");
+    const content = {
+      year: 2026, title: "t", intro: "i", highlights: [],
+      cover: { path: "/blodgetts2026/assets/ornaments/photos/ornament-6.webp", alt: "us" },
+      people: [
+        { name: "A", text: "a", photo: { path: "/blodgetts2026/assets/ornaments/photos/ornament-1.webp", alt: "A" } },
+        { name: "B", text: "b", photo: { path: "2026/photos/b.jpg", alt: "B" } },
+        { name: "C", text: "c", photo: { path: "/blodgetts2026/assets/../../etc/passwd", alt: "C" } },
+      ],
+    };
+    expect(mediaPaths(content)).toEqual(["2026/photos/b.jpg", "/blodgetts2026/assets/../../etc/passwd"]);
+    const signed = signContent(content, { "2026/photos/b.jpg": "https://signed/b" });
+    expect(signed.cover?.src).toBe("/blodgetts2026/assets/ornaments/photos/ornament-6.webp");
+    expect(signed.people.map((p) => p.photo?.src)).toEqual(["/blodgetts2026/assets/ornaments/photos/ornament-1.webp", "https://signed/b", undefined]);
+  });
+
+  it("reads the recap from FAMILY_CONTENT_JSON before the bucket, and rejects bad JSON", async () => {
+    const { withEnvContent } = await import("./config.js");
+    const store = new MemoryFamilyStore();
+    const json = JSON.stringify({ year: 2026, title: "Env", intro: "", highlights: [], people: [] });
+    const wrapped = withEnvContent(store, json);
+    expect((await wrapped.getContent(2026))?.title).toBe("Env");
+    expect(await wrapped.hitRateLimit("k", 60)).toBe(1);
+    await expect(wrapped.signUrls([], 60)).resolves.toEqual({});
+    expect(withEnvContent(store, undefined)).toBe(store);
+    expect(() => withEnvContent(store, "{nope")).toThrow(/not valid JSON/);
+    expect(() => withEnvContent(store, "{}")).toThrow(/needs year/);
+  });
+});

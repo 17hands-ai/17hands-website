@@ -50,6 +50,16 @@ Upload to the `family-recap` bucket in the family project (Supabase → Storage)
 Until `content/2026.json` exists the unlocked page shows "check back soon". Read notes in the
 Table Editor under `family_recap_notes`.
 
+## Content without an upload (current setup)
+
+The ornament photos are committed, publicly, under `public/blodgetts2026/assets/ornaments/photos/`
+with neutral names (`ornament-1.webp` … `ornament-5.webp` for people in tree order, `ornament-6.webp`
+for the family). Names and stories are not in the repo: they live in the **`FAMILY_CONTENT_JSON`**
+Vercel environment variable (sensitive, Production + Preview), same shape as `content-template.json`,
+with photo paths like `/blodgetts2026/assets/ornaments/photos/ornament-1.webp`. It is only served
+after the passcode. When set, it wins over `content/2026.json` in the bucket. Changing it needs a
+redeploy.
+
 ## Local preview
 
 `pnpm dev`, open `/blodgetts2026/index.html`, passcode `dev`. Without Supabase keys in `.env` it shows sample content.

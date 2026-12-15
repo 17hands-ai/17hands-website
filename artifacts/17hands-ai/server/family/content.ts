@@ -1,11 +1,14 @@
 /**
- * Shape of the family recap, stored as content/<year>.json in the private bucket (never in this
- * repository, which is public). Media fields hold bucket paths; the content endpoint swaps them
+ * Shape of the family recap, stored in the FAMILY_CONTENT_JSON environment variable or as
+ * content/<year>.json in the private bucket (never in this repository, which is public). Media fields hold bucket paths; the content endpoint swaps them
  * for short-lived signed URLs before anything reaches the browser.
  */
 
 export interface RecapPhoto {
-  /** Bucket path, e.g. "2026/photos/beach.jpg". */
+  /**
+   * Bucket path, e.g. "2026/photos/beach.jpg", signed per request. Or a public site path under
+   * PUBLIC_ASSET_PREFIX (e.g. "/blodgetts2026/assets/ornaments/photos/ornament-1.webp"), served as is.
+   */
   path: string;
   alt: string;
 }
@@ -55,7 +58,11 @@ export type Signed<T> = T extends RecapPhoto
         ? { [K in keyof T]: Signed<T[K]> }
         : T;
 
-/** Every bucket path the content refers to. */
+/** Photos committed to the site (public, neutrally named) are used as they are, not signed. */
+export const PUBLIC_ASSET_PREFIX = "/blodgetts2026/assets/";
+const isPublicAsset = (path: string) => path.startsWith(PUBLIC_ASSET_PREFIX) && !path.includes("..");
+
+/** Every bucket path the content refers to (public site paths need no signing). */
 export function mediaPaths(content: RecapContent): string[] {
   const paths = [
     content.cover?.path,
@@ -63,12 +70,13 @@ export function mediaPaths(content: RecapContent): string[] {
     ...content.people.map((p) => p.photo?.path),
     content.music?.path,
   ];
-  return [...new Set(paths.filter((p): p is string => Boolean(p)))];
+  return [...new Set(paths.filter((p): p is string => Boolean(p) && !isPublicAsset(p!)))];
 }
 
 /** Swap bucket paths for signed URLs. Media whose URL could not be signed is dropped, not shown broken. */
 export function signContent(content: RecapContent, urls: Record<string, string>): Signed<RecapContent> {
-  const photo = (p?: RecapPhoto) => (p && urls[p.path] ? { src: urls[p.path], alt: p.alt } : undefined);
+  const src = (path: string) => (isPublicAsset(path) ? path : urls[path]);
+  const photo = (p?: RecapPhoto) => (p && src(p.path) ? { src: src(p.path), alt: p.alt } : undefined);
   return {
     year: content.year,
     title: content.title,
@@ -80,8 +88,8 @@ export function signContent(content: RecapContent, urls: Record<string, string>)
     closing: content.closing,
     signoff: content.signoff,
     music:
-      content.music && urls[content.music.path]
-        ? { title: content.music.title, credit: content.music.credit, src: urls[content.music.path] }
+      content.music && src(content.music.path)
+        ? { title: content.music.title, credit: content.music.credit, src: src(content.music.path) }
         : undefined,
   } as Signed<RecapContent>;
 }
