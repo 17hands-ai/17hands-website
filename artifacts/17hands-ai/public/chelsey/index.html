@@ -449,7 +449,7 @@ for (const lx of legsX) strut(V(lx, CAT - 1.2, .1), V(lx, CAT, 1.45), .035, stee
 // the flowing face
 const SX = 120, SY = Math.round(SX * H / W);
 const geo = new THREE.PlaneGeometry(W, H, SX, SY), pos = geo.attributes.position, base = pos.array.slice();
-const faceM = mat({roughness: .95, metalness: 0, emissive: '#ffffff', emissiveIntensity: .12});
+const faceM = mat({color: '#a8a8a8', roughness: .95, metalness: 0, emissive: '#ffffff', emissiveIntensity: .12});   // colour < white: the print was glaring in full sun
 const face = mesh(geo, faceM, true, true); face.position.set(0, FY, .62); bb.add(face);
 face.add(mesh(geo, mat({color: '#e9e6e1', roughness: .9, side: THREE.BackSide}), false, false));
 
@@ -493,6 +493,15 @@ new THREE.TextureLoader().load('billboard.jpg', t => {
 const vid = document.createElement('video');
 Object.assign(vid, {src: 'chelsey_walk.mp4', muted: true, loop: false, playsInline: true, autoplay: true, preload: 'auto', crossOrigin: 'anonymous'});
 vid.setAttribute('playsinline', ''); vid.setAttribute('muted', '');
+// Keep the clip in the page, 1 px and almost transparent. WebKit (every iOS browser) stops decoding frames of a
+// video that is not in the document while its clock keeps running: her legs froze and she slid along the sidewalk.
+// display:none or opacity 0 would count as hidden too.
+vid.style.cssText = 'position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:.01;pointer-events:none;z-index:-1';
+document.body.appendChild(vid);
+// Move her by the frame actually on screen, not by the clock, so if frames ever stall she pauses mid-step
+// instead of sliding. Browsers without requestVideoFrameCallback fall back to currentTime.
+let shownT = 0, haveRVFC = false;
+if ('requestVideoFrameCallback' in vid) vid.requestVideoFrameCallback(function seen(now, md) { shownT = md.mediaTime; haveRVFC = true; vid.requestVideoFrameCallback(seen); });
 const vtex = new THREE.VideoTexture(vid); vtex.encoding = THREE.sRGBEncoding;
 const still = new THREE.TextureLoader().load('chelsey.png'); still.encoding = THREE.sRGBEncoding;
 const chelU = {vmap: {value: vtex}, smap: {value: still}, useVid: {value: 0}, flip: {value: 0}, tint: {value: new THREE.Color(1, 1, 1)}, op: {value: 1}};
@@ -533,9 +542,9 @@ function walk(t) {
   if (reduce) { if (WALK.t0 < Infinity) place(13, 1); return; }
   const cyc = clip + WALK.rest, k = (t - WALK.t0) / cyc, n = Math.floor(k), u = (k - n) * cyc;
   if (k < 0 || u > clip) { walker.visible = blob.visible = false; if (isVid && !vid.paused) vid.pause(); return; }
-  if (n !== pass) { pass = n; if (isVid) { vid.currentTime = 0; vid.play().catch(() => {}); } }
+  if (n !== pass) { pass = n; if (isVid) { vid.currentTime = 0; shownT = 0; vid.play().catch(() => {}); } }
   // first pass runs z1 → z0 (right → left from the street view), then alternates
-  const fwd = n % 2 === 1, p = isVid ? Math.min(1, vid.currentTime / clip) : u / clip;
+  const fwd = n % 2 === 1, p = isVid ? Math.min(1, (haveRVFC ? shownT : vid.currentTime) / clip) : u / clip;
   const z = fwd ? WALK.z0 + (WALK.z1 - WALK.z0) * p : WALK.z1 + (WALK.z0 - WALK.z1) * p, dz = fwd ? -1 : 1;
   // only show her when the camera sees her walk sideways across the view (no moonwalking toward the lens)
   _v.set(cam.position.x - WALK.x, 0, cam.position.z - z).normalize();
@@ -725,7 +734,7 @@ cv.addEventListener('pointerup', e => {
 });
 
 /* ---------- day ↔ night ---------- */
-const DAY = {top: '#2a63c9', hor: '#a8c8ee', fog: '#b4cdee', hemi: .75, sun: 2.1, sunAmt: 1, lit: 0, lamps: 0, beam: 0, spot: 0, glow: 0, stars: 0, face: .12, lens: .35, exp: 1};
+const DAY = {top: '#2a63c9', hor: '#a8c8ee', fog: '#b4cdee', hemi: .75, sun: 2.1, sunAmt: 1, lit: 0, lamps: 0, beam: 0, spot: 0, glow: 0, stars: 0, face: .03, lens: .35, exp: 1};
 const NIGHT = {top: '#3d2468', hor: '#f590a6', fog: '#c97a96', hemi: .5, sun: .6, sunAmt: .7, lit: .85, lamps: 2, beam: .2, spot: 6.5, glow: .9, stars: .35, face: .1, lens: 1, exp: 1.05};
 const cA = new THREE.Color(), cB = new THREE.Color(); let mix = 0;
 function apply(k) {
