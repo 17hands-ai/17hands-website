@@ -489,42 +489,34 @@ new THREE.TextureLoader().load('billboard.jpg', t => {
 
 
 /* ---------- Chelsey walks by now and then ---------- */
-// AI walk cycle (Higgsfield) as a stacked-alpha video: top half colour, bottom half matte
-const vid = document.createElement('video');
-Object.assign(vid, {src: 'chelsey_walk.mp4', muted: true, loop: false, playsInline: true, autoplay: true, preload: 'auto', crossOrigin: 'anonymous'});
-vid.setAttribute('playsinline', ''); vid.setAttribute('muted', '');
-// Keep the clip in the page, 1 px and almost transparent. WebKit (every iOS browser) stops decoding frames of a
-// video that is not in the document while its clock keeps running: her legs froze and she slid along the sidewalk.
-// display:none or opacity 0 would count as hidden too.
-vid.style.cssText = 'position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:.01;pointer-events:none;z-index:-1';
-document.body.appendChild(vid);
-// Move her by the frame actually on screen, not by the clock, so if frames ever stall she pauses mid-step
-// instead of sliding. Browsers without requestVideoFrameCallback fall back to currentTime.
-let shownT = 0, haveRVFC = false;
-if ('requestVideoFrameCallback' in vid) vid.requestVideoFrameCallback(function seen(now, md) { shownT = md.mediaTime; haveRVFC = true; vid.requestVideoFrameCallback(seen); });
-const vtex = new THREE.VideoTexture(vid); vtex.encoding = THREE.sRGBEncoding;
+// AI walk cycle (Higgsfield), baked into a flipbook: 129 frames at 16 fps, 12 x 11 cells of 130 x 250 px
+// (128 x 248 of picture plus a 1 px clear border so filtering never bleeds in the next frame).
+// It used to play as a <video> texture, but phones pause or throttle muted background video to save power:
+// on iPhone she froze mid-step (or slid, before that). A flipbook is driven by the clock alone.
+const SHEET = {cols: 12, rows: 11, frames: 129, fps: 16, cw: 130, ch: 250, pad: 1};
+const CLIP = SHEET.frames / SHEET.fps;                                   // ≈ 8.06 s, one pass along the sidewalk
+const sheet = new THREE.TextureLoader().load('chelsey_walk.webp', () => { chelU.useSheet.value = 1; walker.userData.sheet = true;
+  walker.scale.set(WH * (SHEET.cw - 2 * SHEET.pad) / (SHEET.ch - 2 * SHEET.pad), WH, 1); walker.userData.ready = true; });
+sheet.encoding = THREE.sRGBEncoding; sheet.generateMipmaps = false; sheet.minFilter = sheet.magFilter = THREE.LinearFilter;
 const still = new THREE.TextureLoader().load('chelsey.png'); still.encoding = THREE.sRGBEncoding;
-const chelU = {vmap: {value: vtex}, smap: {value: still}, useVid: {value: 0}, flip: {value: 0}, tint: {value: new THREE.Color(1, 1, 1)}, op: {value: 1}};
+const chelU = {sheet: {value: sheet}, smap: {value: still}, useSheet: {value: 0}, frame: {value: 0}, flip: {value: 0}, tint: {value: new THREE.Color(1, 1, 1)}, op: {value: 1}};
 const chelM = new THREE.ShaderMaterial({uniforms: chelU, transparent: true, side: THREE.DoubleSide,
   vertexShader: `varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-  fragmentShader: `uniform sampler2D vmap,smap;uniform float useVid,flip,op;uniform vec3 tint;varying vec2 vUv;
+  fragmentShader: `uniform sampler2D sheet,smap;uniform float useSheet,frame,flip,op;uniform vec3 tint;varying vec2 vUv;
+  const vec2 GRID=vec2(${SHEET.cols}.,${SHEET.rows}.),CELL=vec2(${SHEET.cw}.,${SHEET.ch}.),PAD=vec2(${SHEET.pad}.);
   void main(){vec2 u=vec2(flip>.5?1.-vUv.x:vUv.x,vUv.y);vec4 c;
-   if(useVid>.5){vec3 rgb=texture2D(vmap,vec2(u.x,.5+u.y*.5)).rgb;float a=texture2D(vmap,vec2(u.x,u.y*.5)).g;c=vec4(rgb,a);}
+   if(useSheet>.5){float col=mod(frame,GRID.x),row=floor(frame/GRID.x);
+    vec2 inner=(PAD+u*(CELL-2.*PAD))/CELL;                              // stay inside the cell's clear border
+    c=texture2D(sheet,vec2((col+inner.x)/GRID.x,1.-(row+1.-inner.y)/GRID.y));}
    else c=texture2D(smap,u);
    if(c.a<.04)discard;gl_FragColor=vec4(c.rgb*tint,c.a*op);
    #include <encodings_fragment>
   }`});
 const walker = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), chelM); walker.visible = false; S.add(walker);
 let WH = 1.86;
-new THREE.ImageLoader().load('chelsey.png', im => { if (!chelU.useVid.value) walker.scale.set(WH * im.width / im.height, WH, 1); walker.userData.ready = true; });
-vid.addEventListener('loadeddata', () => {
-  chelU.useVid.value = 1;                                                  // clip frames her head to toe
-  walker.scale.set(WH * vid.videoWidth / (vid.videoHeight / 2), WH, 1); walker.userData.ready = true; walker.userData.vid = true;
-});
-const kick = () => { vid.play().catch(() => {}); };
-kick(); addEventListener('pointerdown', kick, {once: true});
+new THREE.ImageLoader().load('chelsey.png', im => { if (!walker.userData.sheet) walker.scale.set(WH * im.width / im.height, WH, 1); walker.userData.ready = true; });
 const SIDEWALK = .16;
-const WALK = {z0: 18.5, z1: 8.1, x: -10.6, rest: 9, t0: Infinity};   // 10.4 m in one 8 s clip ≈ her stride
+const WALK = {z0: 18.5, z1: 8.1, x: -10.6, rest: 9, t0: Infinity};   // 10.4 m in one 8 s pass ≈ her stride
 const _a = V(0, 0, 0), _b = V(0, 0, 0), _v = V(0, 0, 0);
 // soft contact shadow under her feet
 const blobT = tex(64, 64, (g, w, h) => { const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(0,0,0,.55)'); r.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, w, h); });
@@ -533,18 +525,19 @@ const blob = new THREE.Mesh(new THREE.PlaneGeometry(1.1, .5), blobM); blob.rotat
 let pass = -1;
 function walk(t) {
   if (!walker.userData.ready) return;
-  const isVid = walker.userData.vid, lift = isVid ? SIDEWALK - .01 : SIDEWALK + .3;
-  const clip = isVid && vid.duration ? vid.duration - .1 : 8;
+  const isSheet = walker.userData.sheet, lift = isSheet ? SIDEWALK - .01 : SIDEWALK + .3;
+  const clip = CLIP;
   const place = (z, op) => {
     walker.position.set(WALK.x, lift + WH / 2, z); walker.rotation.set(0, Math.atan2(cam.position.x - WALK.x, cam.position.z - z), 0);
     blob.position.set(WALK.x, SIDEWALK + .005, z); blob.visible = walker.visible = op > .01; blobM.opacity = op; chelU.op.value = op;
   };
   if (reduce) { if (WALK.t0 < Infinity) place(13, 1); return; }
   const cyc = clip + WALK.rest, k = (t - WALK.t0) / cyc, n = Math.floor(k), u = (k - n) * cyc;
-  if (k < 0 || u > clip) { walker.visible = blob.visible = false; if (isVid && !vid.paused) vid.pause(); return; }
-  if (n !== pass) { pass = n; if (isVid) { vid.currentTime = 0; shownT = 0; vid.play().catch(() => {}); } }
+  if (k < 0 || u > clip) { walker.visible = blob.visible = false; return; }
+  if (n !== pass) pass = n;
   // first pass runs z1 → z0 (right → left from the street view), then alternates
-  const fwd = n % 2 === 1, p = isVid ? Math.min(1, (haveRVFC ? shownT : vid.currentTime) / clip) : u / clip;
+  const fwd = n % 2 === 1, p = Math.min(1, u / clip);
+  chelU.frame.value = Math.min(SHEET.frames - 1, Math.floor(u * SHEET.fps));
   const z = fwd ? WALK.z0 + (WALK.z1 - WALK.z0) * p : WALK.z1 + (WALK.z0 - WALK.z1) * p, dz = fwd ? -1 : 1;
   // only show her when the camera sees her walk sideways across the view (no moonwalking toward the lens)
   _v.set(cam.position.x - WALK.x, 0, cam.position.z - z).normalize();
@@ -641,7 +634,6 @@ function strandFrame(t, dt) {
 function startUnveil() {
   if (veilState !== 'cover') return;
   $('intro').style.opacity = 0; $('intro').style.pointerEvents = 'none';
-  vid.play().then(() => vid.pause()).catch(() => {});                 // unlock video on phones with this tap
   veilState = 'shake'; vT0 = clock.getElapsedTime();
 }
 function afterUnveil() {
