@@ -366,14 +366,17 @@ const tireM = mat({color: '#151515', roughness: .9}), carGlass = mat({color: '#0
 const headM = mat({color: '#fff', emissive: '#fff4dc', emissiveIntensity: .2}), tailM = mat({color: '#600', emissive: '#ff2020', emissiveIntensity: .3});
 const allCars = [];
 function car(x, z, dir) {
-  const g = new THREE.Group(), p = pick(paints), suv = R1() < .45, L = suv ? 4.9 : 4.6, bh = suv ? .95 : .72;
+  const g = new THREE.Group(), p = pick(paints), suv = R1() < .3, L = suv ? 4.9 : 4.6, bh = suv ? .95 : .72;
   box(1.86, bh, L, p, 0, .3 + bh / 2, 0, g);
   box(1.62, suv ? .72 : .58, suv ? 3.1 : 2.3, carGlass, 0, .3 + bh + (suv ? .36 : .29), suv ? .25 : .2, g);
   box(1.58, .07, suv ? 2.9 : 1.9, p, 0, .3 + bh + (suv ? .74 : .6), suv ? .25 : .25, g);
   for (const sx of [-.86, .86]) for (const sz of [-L * .32, L * .32]) { const w = mesh(new THREE.CylinderGeometry(.35, .35, .26, 14), tireM); w.rotation.z = Math.PI / 2; w.position.set(sx, .35, sz); g.add(w); }
   for (const sx of [-.62, .62]) { box(.38, .12, .05, headM, sx, .3 + bh * .7, -L / 2 - .02, g); box(.4, .12, .05, tailM, sx, .3 + bh * .7, L / 2 + .02, g); }
   g.position.set(x, 0, z); g.rotation.y = dir > 0 ? Math.PI : 0; S.add(g);
-  g.userData = {suv, tint: suv ? null : pick([null, null, '#c4c7cb', '#8c9096'])}; allCars.push(g); return g;
+  // The car models carry their paint in one baked texture: the SUV's is black, the sedan's white, so only sedans
+  // take a tint (it multiplies; dark glass and tyres stay dark). An LA street mix, with white and silver kept in.
+  g.userData = {suv, tint: suv ? null : pick([null, '#c4c7cb', '#c0121c', '#2149a8', '#79b4e8', '#178a86', '#7a1b30',
+    '#e3cc9c', '#3a6e45', '#f07a2e', '#e597ad', '#f2d04a'])}; allCars.push(g); return g;
 }
 for (const s of [-1, 1]) { let z = 44; while (z > -120) { const free = (s < 0 && z < 30 && z > 4) || (s > 0 && z < 34 && z > 12); if (R1() > .15 && !free) car(s * 8.5, z, s); z -= rnd(5.6, 7.5); } }  // open curb where Chelsey walks
 const traffic = [];
