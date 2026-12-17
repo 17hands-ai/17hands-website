@@ -57,6 +57,16 @@
   const LINES = 9;
   let run = 0; // bumped to stop a typing run (skip, or a language switch restarts it)
 
+  // The whole terminal text at once (used when the language changes after the typing is done).
+  const hackText = () => {
+    let out = "";
+    for (let i = 1; i <= LINES; i++) {
+      const [left, right] = t(`hack.line${i}`).split("|");
+      out += left + (right ? " ...... " + right : "") + "\n";
+    }
+    return out;
+  };
+
   const playHack = async () => {
     const me = ++run;
     const live = () => me === run;
@@ -77,19 +87,19 @@
     for (let i = 1; i <= LINES; i++) {
       if (!live()) return;
       const [left, right] = t(`hack.line${i}`).split("|");
-      await type(left, 16);
+      await type(left, 42);
       if (right) {
         // Dots fill in like a progress check, then the result.
         await type(" ", 0);
         for (let d = 0; d < 6 && live(); d++) {
           screen.append(".");
-          if (!reduceMotion) await wait(60);
+          if (!reduceMotion) await wait(140);
         }
-        await type(" " + right, 10);
+        await type(" " + right, 34);
       }
       if (!live()) return;
       screen.append("\n");
-      await wait(reduceMotion ? 120 : i === 8 ? 900 : 260);
+      await wait(reduceMotion ? 120 : i === 8 ? 1600 : 750);
     }
     if (!live()) return;
     // The breach: red, shaking, and it waits for the visitor.
@@ -227,7 +237,9 @@
   // Switching language mid-hack restarts the typing in the new language; elsewhere just re-label.
   i18n.onChange(() => {
     refresh();
-    if (!hack.hidden && !hack.classList.contains("is-breached")) playHack();
+    if (hack.hidden) return;
+    if (hack.classList.contains("is-breached")) screen.textContent = hackText();
+    else playHack();
   });
 
   window.BlodgettsIntro = { finish };
