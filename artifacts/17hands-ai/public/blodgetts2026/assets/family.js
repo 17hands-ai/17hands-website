@@ -116,7 +116,11 @@
     lock.hidden = false;
     recap.hidden = true;
     controls.hidden = false;
-    if (message) say(lockMessage, message, "error");
+    if (message) {
+      // Straight to the code form: they have seen the card joke already.
+      if (window.BlodgettsGotcha) window.BlodgettsGotcha.done();
+      say(lockMessage, message, "error");
+    }
   }
 
   function render(content) {

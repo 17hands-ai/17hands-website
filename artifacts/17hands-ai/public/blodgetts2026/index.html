@@ -13,6 +13,7 @@
 <link rel="preload" href="/blodgetts2026/assets/fonts/playfair-display-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/blodgetts2026/assets/family.css">
 <script src="/blodgetts2026/assets/tree.js" defer></script>
+<script src="/blodgetts2026/assets/gotcha.js" defer></script>
 <script src="/blodgetts2026/assets/family.js" defer></script>
 </head>
 <body>
@@ -30,8 +31,41 @@
 </div>
 
 <main id="lock" class="lock">
+  <!-- The "typo" on our printed card, owned with a wink, then fixed with a flip before the code. -->
+  <section class="gotcha" aria-labelledby="gotcha-title">
+    <figure class="xcard">
+      <img class="xcard__base" src="/blodgetts2026/assets/card/card.webp" width="1020" height="1320" decoding="async"
+        alt="Our Christmas card: Merry Christmas and Happy New 2027 Year! From our family to yours, the Blodgett Family.">
+      <img class="xcard__word xcard__word--num" data-word="year-num" src="/blodgetts2026/assets/card/word-2027.webp" alt="">
+      <img class="xcard__word xcard__word--year" data-word="year" src="/blodgetts2026/assets/card/word-year.webp" alt="">
+    </figure>
+    <div class="gotcha__step" data-step="ask">
+      <h1 class="gotcha__title" id="gotcha-title">Wait… did you notice something funny on our card? 👀</h1>
+      <div class="gotcha__choices">
+        <button type="button" class="button" data-choice="caught">Yes, I caught it!</button>
+        <button type="button" class="button button--ghost" data-choice="missed">Notice what?</button>
+      </div>
+    </div>
+    <div class="gotcha__step" data-step="caught" hidden>
+      <p class="gotcha__big">Gotcha! 😉</p>
+      <p class="gotcha__text">“Happy New 2027 Year”? Totally on purpose. We had to find out who actually reads our cards, and you passed with flying colors.</p>
+    </div>
+    <div class="gotcha__step" data-step="missed" hidden>
+      <p class="gotcha__big">Look again… 🔍</p>
+      <p class="gotcha__text">“Happy New 2027 Year.” Yep. Totally on purpose. It was a test to see who reads our cards. (Don't worry, we won't tell Santa.)</p>
+    </div>
+    <div class="gotcha__step" data-step="fixed" hidden>
+      <p class="gotcha__big">There. Fixed it. Virtually. ✨</p>
+      <p class="gotcha__text">Santa checks his list twice. We checked our card… once.</p>
+      <button type="button" class="button" data-next>Now, let's open our year</button>
+    </div>
+    <p class="sr-only" role="status" aria-live="polite" data-announce></p>
+    <button type="button" class="gotcha__skip" data-next>Skip to the code</button>
+  </section>
+
+  <div class="lock__entry" hidden>
   <p class="lock__year" aria-hidden="true">2026</p>
-  <h1 class="lock__title">The Blodgetts</h1>
+  <h2 class="lock__title">The Blodgetts</h2>
   <p class="lock__lede">Merry Christmas! Our year is inside. Enter the code from your card to open it.</p>
   <form class="lock__form" novalidate>
     <label class="sr-only" for="passcode">Family code</label>
@@ -39,6 +73,7 @@
     <button type="submit" class="button">Open</button>
     <p class="form-message" role="status" aria-live="polite"></p>
   </form>
+  </div>
 </main>
 
 <main id="recap" class="recap" hidden></main>
