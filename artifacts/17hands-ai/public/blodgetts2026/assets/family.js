@@ -105,23 +105,44 @@
       return showLock();
     }
     if (result.status !== 200) return showLock(result.status >= 500 ? "The page is having a moment. Please try again soon." : "");
+    showRecap(result.data.content);
+  }
+
+  function showRecap(content) {
     lock.hidden = true;
     recap.hidden = false;
     controls.hidden = false;
-    render(result.data.content);
-    document.title = result.data.content ? `${result.data.content.title}` : document.title;
+    render(content);
+    document.title = content ? `${content.title}` : document.title;
+    window.scrollTo(0, 0);
   }
 
+  /** The code form, with the intro (gotcha.js) put away. */
   function showLock(message) {
     lock.hidden = false;
     recap.hidden = true;
     controls.hidden = false;
-    if (message) {
-      // Straight to the code form: they have seen the card joke already.
-      if (window.BlodgettsGotcha) window.BlodgettsGotcha.done();
-      say(lockMessage, message, "error");
-    }
+    for (const node of lock.querySelectorAll(".hack, .lesson, .gotcha, .intro-skip")) node.hidden = true;
+    const entry = $(".lock__entry");
+    entry.hidden = false;
+    entry.classList.add("is-in");
+    $("#passcode").focus({ preventScroll: true });
+    if (message) say(lockMessage, message, "error");
   }
+
+  // Every visit opens with the intro, signed in or not. Meanwhile, quietly check the session.
+  let sessionCheck;
+  const checkSession = () => (sessionCheck ||= api("content").catch(() => null));
+  window.BlodgettsFamily = {
+    signedIn: async () => (await checkSession())?.status === 200,
+    /** Called when the intro ends or is skipped: straight into the recap when signed in, else the code. */
+    async continue() {
+      const result = await checkSession();
+      sessionCheck = undefined; // a later check (e.g. after unlocking) must ask again
+      if (result && result.status === 200) return showRecap(result.data.content);
+      showLock(result && result.status >= 500 ? "The page is having a moment. Please try again soon." : "");
+    },
+  };
 
   function render(content) {
     recap.replaceChildren();
@@ -627,5 +648,7 @@
   })();
 
   snow.apply();
-  load();
+  checkSession();
+  // No intro (script blocked or failed)? Go straight on.
+  if (!window.BlodgettsIntro) window.BlodgettsFamily.continue();
 })();
