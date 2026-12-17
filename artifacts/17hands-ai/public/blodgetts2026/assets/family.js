@@ -638,8 +638,11 @@
       /* storage blocked */
     }
 
+    // How far flakes travel sideways per unit of fall, so new ones start far enough upwind
+    // (off the left edge) to cover the whole screen on their diagonal path, not just one corner.
+    let slope = 0;
     const newFlake = (top) => ({
-      x: Math.random() * (width + 200) - 100,
+      x: top ? Math.random() * (width + slope * height + 40) - slope * height - 20 : Math.random() * width,
       y: top ? -10 - Math.random() * 40 : Math.random() * height,
       r: 0.8 + Math.random() * 2.2,
       speed: 0.25 + Math.random() * 0.7,
@@ -649,7 +652,7 @@
     /** How many flakes for this level and screen: a gentle 90-ish by default, hundreds in a blizzard. */
     const target = () => {
       const area = Math.max(0.45, Math.min(1.6, (width * height) / 1e6));
-      return Math.round(Math.pow(level, 1.6) * 560 * area);
+      return Math.round(Math.pow(level, 1.6) * 760 * area);
     };
     const fill = () => {
       const want = target();
@@ -671,14 +674,15 @@
       ctx.clearRect(0, 0, width, height);
       // Stronger snow falls faster, bigger and sideways; past halfway the wind picks up.
       const fall = 1 + level * level * 4;
-      const wind = level > 0.5 ? (level - 0.5) * 2 * 4 : 0;
+      const wind = level > 0.5 ? (level - 0.5) * 2 * 2.6 : 0;
+      slope = (wind * 1.2) / (0.6 * fall); // average sideways drift / average fall speed
       const grow = 1 + level * 0.7;
       const streak = level > 0.7;
       for (const f of flakes) {
         f.y += f.speed * fall;
         f.drift += 0.01 + level * 0.03;
         f.x += Math.sin(f.drift) * 0.35 + wind * (0.6 + f.speed);
-        if (f.y > height + 6 || f.x > width + 60) Object.assign(f, newFlake(true));
+        if (f.y > height + 6 || f.x > width + 20) Object.assign(f, newFlake(true));
         const r = f.r * grow;
         ctx.fillStyle = r > 2.4 ? "rgba(250, 236, 228, 0.8)" : "rgba(250, 248, 253, 0.55)";
         ctx.strokeStyle = ctx.fillStyle;
