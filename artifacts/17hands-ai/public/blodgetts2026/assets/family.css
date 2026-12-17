@@ -313,6 +313,21 @@ html.is-hacked .snow, html.is-hacked .control:not(.control--lang) { visibility: 
 .note__form textarea { min-height: 8rem; resize: vertical; }
 .note__form .button { justify-self: start; }
 .note__fine { color: var(--muted); font-size: 0.875rem; margin-top: 0.75rem; }
+.note { scroll-margin-top: 4.5rem; }
+.note__thanks {
+  margin-top: 1.75rem; padding: 1.4rem 1.5rem; border-radius: 16px; outline: none;
+  background: rgba(224, 167, 134, 0.1); border: 1px solid rgba(224, 167, 134, 0.45);
+}
+.note__thanks-title { font: 700 1.5rem/1.2 var(--serif); color: var(--rose); margin-bottom: 0.5rem; }
+.note-nudge {
+  display: inline-block; margin-top: 1.25rem; padding: 0.6rem 1.1rem; border-radius: 999px; cursor: pointer;
+  font: 600 0.95rem/1.2 var(--sans); color: var(--text); background: rgba(121, 40, 202, 0.25); border: 1px solid rgba(224, 167, 134, 0.45);
+}
+.note-nudge:hover { border-color: var(--rose); }
+.note-nudge:focus-visible { outline: 2px solid var(--rose); outline-offset: 2px; }
+@media (max-width: 22rem) {
+  .control--note span { display: none; } /* the envelope alone on very small phones; the label is in aria */
+}
 .trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 
 figure { margin: 0; }

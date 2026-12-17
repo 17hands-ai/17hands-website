@@ -69,7 +69,7 @@
       "intro.skip": "Skip the intro",
 
       "lock.title": "The Blodgetts",
-      "lock.lede": "Merry Christmas! Our year is inside. Enter the code from your card to open it.",
+      "lock.lede": "Happy Holidays! Our year is inside. Enter the code from your card to open it.",
       "lock.label": "Family code",
       "lock.placeholder": "Code from your card",
       "lock.open": "Open",
@@ -116,6 +116,10 @@
       "note.thanks": "Thank you! Your note is on its way to us.",
       "note.offline": "Couldn't send. Check your connection and try again.",
       "note.rate": "Thank you! That's a lot of notes for one hour. Please try again later.",
+      "note.button": "Leave a note",
+      "note.nudge": "💌 Psst… you can leave us a note too ↓",
+      "note.thanksTitle": "Thank you so much! 💌",
+      "note.thanksText": "We can't wait to read it. Wishing you happy holidays and a Happy New Year 2027 (yes, in the right order this time 😉).",
       "noscript": "This page needs JavaScript to open.",
     },
 
@@ -179,7 +183,7 @@
       "intro.skip": "Пропустить вступление",
 
       "lock.title": "Блоджетты",
-      "lock.lede": "С Рождеством! Наш год — внутри. Введите код с открытки, чтобы его открыть.",
+      "lock.lede": "С праздниками! Наш год — внутри. Введите код с открытки, чтобы его открыть.",
       "lock.label": "Семейный код",
       "lock.placeholder": "Код с открытки",
       "lock.open": "Открыть",
@@ -226,6 +230,10 @@
       "note.thanks": "Спасибо! Ваша записка уже летит к нам.",
       "note.offline": "Не удалось отправить. Проверьте интернет и попробуйте снова.",
       "note.rate": "Спасибо! Это много записок за один час. Попробуйте чуть позже.",
+      "note.button": "Записка",
+      "note.nudge": "💌 Кстати, вы можете оставить нам записку ↓",
+      "note.thanksTitle": "Огромное спасибо! 💌",
+      "note.thanksText": "Нам не терпится её прочитать. Счастливых праздников и с Новым 2027 годом!",
       "noscript": "Для этой страницы нужен JavaScript.",
     },
   };

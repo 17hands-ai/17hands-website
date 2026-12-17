@@ -7,6 +7,7 @@
   const lock = $("#lock");
   const recap = $("#recap");
   const controls = $(".controls");
+  const noteLink = $("[data-note-link]");
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const i18n = window.BlodgettsI18n;
   const t = (key, vars) => (i18n ? i18n.t(key, vars) : key);
@@ -120,6 +121,7 @@
     recap.hidden = false;
     controls.hidden = false;
     shownContent = content;
+    noteLink.hidden = !content; // the note form only exists once the recap is uploaded
     render(localize(content));
     document.title = content ? localize(content).title : t("doc.title");
     window.scrollTo(0, 0);
@@ -130,6 +132,7 @@
     lock.hidden = false;
     recap.hidden = true;
     controls.hidden = false;
+    noteLink.hidden = true;
     for (const node of lock.querySelectorAll(".hack, .lesson, .gotcha, .intro-skip")) node.hidden = true;
     const entry = $(".lock__entry");
     entry.hidden = false;
@@ -215,7 +218,9 @@
     );
 
     // The painted tree, with an ornament for the family and one for each person, then the intro.
-    recap.append(treeScene(content), el("div", { class: "intro" }, paragraphs(content.intro, "prose hero__intro")));
+    const nudge = el("button", { type: "button", class: "note-nudge", text: t("note.nudge") });
+    nudge.addEventListener("click", goToNote);
+    recap.append(treeScene(content), el("div", { class: "intro" }, [paragraphs(content.intro, "prose hero__intro"), nudge]));
 
     // Highlights
     if (content.highlights && content.highlights.length) {
@@ -509,6 +514,25 @@
 
   /* ---------- Notes ---------- */
 
+  let noteSent = false; // after sending, the form gives way to a thank-you (kept across re-renders)
+
+  /** Scroll to the note form (or the thank-you) and put the cursor in it. */
+  function goToNote() {
+    const section = document.getElementById("note");
+    if (!section) return;
+    section.classList.add("is-visible");
+    section.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+    const target = section.querySelector('[name="name"]') || section.querySelector(".note__thanks");
+    if (target) target.focus({ preventScroll: true });
+  }
+
+  function noteThanks() {
+    return el("div", { class: "note__thanks", tabindex: "-1", role: "status" }, [
+      el("p", { class: "note__thanks-title", text: t("note.thanksTitle") }),
+      el("p", { class: "prose", text: t("note.thanksText") }),
+    ]);
+  }
+
   function noteSection() {
     const message = el("p", { class: "form-message", role: "status", "aria-live": "polite" });
     const nameInput = el("input", { name: "name", type: "text", maxlength: "60", autocomplete: "name", required: true });
@@ -535,8 +559,10 @@
           body: JSON.stringify({ name: nameInput.value, message: textInput.value, website: trap.value }),
         });
         if (status === 200) {
-          form.reset();
-          say(message, t("note.thanks"));
+          noteSent = true;
+          const thanks = noteThanks();
+          form.replaceWith(thanks);
+          thanks.focus({ preventScroll: true });
         } else if (status === 401) {
           showLock(t("lock.again"));
         } else {
@@ -549,11 +575,11 @@
       }
     });
 
-    return el("section", { class: "section note reveal", "aria-labelledby": "note-title" }, [
+    return el("section", { class: "section note reveal", id: "note", "aria-labelledby": "note-title" }, [
       el("p", { class: "eyebrow", text: t("note.eyebrow") }),
       el("h2", { class: "section__title", id: "note-title", text: t("note.title") }),
       el("p", { class: "prose note__lede", text: t("note.lede") }),
-      form,
+      noteSent ? noteThanks() : form,
       el("p", { class: "note__fine", text: t("note.fine") }),
     ]);
   }
@@ -750,6 +776,7 @@
   })();
 
   snow.apply();
+  noteLink.addEventListener("click", goToNote);
   checkSession();
   // No intro (script blocked or failed)? Go straight on.
   if (!window.BlodgettsIntro) window.BlodgettsFamily.continue();
