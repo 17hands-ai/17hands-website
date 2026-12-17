@@ -45,6 +45,18 @@ export interface RecapContent {
   closing?: string;
   signoff?: string;
   music?: { path: string; title: string; credit?: string };
+  /** Optional Russian text. People and highlights are matched by position; gaps fall back to English. */
+  ru?: RecapTranslation;
+}
+
+export interface RecapTranslation {
+  title?: string;
+  intro?: string;
+  together?: { title?: string; text?: string };
+  people?: { name?: string; tagline?: string; text?: string; favorites?: string[] }[];
+  highlights?: { when?: string; title?: string; text?: string }[];
+  closing?: string;
+  signoff?: string;
 }
 
 /** What the browser receives: the same content with every `path` replaced by a signed `src`. */
@@ -87,6 +99,7 @@ export function signContent(content: RecapContent, urls: Record<string, string>)
     people: content.people.map((p) => ({ ...p, photo: photo(p.photo) })),
     closing: content.closing,
     signoff: content.signoff,
+    ru: content.ru,
     music:
       content.music && src(content.music.path)
         ? { title: content.music.title, credit: content.music.credit, src: src(content.music.path) }

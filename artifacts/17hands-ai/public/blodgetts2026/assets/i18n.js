@@ -1,0 +1,301 @@
+/*
+ * English and Russian for every screen of /blodgetts2026. Loaded first.
+ *   - Static text: elements with data-i18n="key" (textContent), data-i18n-attr="attr:key;attr:key".
+ *     A value with **double stars** gets those parts in <strong>, built with DOM nodes (no HTML).
+ *   - Script text: BlodgettsI18n.t(key, vars). Scripts re-render via BlodgettsI18n.onChange(fn).
+ * The choice is remembered; the first visit follows the browser's language.
+ */
+(() => {
+  "use strict";
+
+  const STRINGS = {
+    en: {
+      "doc.title": "The Blodgetts · 2026",
+      "lang.switch": "RU",
+      "lang.switchLabel": "Переключить на русский",
+      "snow.label": "Snow",
+      "snow.level0": "No snow",
+      "snow.level1": "Light",
+      "snow.level2": "Snowy",
+      "snow.level3": "Heavy",
+      "snow.level4": "Blizzard!",
+      "music.label": "Music",
+      "music.play": "Play music: {title}",
+
+      "hack.srTitle": "A pretend hacking screen. It's a joke, nothing is happening.",
+      "hack.skip": "Skip",
+      "hack.line1": "> Connecting to your phone|OK",
+      "hack.line2": "> Bypassing firewall (it was a candy cane)|OK",
+      "hack.line3": "> Accessing cookies 🍪|3 gingerbread, 1 half-eaten sugar cookie",
+      "hack.line4": "> Accessing Christmas stockings 🧦|2 candy canes, 1 lump of coal (?!)",
+      "hack.line5": "> Downloading wish list|“world peace”, “AirPods”",
+      "hack.line6": "> Locating bank account|FOUND",
+      "hack.line7": "> Transferring $217,017.17 to North Pole Holdings LLC",
+      "hack.line8": "> 3… 2… 1…",
+      "hack.line9": "> TRANSFER COMPLETE ✔",
+      "hack.punch": "You're starting the new year $217,000 lighter. Think of it as a New Year's resolution. 💸",
+      "hack.save": "😱 Oh no! Save me!",
+
+      "lesson.gotcha": "🎅 GOTCHA!",
+      "lesson.title": "Relax, nothing happened. But it could have. 😅",
+      "lesson.text": "You scanned a QR code on a card and opened the link without checking where it goes. That's exactly how real scams start. It even has a name: **quishing**.",
+      "lesson.tip1": "**Check before you tap.** Your camera shows the address a QR code opens. Ours goes to 17hands.ai.",
+      "lesson.tip2": "**Never type passwords or bank details** on a page you reached from a link or a code.",
+      "lesson.tip3": "**Not sure? Ask the sender**, another way: call or text them.",
+      "lesson.cta1": "🎓 Book a Cyber Safety 101 session",
+      "lesson.cta2": "🗓️ Join a Digital Defenders workshop",
+      "lesson.cta3": "📸 Follow @17hands.ai on Instagram",
+      "lesson.next": "Now, the actual reason you're here →",
+
+      "card.alt": "Our Christmas card: Merry Christmas and Happy New 2027 Year! From our family to yours, the Blodgett Family.",
+      "card.altFixed": "Our Christmas card, fixed: Merry Christmas and Happy New Year 2027! From our family to yours, the Blodgett Family.",
+      "card.wordNum": "The word “2027” on the card",
+      "card.wordYear": "The word “Year” on the card",
+      "card.title": "Wait… did you notice something funny on our card? 👀",
+      "card.tap": "Tap around the card to point it out.",
+      "card.miss1": "Not quite! Look at the greeting. 👀",
+      "card.miss2": "Warmer… read “Happy New … Year” slowly. 🤓",
+      "card.miss3": "So close! Something in that line is in the wrong order. 🔄",
+      "card.giveUp": "I give up 🙈",
+      "card.caughtBig": "Congrats, you found it! 🎉",
+      "card.caughtText": "“Happy New 2027 Year”? Totally on purpose. We had to find out who actually reads our cards, and you passed with flying colors.",
+      "card.missedBig": "Look again… 👀",
+      "card.missedText": "“Happy New 2027 Year.” Yep. Totally on purpose. It was a test to see who reads our cards. (Don't worry, we won't tell Santa.)",
+      "card.fixedBig": "There. Fixed it. Virtually. ✨",
+      "card.fixedText": "Santa checks his list twice. We checked our card… once.",
+      "card.toCode": "Now, enter the code from your card 🔐",
+      "card.toRecap": "Now, let's open our year 🎄",
+      "card.announce": "The card now reads: Happy New Year 2027.",
+      "intro.skip": "Skip the intro",
+
+      "lock.title": "The Blodgetts",
+      "lock.lede": "Merry Christmas! Our year is inside. Enter the code from your card to open it.",
+      "lock.label": "Family code",
+      "lock.placeholder": "Code from your card",
+      "lock.open": "Open",
+      "lock.empty": "Enter the code from your card.",
+      "lock.opening": "Opening…",
+      "lock.wrong": "That's not quite it. Check the code on your card.",
+      "lock.rate": "Too many tries. Please wait 15 minutes and try again.",
+      "lock.again": "Please enter the code again.",
+      "err.generic": "Something went wrong. Please try again.",
+      "err.offline": "Couldn't reach the page. Check your connection and try again.",
+      "err.server": "The page is having a moment. Please try again soon.",
+
+      "recap.defaultTitle": "The Blodgetts' year in review",
+      "recap.empty": "We're still putting our stories together. Check back soon!",
+      "recap.ourYear": "Our year",
+      "recap.highlights": "Highlights",
+      "recap.footer": "Made with love · ",
+      "tree.title": "Our tree",
+      "tree.replay": "Paint it again",
+      "tree.hint": "Tap a photo ornament to open each of our years.",
+      "tree.hintEmpty": "Our photos and stories are on their way. Tap an ornament to peek.",
+      "tree.allOfUs": "All of us",
+      "tree.comingSoon": "Coming soon",
+      "tree.openTogether": "Open our year together",
+      "tree.openPerson": "Open {name}'s year",
+      "tree.openSoon": "A family member's year, coming soon",
+      "story.close": "Close",
+      "story.together": "Our year together",
+      "story.soonFamily": "Our family photo and story are on their way. Check back soon!",
+      "story.soonPerson": "This ornament's story is on its way. Check back soon!",
+      "story.favorites": "{name}'s favorites",
+      "story.toHighlights": "See our highlights",
+
+      "note.eyebrow": "Say hello",
+      "note.title": "Leave us a note",
+      "note.lede": "We'd love to hear from you. Only our family reads these.",
+      "note.name": "Your name",
+      "note.message": "Your note",
+      "note.send": "Send note",
+      "note.fine": "We keep your name and note so we can read them. Nothing else about you is stored.",
+      "note.needName": "Add your name.",
+      "note.needMessage": "Write a note.",
+      "note.sending": "Sending…",
+      "note.thanks": "Thank you! Your note is on its way to us.",
+      "note.offline": "Couldn't send. Check your connection and try again.",
+      "note.rate": "Thank you! That's a lot of notes for one hour. Please try again later.",
+      "noscript": "This page needs JavaScript to open.",
+    },
+
+    ru: {
+      "doc.title": "Блоджетты · 2026",
+      "lang.switch": "EN",
+      "lang.switchLabel": "Switch to English",
+      "snow.label": "Снег",
+      "snow.level0": "Без снега",
+      "snow.level1": "Чуть-чуть",
+      "snow.level2": "Снежно",
+      "snow.level3": "Снегопад",
+      "snow.level4": "Метель!",
+      "music.label": "Музыка",
+      "music.play": "Включить музыку: {title}",
+
+      "hack.srTitle": "Шуточный экран «взлома». Это розыгрыш, ничего не происходит.",
+      "hack.skip": "Пропустить",
+      "hack.line1": "> Подключаюсь к вашему телефону|ОК",
+      "hack.line2": "> Обхожу файрвол (это был леденец)|ОК",
+      "hack.line3": "> Доступ к вашим куки 🍪|3 имбирных печенья, 1 надкусанное",
+      "hack.line4": "> Доступ к рождественским носкам 🧦|2 леденца, 1 уголёк (?!)",
+      "hack.line5": "> Скачиваю список желаний|«мир во всём мире», «AirPods»",
+      "hack.line6": "> Ищу банковский счёт|НАЙДЕН",
+      "hack.line7": "> Перевожу $217 017,17 на счёт ООО «Северный полюс»",
+      "hack.line8": "> 3… 2… 1…",
+      "hack.line9": "> ПЕРЕВОД ВЫПОЛНЕН ✔",
+      "hack.punch": "Вы начинаете Новый год на $217 000 легче. Считайте это новогодним обещанием. 💸",
+      "hack.save": "😱 О нет! Спасите!",
+
+      "lesson.gotcha": "🎅 ПОПАЛИСЬ!",
+      "lesson.title": "Спокойно, ничего не случилось. Но могло бы. 😅",
+      "lesson.text": "Вы отсканировали QR-код с открытки и открыли ссылку, не проверив, куда она ведёт. Именно так и начинаются настоящие мошенничества. У этого даже есть название: **квишинг**.",
+      "lesson.tip1": "**Проверяйте, прежде чем нажать.** Камера показывает адрес, который открывает QR-код. Наш ведёт на 17hands.ai.",
+      "lesson.tip2": "**Никогда не вводите пароли и банковские данные** на странице, куда попали по ссылке или QR-коду.",
+      "lesson.tip3": "**Сомневаетесь? Спросите отправителя** другим способом: позвоните или напишите ему.",
+      "lesson.cta1": "🎓 Записаться на урок «Кибербезопасность 101»",
+      "lesson.cta2": "🗓️ Прийти на воркшоп Digital Defenders",
+      "lesson.cta3": "📸 Подписаться на @17hands.ai в Instagram",
+      "lesson.next": "А теперь — зачем вы здесь на самом деле →",
+
+      "card.alt": "Наша рождественская открытка: Merry Christmas and Happy New 2027 Year! От нашей семьи — вашей, семья Блоджетт.",
+      "card.altFixed": "Наша открытка, исправленная: Merry Christmas and Happy New Year 2027! От нашей семьи — вашей, семья Блоджетт.",
+      "card.wordNum": "Слово «2027» на открытке",
+      "card.wordYear": "Слово «Year» на открытке",
+      "card.title": "Стоп… вы заметили что-то странное на нашей открытке? 👀",
+      "card.tap": "Нажмите на открытке туда, где ошибка.",
+      "card.miss1": "Не совсем! Посмотрите на поздравление. 👀",
+      "card.miss2": "Теплее… прочитайте «Happy New … Year» медленно. 🤓",
+      "card.miss3": "Почти! В этой строчке что-то стоит не на своём месте. 🔄",
+      "card.giveUp": "Сдаюсь 🙈",
+      "card.caughtBig": "Поздравляем, вы нашли! 🎉",
+      "card.caughtText": "«Happy New 2027 Year»? Это специально. Мы хотели узнать, кто на самом деле читает наши открытки, и вы прошли проверку на отлично.",
+      "card.missedBig": "Посмотрите ещё раз… 👀",
+      "card.missedText": "«Happy New 2027 Year». Да-да, это специально. Мы проверяли, кто читает наши открытки. (Не волнуйтесь, Деду Морозу не скажем.)",
+      "card.fixedBig": "Вот. Исправили. Виртуально. ✨",
+      "card.fixedText": "Санта проверяет свой список дважды. А мы нашу открытку… один раз.",
+      "card.toCode": "А теперь введите код с открытки 🔐",
+      "card.toRecap": "А теперь откроем наш год 🎄",
+      "card.announce": "Теперь на открытке написано: Happy New Year 2027.",
+      "intro.skip": "Пропустить вступление",
+
+      "lock.title": "Блоджетты",
+      "lock.lede": "С Рождеством! Наш год — внутри. Введите код с открытки, чтобы его открыть.",
+      "lock.label": "Семейный код",
+      "lock.placeholder": "Код с открытки",
+      "lock.open": "Открыть",
+      "lock.empty": "Введите код с открытки.",
+      "lock.opening": "Открываем…",
+      "lock.wrong": "Не совсем так. Проверьте код на открытке.",
+      "lock.rate": "Слишком много попыток. Подождите 15 минут и попробуйте снова.",
+      "lock.again": "Пожалуйста, введите код ещё раз.",
+      "err.generic": "Что-то пошло не так. Попробуйте ещё раз.",
+      "err.offline": "Не удалось связаться со страницей. Проверьте интернет и попробуйте снова.",
+      "err.server": "Страница немного капризничает. Попробуйте чуть позже.",
+
+      "recap.defaultTitle": "Год семьи Блоджетт",
+      "recap.empty": "Мы ещё собираем наши истории. Загляните чуть позже!",
+      "recap.ourYear": "Наш год",
+      "recap.highlights": "Главное за год",
+      "recap.footer": "Сделано с любовью · ",
+      "tree.title": "Наша ёлка",
+      "tree.replay": "Нарисовать заново",
+      "tree.hint": "Нажмите на игрушку с фото, чтобы открыть год каждого из нас.",
+      "tree.hintEmpty": "Наши фото и истории уже в пути. Нажмите на игрушку, чтобы заглянуть.",
+      "tree.allOfUs": "Все мы",
+      "tree.comingSoon": "Скоро",
+      "tree.openTogether": "Открыть наш общий год",
+      "tree.openPerson": "Открыть год: {name}",
+      "tree.openSoon": "Год одного из нас — скоро",
+      "story.close": "Закрыть",
+      "story.together": "Наш общий год",
+      "story.soonFamily": "Наше семейное фото и история уже в пути. Загляните позже!",
+      "story.soonPerson": "История этой игрушки уже в пути. Загляните позже!",
+      "story.favorites": "{name}: любимое",
+      "story.toHighlights": "Смотреть главное за год",
+
+      "note.eyebrow": "Скажите привет",
+      "note.title": "Оставьте нам записку",
+      "note.lede": "Нам будет очень приятно получить от вас весточку. Записки читает только наша семья.",
+      "note.name": "Ваше имя",
+      "note.message": "Ваша записка",
+      "note.send": "Отправить",
+      "note.fine": "Мы сохраняем ваше имя и записку, чтобы их прочитать. Больше ничего о вас не хранится.",
+      "note.needName": "Укажите ваше имя.",
+      "note.needMessage": "Напишите записку.",
+      "note.sending": "Отправляем…",
+      "note.thanks": "Спасибо! Ваша записка уже летит к нам.",
+      "note.offline": "Не удалось отправить. Проверьте интернет и попробуйте снова.",
+      "note.rate": "Спасибо! Это много записок за один час. Попробуйте чуть позже.",
+      "noscript": "Для этой страницы нужен JavaScript.",
+    },
+  };
+
+  const KEY = "blodgetts2026-lang";
+  const listeners = [];
+  let lang = "en";
+  try {
+    const saved = localStorage.getItem(KEY);
+    if (saved === "en" || saved === "ru") lang = saved;
+    else if ((navigator.languages || [navigator.language]).some((l) => /^ru\b/i.test(l || ""))) lang = "ru";
+  } catch {
+    /* storage blocked */
+  }
+
+  const t = (key, vars) => {
+    let s = STRINGS[lang][key] ?? STRINGS.en[key] ?? key;
+    if (vars) for (const [k, v] of Object.entries(vars)) s = s.split(`{${k}}`).join(String(v));
+    return s;
+  };
+
+  /** Set text, turning **this** into <strong> nodes. Never parses HTML. */
+  const setRich = (node, value) => {
+    if (!value.includes("**")) return void (node.textContent = value);
+    node.replaceChildren(
+      ...value.split("**").map((part, i) => {
+        if (i % 2 === 0) return document.createTextNode(part);
+        const strong = document.createElement("strong");
+        strong.textContent = part;
+        return strong;
+      }),
+    );
+  };
+
+  const apply = (root = document) => {
+    document.documentElement.lang = lang;
+    document.title = t("doc.title");
+    for (const node of root.querySelectorAll("[data-i18n]")) setRich(node, t(node.dataset.i18n));
+    for (const node of root.querySelectorAll("[data-i18n-attr]")) {
+      for (const pair of node.dataset.i18nAttr.split(";")) {
+        const [attr, key] = pair.split(":");
+        if (attr && key) node.setAttribute(attr.trim(), t(key.trim()));
+      }
+    }
+  };
+
+  const set = (next) => {
+    if (next === lang || !STRINGS[next]) return;
+    lang = next;
+    try {
+      localStorage.setItem(KEY, lang);
+    } catch {
+      /* storage blocked */
+    }
+    apply();
+    for (const fn of listeners) fn(lang);
+  };
+
+  window.BlodgettsI18n = {
+    t,
+    setRich,
+    apply,
+    get lang() {
+      return lang;
+    },
+    set,
+    onChange: (fn) => listeners.push(fn),
+  };
+
+  apply();
+  const toggle = document.querySelector("[data-lang]");
+  if (toggle) toggle.addEventListener("click", () => set(lang === "en" ? "ru" : "en"));
+})();

@@ -3,6 +3,11 @@
 @font-face { font-family: "Playfair Display"; font-weight: 400; font-style: italic; font-display: swap; src: url("/blodgetts2026/assets/fonts/playfair-display-latin-400-italic.woff2") format("woff2"); }
 @font-face { font-family: "Inter"; font-weight: 400; font-display: swap; src: url("/bio/assets/fonts/inter-latin-400-normal.woff2") format("woff2"); }
 @font-face { font-family: "Inter"; font-weight: 600; font-display: swap; src: url("/bio/assets/fonts/inter-latin-600-normal.woff2") format("woff2"); }
+/* Cyrillic, for the Russian version (loaded only when Cyrillic text is on the page). */
+@font-face { font-family: "Playfair Display"; font-weight: 700; font-style: normal; font-display: swap; src: url("/blodgetts2026/assets/fonts/playfair-display-cyrillic-700-normal.woff2") format("woff2"); unicode-range: U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116; }
+@font-face { font-family: "Playfair Display"; font-weight: 400; font-style: italic; font-display: swap; src: url("/blodgetts2026/assets/fonts/playfair-display-cyrillic-400-italic.woff2") format("woff2"); unicode-range: U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116; }
+@font-face { font-family: "Inter"; font-weight: 400; font-display: swap; src: url("/blodgetts2026/assets/fonts/inter-cyrillic-400-normal.woff2") format("woff2"); unicode-range: U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116; }
+@font-face { font-family: "Inter"; font-weight: 600; font-display: swap; src: url("/blodgetts2026/assets/fonts/inter-cyrillic-600-normal.woff2") format("woff2"); unicode-range: U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116; }
 
 :root {
   color-scheme: dark;
@@ -71,7 +76,7 @@ input:focus, textarea:focus { outline: none; border-color: var(--rose); box-shad
 .form-message[data-tone="error"] { color: var(--error); }
 
 /* Controls */
-.controls { position: fixed; top: max(0.75rem, env(safe-area-inset-top)); right: 0.75rem; display: flex; gap: 0.5rem; z-index: 2; }
+.controls { position: fixed; top: max(0.75rem, env(safe-area-inset-top)); right: 0.75rem; display: flex; align-items: center; gap: 0.5rem; z-index: 30; }
 .control {
   display: inline-flex; align-items: center; gap: 0.4rem;
   appearance: none; cursor: pointer;
@@ -82,12 +87,27 @@ input:focus, textarea:focus { outline: none; border-color: var(--rose); box-shad
 }
 .control[aria-pressed="true"] { color: var(--text); border-color: var(--rose); }
 .control[aria-pressed="false"] svg { opacity: 0.55; }
+.control[hidden] { display: none; }
+.control--lang { min-width: 2.75rem; justify-content: center; color: var(--text); letter-spacing: 0.04em; }
+.control--lang:hover { border-color: var(--rose); }
+.control:focus-visible { outline: 2px solid var(--rose); outline-offset: 2px; }
+/* Snow amount: none on the left, blizzard on the right. */
+.control--snow { cursor: default; padding-right: 0.7rem; }
+.snow-level { width: clamp(5.5rem, 22vw, 8rem); height: 1rem; accent-color: var(--rose); cursor: pointer; margin: 0; padding: 0; }
+.control { min-height: 2.35rem; }
+.control--snow { padding-top: 0.4rem; padding-bottom: 0.4rem; }
+.snow-level:focus-visible { outline: 2px solid var(--rose); outline-offset: 3px; border-radius: 4px; }
+.snow-level__word { min-width: 4.6rem; font-size: 0.75rem; color: var(--text-2); }
+.control--snow.is-blizzard { color: #fff; border-color: #fff; }
+@media (max-width: 26rem) {
+  .snow-level__word { display: none; }
+}
 
 /* Lock screen */
 .lock {
   min-height: 100vh; min-height: 100dvh;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
-  text-align: center; padding: 3rem 1.5rem;
+  text-align: center; padding: 4.75rem 1.5rem 3rem; /* clear of the top controls */
 }
 .lock__year {
   font: 700 clamp(5rem, 26vw, 10rem)/0.9 var(--serif);
@@ -151,7 +171,8 @@ input:focus, textarea:focus { outline: none; border-color: var(--rose); box-shad
 .gotcha.is-in, .lesson.is-in { animation: rise 0.5s ease both; }
 
 /* The pretend hack: a movie terminal over everything. Cartoonish, nothing that looks like a real warning. */
-html.is-hacked .controls, html.is-hacked .snow { visibility: hidden; }
+/* During the pretend hack only the language switch stays up. */
+html.is-hacked .snow, html.is-hacked .control:not(.control--lang) { visibility: hidden; }
 .hack {
   position: fixed; inset: 0; z-index: 20; overflow: auto;
   display: flex; flex-direction: column; justify-content: center;
@@ -170,12 +191,40 @@ html.is-hacked .controls, html.is-hacked .snow { visibility: hidden; }
 }
 .hack__punch[hidden] { display: none; }
 .hack__skip {
-  position: fixed; top: 1rem; right: 1rem; padding: 0.45rem 0.9rem; border-radius: 999px;
+  position: fixed; bottom: max(1rem, env(safe-area-inset-bottom)); right: 1rem; padding: 0.45rem 0.9rem; border-radius: 999px;
   border: 1px solid rgba(57, 255, 122, 0.5); background: transparent; color: #39ff7a;
   font: 600 0.85rem/1 var(--sans); cursor: pointer;
 }
 .hack__skip:focus-visible { outline: 2px solid #39ff7a; outline-offset: 2px; }
 .hack.is-glitching { animation: glitch 0.7s steps(2) both; }
+/* The breach: the terminal turns red, shakes, and waits for "Save me!". */
+.hack { transition: background-color 0.4s ease, color 0.4s ease; }
+.hack.is-breached { background: #2a0306; color: #ff5a5a; }
+.hack.is-breached .hack__screen { text-shadow: 0 0 6px rgba(255, 60, 60, 0.6); }
+.hack.is-breached .hack__punch { color: #fff; text-shadow: 0 0 12px rgba(255, 50, 50, 0.9); }
+.hack.is-breached .hack__skip { display: none; }
+.hack__save {
+  margin: 1.75rem auto 0; display: block; padding: 0.95rem 1.6rem; border-radius: 999px; border: 0; cursor: pointer;
+  font: 700 clamp(1.05rem, 4.6vw, 1.25rem)/1 var(--sans); color: #fff; background: #e11d2e;
+  box-shadow: 0 0 0 4px rgba(255, 90, 90, 0.25), 0 10px 30px rgba(225, 29, 46, 0.45);
+}
+.hack__save[hidden] { display: none; }
+.hack__save:hover { background: #ff2a3c; }
+.hack__save:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+@media (prefers-reduced-motion: no-preference) {
+  .hack.is-breached { animation: alarm 1.1s ease-in-out infinite; }
+  .hack.is-breached .hack__screen, .hack.is-breached .hack__punch { animation: shake 0.45s linear infinite; }
+  .hack__save { animation: pulse 1.1s ease-in-out infinite; }
+}
+@keyframes alarm { 50% { background-color: #4a0509; } }
+@keyframes shake {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(-3px, 1px) rotate(-0.4deg); }
+  40% { transform: translate(3px, -1px) rotate(0.4deg); }
+  60% { transform: translate(-2px, -1px); }
+  80% { transform: translate(2px, 1px); }
+}
+@keyframes pulse { 50% { transform: scale(1.06); } }
 @keyframes blink { 50% { opacity: 0; } }
 @keyframes glitch {
   0% { filter: none; transform: none; }

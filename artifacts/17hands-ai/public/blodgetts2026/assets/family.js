@@ -8,6 +8,12 @@
   const recap = $("#recap");
   const controls = $(".controls");
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const i18n = window.BlodgettsI18n;
+  const t = (key, vars) => (i18n ? i18n.t(key, vars) : key);
+  const lang = () => (i18n ? i18n.lang : "en");
+  /** Server errors by code, in the visitor's language (the API answers in English). */
+  const apiError = (data, fallback = "err.generic") =>
+    t({ passcode: "lock.wrong", rate: "lock.rate", server: "err.server", name: "note.needName", message: "note.needMessage" }[data && data.error] || fallback);
 
   const el = (tag, attrs = {}, children = []) => {
     const node = document.createElement(tag);
@@ -75,9 +81,9 @@
     event.preventDefault();
     const input = $("#passcode");
     const button = $("button", lockForm);
-    if (!input.value.trim()) return say(lockMessage, "Enter the code from your card.", "error");
+    if (!input.value.trim()) return say(lockMessage, t("lock.empty"), "error");
     button.disabled = true;
-    say(lockMessage, "Opening…");
+    say(lockMessage, t("lock.opening"));
     try {
       const { status, data } = await api("unlock", { method: "POST", body: JSON.stringify({ passcode: input.value }) });
       if (status === 200) {
@@ -85,11 +91,11 @@
         say(lockMessage, "");
         await load();
       } else {
-        say(lockMessage, data.message || "Something went wrong. Please try again.", "error");
+        say(lockMessage, apiError(data), "error");
         input.select();
       }
     } catch {
-      say(lockMessage, "Couldn't reach the page. Check your connection and try again.", "error");
+      say(lockMessage, t("err.offline"), "error");
     } finally {
       button.disabled = false;
     }
@@ -104,16 +110,18 @@
     } catch {
       return showLock();
     }
-    if (result.status !== 200) return showLock(result.status >= 500 ? "The page is having a moment. Please try again soon." : "");
+    if (result.status !== 200) return showLock(result.status >= 500 ? t("err.server") : "");
     showRecap(result.data.content);
   }
 
+  let shownContent; // kept so a language switch can re-render the recap
   function showRecap(content) {
     lock.hidden = true;
     recap.hidden = false;
     controls.hidden = false;
-    render(content);
-    document.title = content ? `${content.title}` : document.title;
+    shownContent = content;
+    render(localize(content));
+    document.title = content ? localize(content).title : t("doc.title");
     window.scrollTo(0, 0);
   }
 
@@ -130,6 +138,36 @@
     if (message) say(lockMessage, message, "error");
   }
 
+  /**
+   * The recap in the visitor's language. Russian lives in an optional `ru` block of the content
+   * (people and highlights matched by position); anything missing there stays in English.
+   */
+  function localize(content) {
+    if (!content || lang() !== "ru" || !content.ru) return content;
+    const ru = content.ru;
+    const pick = (base, over, keys) => {
+      const out = { ...base };
+      for (const k of keys) if (over && over[k] !== undefined && over[k] !== "") out[k] = over[k];
+      return out;
+    };
+    return {
+      ...pick(content, ru, ["title", "intro", "closing", "signoff"]),
+      together: content.together && pick(content.together, ru.together, ["title", "text"]),
+      people: (content.people || []).map((p, i) => pick(p, (ru.people || [])[i], ["name", "tagline", "text", "favorites"])),
+      highlights: (content.highlights || []).map((h, i) => pick(h, (ru.highlights || [])[i], ["when", "title", "text"])),
+    };
+  }
+
+  // A language switch re-renders whatever is showing.
+  if (i18n)
+    i18n.onChange(() => {
+      say(lockMessage, "");
+      if (!recap.hidden && shownContent !== undefined) {
+        if (dialog && dialog.open) dialog.close();
+        showRecap(shownContent);
+      }
+    });
+
   // Every visit opens with the intro, signed in or not. Meanwhile, quietly check the session.
   let sessionCheck;
   const checkSession = () => (sessionCheck ||= api("content").catch(() => null));
@@ -140,7 +178,7 @@
       const result = await checkSession();
       sessionCheck = undefined; // a later check (e.g. after unlocking) must ask again
       if (result && result.status === 200) return showRecap(result.data.content);
-      showLock(result && result.status >= 500 ? "The page is having a moment. Please try again soon." : "");
+      showLock(result && result.status >= 500 ? t("err.server") : "");
     },
   };
 
@@ -151,10 +189,10 @@
       recap.append(
         el("header", { class: "hero" }, [
           el("p", { class: "hero__year", "aria-hidden": "true", text: "2026" }),
-          el("h1", { class: "hero__title", text: "The Blodgetts' year in review" }),
+          el("h1", { class: "hero__title", text: t("recap.defaultTitle") }),
         ]),
         treeScene(null),
-        el("div", { class: "intro" }, el("p", { class: "prose hero__intro", text: "We're still putting our stories together. Check back soon!" })),
+        el("div", { class: "intro" }, el("p", { class: "prose hero__intro", text: t("recap.empty") })),
       );
       startTree();
       return;
@@ -175,8 +213,8 @@
     if (content.highlights && content.highlights.length) {
       recap.append(
         el("section", { class: "section", "aria-labelledby": "highlights-title" }, [
-          el("p", { class: "eyebrow", text: "Our year" }),
-          el("h2", { class: "section__title", id: "highlights-title", text: "Highlights" }),
+          el("p", { class: "eyebrow", text: t("recap.ourYear") }),
+          el("h2", { class: "section__title", id: "highlights-title", text: t("recap.highlights") }),
           el(
             "ol",
             { class: "highlights" },
@@ -207,7 +245,7 @@
     }
 
     recap.append(noteSection());
-    recap.append(el("footer", {}, el("a", { href: "/" }, ["Made with love · ", el("b", { text: "17hands.ai" })])));
+    recap.append(el("footer", {}, el("a", { href: "/" }, [t("recap.footer"), el("b", { text: "17hands.ai" })])));
 
     setupMusic(content.music);
     startTree();
@@ -250,7 +288,7 @@
     family: { src: "frame-family.webp", ratio: 520 / 462, cx: 0.495, cy: 289 / 520, inner: 351 / 462 },
   };
   // Until the recap is uploaded, placeholders hang in every photo spot.
-  const PLACEHOLDER_PEOPLE = Array.from({ length: 5 }, () => ({ placeholder: true, name: "Coming soon" }));
+  const PLACEHOLDER_PEOPLE = Array.from({ length: 5 }, () => ({ placeholder: true, name: "" }));
 
   let startTree = () => {};
 
@@ -315,10 +353,10 @@
       '<svg viewBox="0 0 64 160" width="64" height="160"><path d="M14 150c-6-10-4-26 4-36l14-4c8 10 8 28 0 38-6 6-14 8-18 2z" fill="#2f7a4f"/><path d="M18 114l14-4 2-12-16 4z" fill="#cfd3de"/><rect x="20" y="10" width="12" height="92" rx="6" transform="rotate(4 26 56)" fill="#7928ca"/><circle cx="27" cy="20" r="3" fill="#e0a786"/></svg>';
     const ornaments = el("div", { class: "tree__ornaments" });
     const stage = el("div", { class: "tree__stage" }, [canvas, ornaments, brush]);
-    const replay = el("button", { type: "button", class: "tree__replay", hidden: true, text: "Paint it again" });
+    const replay = el("button", { type: "button", class: "tree__replay", hidden: true, text: t("tree.replay") });
     const hint = el("p", {
       class: "tree__hint",
-      text: content ? "Tap a photo ornament to open each of our years." : "Our photos and stories are on their way. Tap an ornament to peek.",
+      text: content ? t("tree.hint") : t("tree.hintEmpty"),
     });
     // The intro now sits right under the tree and says the same, so skip the hint then.
     if (content && String(content.intro || "").trim()) hint.hidden = true;
@@ -329,8 +367,8 @@
     const photos = [
       photoOrnament(FAMILY_SPOT, {
         family: true,
-        name: content ? "All of us" : "Coming soon",
-        label: "Open our year together",
+        name: content ? t("tree.allOfUs") : t("tree.comingSoon"),
+        label: t("tree.openTogether"),
         photo: content && content.cover,
         // No family photo yet: keep the placeholder silhouette rather than "AO" initials.
         placeholder: !(content && content.cover),
@@ -339,7 +377,7 @@
       ...people.slice(0, PERSON_SPOTS.length).map((person, i) =>
         photoOrnament(PERSON_SPOTS[i], {
           name: person.name,
-          label: person.placeholder ? "A family member's year, coming soon" : `Open ${person.name}'s year`,
+          label: person.placeholder ? t("tree.openSoon") : t("tree.openPerson", { name: person.name }),
           photo: person.photo,
           placeholder: person.placeholder,
           onOpen: () => openStory(person.placeholder ? comingSoonStory(false) : personStory(person)),
@@ -394,7 +432,7 @@
     };
 
     return el("section", { class: "section tree", "aria-labelledby": "tree-title" }, [
-      el("h2", { class: "sr-only", id: "tree-title", text: "Our tree" }),
+      el("h2", { class: "sr-only", id: "tree-title", text: t("tree.title") }),
       stage,
       hint,
       replay,
@@ -412,7 +450,7 @@
       });
       document.body.append(dialog);
     }
-    const close = el("button", { type: "button", class: "story__close", "aria-label": "Close" });
+    const close = el("button", { type: "button", class: "story__close", "aria-label": t("story.close") });
     close.textContent = "\u00d7";
     close.addEventListener("click", () => dialog.close());
     dialog.replaceChildren(close, body);
@@ -428,7 +466,7 @@
       person.tagline && el("p", { class: "story__tagline", text: person.tagline }),
       paragraphs(person.text, "prose story__text"),
       person.favorites && person.favorites.length
-        ? el("ul", { class: "chips", "aria-label": `${person.name}'s favorites` }, person.favorites.map((f) => el("li", { text: f })))
+        ? el("ul", { class: "chips", "aria-label": t("story.favorites", { name: person.name }) }, person.favorites.map((f) => el("li", { text: f })))
         : null,
     ]);
   }
@@ -436,10 +474,10 @@
   function comingSoonStory(family) {
     return el("article", { class: "story__body" }, [
       el("div", { class: `story__portrait story__portrait--placeholder${family ? " is-family" : ""}` }),
-      el("h2", { class: "story__title", id: "story-title", text: family ? "Our year together" : "Coming soon" }),
+      el("h2", { class: "story__title", id: "story-title", text: family ? t("story.together") : t("tree.comingSoon") }),
       el("p", {
         class: "prose story__text story__text--center",
-        text: family ? "Our family photo and story are on their way. Check back soon!" : "This ornament's story is on its way. Check back soon!",
+        text: family ? t("story.soonFamily") : t("story.soonPerson"),
       }),
     ]);
   }
@@ -447,7 +485,7 @@
   function familyStory(content) {
     const photo = image(content.cover, "(min-width: 40rem) 36rem, 90vw");
     const together = content.together || {};
-    const toHighlights = el("button", { type: "button", class: "button story__more", text: "See our highlights" });
+    const toHighlights = el("button", { type: "button", class: "button story__more", text: t("story.toHighlights") });
     toHighlights.addEventListener("click", () => {
       dialog.close();
       const target = document.getElementById("highlights-title");
@@ -455,7 +493,7 @@
     });
     return el("article", { class: "story__body" }, [
       photo && el("div", { class: "story__cover" }, photo),
-      el("h2", { class: "story__title", id: "story-title", text: together.title || "Our year together" }),
+      el("h2", { class: "story__title", id: "story-title", text: together.title || t("story.together") }),
       paragraphs(together.text || content.intro, "prose story__text"),
       content.highlights && content.highlights.length ? toHighlights : null,
     ]);
@@ -468,10 +506,10 @@
     const nameInput = el("input", { name: "name", type: "text", maxlength: "60", autocomplete: "name", required: true });
     const textInput = el("textarea", { name: "message", maxlength: "1000", required: true, rows: "5" });
     const trap = el("input", { name: "website", type: "text", tabindex: "-1", autocomplete: "off" });
-    const button = el("button", { type: "submit", class: "button", text: "Send note" });
+    const button = el("button", { type: "submit", class: "button", text: t("note.send") });
     const form = el("form", { class: "note__form", novalidate: true }, [
-      el("label", {}, ["Your name", nameInput]),
-      el("label", {}, ["Your note", textInput]),
+      el("label", {}, [t("note.name"), nameInput]),
+      el("label", {}, [t("note.message"), textInput]),
       el("div", { class: "trap", "aria-hidden": "true" }, el("label", {}, ["Leave this empty", trap])),
       button,
       message,
@@ -479,10 +517,10 @@
 
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
-      if (!nameInput.value.trim()) return say(message, "Add your name.", "error");
-      if (!textInput.value.trim()) return say(message, "Write a note.", "error");
+      if (!nameInput.value.trim()) return say(message, t("note.needName"), "error");
+      if (!textInput.value.trim()) return say(message, t("note.needMessage"), "error");
       button.disabled = true;
-      say(message, "Sending…");
+      say(message, t("note.sending"));
       try {
         const { status, data } = await api("note", {
           method: "POST",
@@ -490,25 +528,25 @@
         });
         if (status === 200) {
           form.reset();
-          say(message, "Thank you! Your note is on its way to us.");
+          say(message, t("note.thanks"));
         } else if (status === 401) {
-          showLock("Please enter the code again.");
+          showLock(t("lock.again"));
         } else {
-          say(message, data.message || "Something went wrong. Please try again.", "error");
+          say(message, data && data.error === "rate" ? t("note.rate") : apiError(data), "error");
         }
       } catch {
-        say(message, "Couldn't send. Check your connection and try again.", "error");
+        say(message, t("note.offline"), "error");
       } finally {
         button.disabled = false;
       }
     });
 
     return el("section", { class: "section note reveal", "aria-labelledby": "note-title" }, [
-      el("p", { class: "eyebrow", text: "Say hello" }),
-      el("h2", { class: "section__title", id: "note-title", text: "Leave us a note" }),
-      el("p", { class: "prose note__lede", text: "We'd love to hear from you. Only our family reads these." }),
+      el("p", { class: "eyebrow", text: t("note.eyebrow") }),
+      el("h2", { class: "section__title", id: "note-title", text: t("note.title") }),
+      el("p", { class: "prose note__lede", text: t("note.lede") }),
       form,
-      el("p", { class: "note__fine", text: "We keep your name and note so we can read them. Nothing else about you is stored." }),
+      el("p", { class: "note__fine", text: t("note.fine") }),
     ]);
   }
 
@@ -543,7 +581,7 @@
     audio.volume = 0.6;
     button.hidden = false;
     button.title = music.credit ? `${music.title} · ${music.credit}` : music.title;
-    button.setAttribute("aria-label", `Play music: ${music.title}`);
+    button.setAttribute("aria-label", t("music.play", { title: music.title }));
     button.onclick = async () => {
       if (audio.paused) {
         try {
@@ -559,17 +597,51 @@
     };
   }
 
-  /* ---------- Snow ---------- */
+  /* ---------- Snow: a slider from none to blizzard ---------- */
 
   const snow = (() => {
     const canvas = $(".snow");
     const ctx = canvas.getContext("2d");
-    const button = $("[data-snow]");
+    const slider = $("#snow-level");
+    const word = $(".snow-level__word");
+    const KEY = "blodgetts2026-snow-level";
     let flakes = [];
     let frame = 0;
     let running = false;
     let width = 0;
     let height = 0;
+    let level = 0; // 0 to 1
+
+    // Default: gentle snow (as before), none for reduced motion. The visitor's choice is remembered,
+    // including the old on/off setting.
+    let value = reduceMotion ? 0 : 35;
+    try {
+      const saved = localStorage.getItem(KEY);
+      const old = localStorage.getItem("blodgetts2026-snow");
+      if (saved !== null && !Number.isNaN(Number(saved))) value = Math.max(0, Math.min(100, Number(saved)));
+      else if (old === "off") value = 0;
+    } catch {
+      /* storage blocked */
+    }
+
+    const newFlake = (top) => ({
+      x: Math.random() * (width + 200) - 100,
+      y: top ? -10 - Math.random() * 40 : Math.random() * height,
+      r: 0.8 + Math.random() * 2.2,
+      speed: 0.25 + Math.random() * 0.7,
+      drift: Math.random() * Math.PI * 2,
+    });
+
+    /** How many flakes for this level and screen: a gentle 90-ish by default, hundreds in a blizzard. */
+    const target = () => {
+      const area = Math.max(0.45, Math.min(1.6, (width * height) / 1e6));
+      return Math.round(Math.pow(level, 1.6) * 560 * area);
+    };
+    const fill = () => {
+      const want = target();
+      while (flakes.length < want) flakes.push(newFlake(false));
+      if (flakes.length > want) flakes.length = want;
+    };
 
     const resize = () => {
       const ratio = Math.min(window.devicePixelRatio || 1, 2);
@@ -578,30 +650,42 @@
       canvas.width = width * ratio;
       canvas.height = height * ratio;
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-      const count = Math.round(Math.min(90, (width * height) / 14000));
-      flakes = Array.from({ length: count }, () => ({
-        x: Math.random() * width,
-        y: Math.random() * height,
-        r: 0.8 + Math.random() * 2.2,
-        speed: 0.25 + Math.random() * 0.7,
-        drift: Math.random() * Math.PI * 2,
-      }));
+      fill();
     };
 
     const tick = () => {
       ctx.clearRect(0, 0, width, height);
+      // Stronger snow falls faster, bigger and sideways; past halfway the wind picks up.
+      const fall = 1 + level * level * 4;
+      const wind = level > 0.5 ? (level - 0.5) * 2 * 4 : 0;
+      const grow = 1 + level * 0.7;
+      const streak = level > 0.7;
       for (const f of flakes) {
-        f.y += f.speed;
-        f.drift += 0.01;
-        f.x += Math.sin(f.drift) * 0.35;
-        if (f.y > height + 4) {
-          f.y = -4;
-          f.x = Math.random() * width;
+        f.y += f.speed * fall;
+        f.drift += 0.01 + level * 0.03;
+        f.x += Math.sin(f.drift) * 0.35 + wind * (0.6 + f.speed);
+        if (f.y > height + 6 || f.x > width + 60) Object.assign(f, newFlake(true));
+        const r = f.r * grow;
+        ctx.fillStyle = r > 2.4 ? "rgba(250, 236, 228, 0.8)" : "rgba(250, 248, 253, 0.55)";
+        ctx.strokeStyle = ctx.fillStyle;
+        if (streak) {
+          // Blizzard flakes blur into short streaks along their path.
+          ctx.lineWidth = r;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(f.x, f.y);
+          ctx.lineTo(f.x - wind * 2.2, f.y - f.speed * fall * 2.2);
+          ctx.stroke();
+        } else {
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, r, 0, Math.PI * 2);
+          ctx.fill();
         }
-        ctx.beginPath();
-        ctx.fillStyle = f.r > 2 ? "rgba(250, 236, 228, 0.75)" : "rgba(250, 248, 253, 0.5)";
-        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        ctx.fill();
+      }
+      // A whiteout haze at the top of the scale.
+      if (level > 0.75) {
+        ctx.fillStyle = `rgba(235, 240, 255, ${((level - 0.75) / 0.25) * 0.2})`;
+        ctx.fillRect(0, 0, width, height);
       }
       frame = requestAnimationFrame(tick);
     };
@@ -620,23 +704,22 @@
       canvas.hidden = true;
     };
 
-    // On by default unless the visitor prefers reduced motion; their choice is remembered.
-    let wanted = reduceMotion ? false : true;
-    try {
-      const saved = localStorage.getItem("blodgetts2026-snow");
-      if (saved !== null) wanted = saved === "on";
-    } catch {
-      /* storage blocked */
-    }
+    const label = () => t(`snow.level${value === 0 ? 0 : value < 30 ? 1 : value < 60 ? 2 : value < 85 ? 3 : 4}`);
     const apply = () => {
-      button.setAttribute("aria-pressed", String(wanted));
-      if (wanted && !document.hidden) start();
-      else stop();
+      level = value / 100;
+      slider.value = String(value);
+      slider.setAttribute("aria-valuetext", label());
+      word.textContent = label();
+      slider.parentElement.classList.toggle("is-blizzard", value >= 85);
+      if (level > 0 && !document.hidden) {
+        start();
+        fill();
+      } else stop();
     };
-    button.addEventListener("click", () => {
-      wanted = !wanted;
+    slider.addEventListener("input", () => {
+      value = Number(slider.value);
       try {
-        localStorage.setItem("blodgetts2026-snow", wanted ? "on" : "off");
+        localStorage.setItem(KEY, String(value));
       } catch {
         /* storage blocked */
       }
@@ -644,6 +727,7 @@
     });
     document.addEventListener("visibilitychange", apply);
     window.addEventListener("resize", () => running && resize());
+    if (i18n) i18n.onChange(apply);
     return { apply };
   })();
 
