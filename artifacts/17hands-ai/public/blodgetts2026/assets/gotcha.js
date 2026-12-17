@@ -1,28 +1,31 @@
 /*
  * The landing intro, on every visit:
  *   1. A pretend hack in a movie-style terminal (a joke and a lesson: they scanned a QR code
- *      without checking it). Cartoonish on purpose: no browser, bank or OS look-alikes.
+ *      without checking it). Cartoonish on purpose: no browser, bank or OS look-alikes. It ends on
+ *      a red, shaking "breach" screen that waits for the visitor: "Oh no! Save me!".
  *   2. The reveal: three safety tips and 17hands links.
- *   3. Challenge #1: tap the typo on our printed card ("Happy New 2027 Year"), which then flips.
- *   Then family.js takes over: the recap if already signed in, else Challenge #2, the code.
- * Text only (textContent), no network, no storage.
+ *   3. Spot the typo on our printed card ("Happy New 2027 Year") by tapping it; it then flips.
+ *   Then family.js takes over: the recap if already signed in, else the code form.
+ * Text comes from i18n.js (English or Russian) and is set with textContent. No network, no storage.
  */
 (() => {
   "use strict";
 
   const $ = (selector, root = document) => root.querySelector(selector);
   const hack = $(".hack");
-  const reveal = $(".lesson");
+  const lesson = $(".lesson");
   const gotcha = $(".gotcha");
   const skipIntro = $(".intro-skip");
-  if (!hack || !reveal || !gotcha) return;
+  const i18n = window.BlodgettsI18n;
+  if (!hack || !lesson || !gotcha || !i18n) return;
+  const { t } = i18n;
 
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   let finished = false;
 
   const showOnly = (section) => {
-    for (const s of [hack, reveal, gotcha]) s.hidden = s !== section;
+    for (const s of [hack, lesson, gotcha]) s.hidden = s !== section;
     section.classList.remove("is-in");
     void section.offsetWidth; // restart the fade-in
     section.classList.add("is-in");
@@ -50,70 +53,75 @@
 
   const screen = $(".hack__screen");
   const punch = $(".hack__punch");
-  const LINES = [
-    ["> Connecting to your phone", "OK"],
-    ["> Bypassing firewall (it was a candy cane)", "OK"],
-    ["> Accessing cookies 🍪", "3 gingerbread, 1 half-eaten sugar cookie"],
-    ["> Accessing Christmas stockings 🧦", "2 candy canes, 1 lump of coal (?!)"],
-    ["> Downloading wish list", "“world peace”, “AirPods”"],
-    ["> Locating bank account", "FOUND"],
-    ["> Transferring $217,017.17 to North Pole Holdings LLC", ""],
-    ["> 3… 2… 1…", ""],
-    ["> TRANSFER COMPLETE ✔", ""],
-  ];
-  let hackSkipped = false;
-
-  const type = async (text, speed) => {
-    if (reduceMotion) return void screen.append(text);
-    for (const ch of text) {
-      if (hackSkipped) return;
-      screen.append(ch);
-      await wait(speed);
-    }
-  };
+  const save = $(".hack__save");
+  const LINES = 9;
+  let run = 0; // bumped to stop a typing run (skip, or a language switch restarts it)
 
   const playHack = async () => {
+    const me = ++run;
+    const live = () => me === run;
     document.documentElement.classList.add("is-hacked");
-    showOnly(hack);
+    hack.classList.remove("is-breached", "is-glitching");
+    screen.textContent = "";
+    punch.hidden = true;
+    save.hidden = true;
+    const type = async (text, speed) => {
+      if (reduceMotion) return void screen.append(text);
+      for (const ch of text) {
+        if (!live()) return;
+        screen.append(ch);
+        await wait(speed);
+      }
+    };
     await wait(500);
-    for (const [left, right] of LINES) {
-      if (hackSkipped) return;
+    for (let i = 1; i <= LINES; i++) {
+      if (!live()) return;
+      const [left, right] = t(`hack.line${i}`).split("|");
       await type(left, 16);
       if (right) {
-        await type(" ", 0);
         // Dots fill in like a progress check, then the result.
-        for (let i = 0; i < 6 && !hackSkipped; i++) {
+        await type(" ", 0);
+        for (let d = 0; d < 6 && live(); d++) {
           screen.append(".");
           if (!reduceMotion) await wait(60);
         }
         await type(" " + right, 10);
       }
+      if (!live()) return;
       screen.append("\n");
-      await wait(reduceMotion ? 120 : left.includes("3…") ? 900 : 260);
+      await wait(reduceMotion ? 120 : i === 8 ? 900 : 260);
     }
-    if (hackSkipped) return;
-    punch.textContent = "You're starting the new year $217,000 lighter. Think of it as a New Year's resolution. 💸";
+    if (!live()) return;
+    // The breach: red, shaking, and it waits for the visitor.
+    hack.classList.add("is-breached");
     punch.hidden = false;
-    await wait(3800);
-    if (hackSkipped) return;
-    hack.classList.add("is-glitching");
-    await wait(reduceMotion ? 0 : 700);
-    if (!hackSkipped) showReveal();
+    save.hidden = false;
+    save.focus({ preventScroll: true });
   };
 
-  const showReveal = () => {
-    hackSkipped = true;
+  const showLesson = async () => {
+    run++; // stop any typing
+    if (!reduceMotion && !hack.hidden) {
+      hack.classList.remove("is-breached");
+      hack.classList.add("is-glitching");
+      await wait(700);
+    }
     document.documentElement.classList.remove("is-hacked");
-    hack.classList.remove("is-glitching");
-    showOnly(reveal);
+    hack.classList.remove("is-glitching", "is-breached");
+    showOnly(lesson);
     skipIntro.hidden = false;
     window.scrollTo(0, 0);
     $(".lesson__title").focus({ preventScroll: true });
   };
 
-  $("[data-skip-hack]").addEventListener("click", showReveal);
+  save.addEventListener("click", showLesson);
+  $("[data-skip-hack]").addEventListener("click", () => {
+    run++;
+    hack.hidden = true; // no glitch when skipping
+    showLesson();
+  });
 
-  /* ---------- 2. Reveal → card ---------- */
+  /* ---------- 2. Lesson → card ---------- */
 
   const card = $(".xcard");
   const base = $(".xcard__base");
@@ -121,6 +129,11 @@
   const steps = [...gotcha.querySelectorAll(".gotcha__step")];
   const miss = $(".gotcha__miss");
   const announce = $("[data-announce]");
+  const final = $("[data-final]");
+  let signedIn = false;
+  let misses = 0;
+  let solved = false;
+  let fixed = false;
 
   const showStep = (name) => {
     for (const step of steps) step.hidden = step.dataset.step !== name;
@@ -130,25 +143,26 @@
     shown.classList.add("is-in");
   };
 
+  /** Text that depends on where the visitor is; re-run when the language changes. */
+  const refresh = () => {
+    base.alt = t(fixed ? "card.altFixed" : "card.alt");
+    final.textContent = t(signedIn ? "card.toRecap" : "card.toCode");
+    if (misses) miss.textContent = t(`card.miss${Math.min(misses, 3)}`);
+    if (fixed) announce.textContent = t("card.announce");
+  };
+
   $("[data-to-card]").addEventListener("click", async () => {
     showOnly(gotcha);
     showStep("ask");
     window.scrollTo(0, 0);
     $("#gotcha-title").focus({ preventScroll: true });
-    // Already signed in? Then Challenge #2 is skipped: the last button opens the recap.
+    // Already signed in? Then the code is skipped: the last button opens the recap.
     const api = await family();
-    if (api && (await api.signedIn())) $('[data-step="fixed"] [data-next]').textContent = "Now, let's open our year 🎄";
+    signedIn = Boolean(api && (await api.signedIn()));
+    refresh();
   });
 
   /* ---------- 3. Spot the typo ---------- */
-
-  const MISSES = [
-    "Not quite! Look at the greeting. 👀",
-    "Warmer… read “Happy New … Year” slowly. 🤓",
-    "So close! Something in that line is in the wrong order. 🔄",
-  ];
-  let misses = 0;
-  let solved = false;
 
   /**
    * Swap "2027" and "Year", cut out of the printed card: the font is monospaced, so the two words
@@ -157,7 +171,8 @@
   const flipWords = async () => {
     const before = new Map(words.map((w) => [w, w.getBoundingClientRect()]));
     card.classList.add("is-fixed");
-    base.alt = "Our Christmas card, fixed: Merry Christmas and Happy New Year 2027! From our family to yours, the Blodgett Family.";
+    fixed = true;
+    refresh();
     if (reduceMotion || !Element.prototype.animate) return;
     const runs = words.map((w, i) => {
       const from = before.get(w);
@@ -185,20 +200,22 @@
     await wait(4500); // long enough to read the line, for everyone
     card.classList.remove("is-spotted");
     await flipWords();
-    announce.textContent = "The card now reads: Happy New Year 2027.";
     await wait(250);
     showStep("fixed");
     skipIntro.hidden = true; // the last step has its own button
-    $('[data-step="fixed"] [data-next]').focus({ preventScroll: true });
+    final.focus({ preventScroll: true });
   };
 
-  words.forEach((w) => w.addEventListener("click", (event) => {
-    event.stopPropagation();
-    solve("caught");
-  }));
+  words.forEach((w) =>
+    w.addEventListener("click", (event) => {
+      event.stopPropagation();
+      solve("caught");
+    }),
+  );
   card.addEventListener("click", () => {
     if (solved) return;
-    miss.textContent = MISSES[Math.min(misses++, MISSES.length - 1)];
+    misses++;
+    refresh();
     card.classList.remove("is-wrong");
     void card.offsetWidth;
     card.classList.add("is-wrong");
@@ -207,6 +224,14 @@
 
   for (const b of document.querySelectorAll("[data-next]")) b.addEventListener("click", finish);
 
+  // Switching language mid-hack restarts the typing in the new language; elsewhere just re-label.
+  i18n.onChange(() => {
+    refresh();
+    if (!hack.hidden && !hack.classList.contains("is-breached")) playHack();
+  });
+
   window.BlodgettsIntro = { finish };
+  refresh();
+  showOnly(hack);
   playHack();
 })();

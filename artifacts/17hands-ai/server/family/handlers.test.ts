@@ -140,6 +140,7 @@ describe("public photos and env content", () => {
     expect(mediaPaths(content)).toEqual(["2026/photos/b.jpg", "/blodgetts2026/assets/../../etc/passwd"]);
     const signed = signContent(content, { "2026/photos/b.jpg": "https://signed/b" });
     expect(signed.cover?.src).toBe("/blodgetts2026/assets/ornaments/photos/ornament-6.webp");
+    expect(signContent({ ...content, ru: { title: "Год", people: [{ text: "привет" }] } }, {}).ru?.people?.[0].text).toBe("привет");
     expect(signed.people.map((p) => p.photo?.src)).toEqual(["/blodgetts2026/assets/ornaments/photos/ornament-1.webp", "https://signed/b", undefined]);
   });
 
