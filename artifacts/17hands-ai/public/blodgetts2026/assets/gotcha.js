@@ -28,12 +28,22 @@
     section.classList.add("is-in");
   };
 
+  // family.js loads after this script (both deferred) and may still be downloading when someone
+  // taps a button. Deferred scripts all run before DOMContentLoaded, so wait for that if needed.
+  // (readyState is already "interactive" while deferred scripts run, so track the event itself.)
+  const scriptsDone = new Promise((resolve) => document.addEventListener("DOMContentLoaded", resolve, { once: true }));
+  const family = async () => window.BlodgettsFamily || (await scriptsDone, window.BlodgettsFamily);
+
   /** Hand over to family.js: the recap when signed in, else the code form. */
-  const finish = () => {
+  const finish = async () => {
     if (finished) return;
     finished = true;
     document.documentElement.classList.remove("is-hacked");
-    window.BlodgettsFamily.continue();
+    const api = await family();
+    if (api) return api.continue();
+    // family.js failed to load: show the code form as it is, rather than a dead end.
+    for (const node of document.querySelectorAll(".hack, .lesson, .gotcha, .intro-skip")) node.hidden = true;
+    document.querySelector(".lock__entry").hidden = false;
   };
 
   /* ---------- 1. The hack ---------- */
@@ -126,7 +136,8 @@
     window.scrollTo(0, 0);
     $("#gotcha-title").focus({ preventScroll: true });
     // Already signed in? Then Challenge #2 is skipped: the last button opens the recap.
-    if (await window.BlodgettsFamily.signedIn()) $('[data-step="fixed"] [data-next]').textContent = "Now, let's open our year 🎄";
+    const api = await family();
+    if (api && (await api.signedIn())) $('[data-step="fixed"] [data-next]').textContent = "Now, let's open our year 🎄";
   });
 
   /* ---------- 3. Spot the typo ---------- */
