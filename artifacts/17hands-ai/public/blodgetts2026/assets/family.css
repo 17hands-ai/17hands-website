@@ -76,8 +76,9 @@ input:focus, textarea:focus { outline: none; border-color: var(--rose); box-shad
 .form-message[data-tone="error"] { color: var(--error); }
 
 /* Controls */
-.controls { position: fixed; top: max(0.75rem, env(safe-area-inset-top)); right: 0.75rem; display: flex; align-items: center; gap: 0.5rem; z-index: 30; }
+.controls { position: fixed; top: max(0.75rem, env(safe-area-inset-top)); right: 0.75rem; left: 0.75rem; display: flex; flex-wrap: wrap; justify-content: flex-end; pointer-events: none; align-items: center; gap: 0.5rem; z-index: 30; }
 .control {
+  pointer-events: auto;
   display: inline-flex; align-items: center; gap: 0.4rem;
   appearance: none; cursor: pointer;
   font: 600 0.8125rem/1 var(--sans); color: var(--text-2);
@@ -327,6 +328,11 @@ html.is-hacked .snow, html.is-hacked .control:not(.control--lang) { visibility: 
 .note-nudge:focus-visible { outline: 2px solid var(--rose); outline-offset: 2px; }
 @media (max-width: 22rem) {
   .control--note span { display: none; } /* the envelope alone on very small phones; the label is in aria */
+}
+/* With music on there are four controls: on phones show the music and note buttons as icons (both keep aria-labels). */
+@media (max-width: 30rem) {
+  .controls:has([data-music]:not([hidden])) :is([data-music], .control--note) span,
+  .controls:has([data-music]:not([hidden])) .snow-level__word { display: none; }
 }
 .trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 
