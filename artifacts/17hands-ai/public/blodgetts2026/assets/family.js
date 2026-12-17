@@ -22,8 +22,24 @@
   };
 
   /** Blank lines start a new paragraph. */
+  // An @handle in a paragraph that mentions Instagram becomes a link to that profile. The handle is
+  // matched strictly, so the URL is built only from letters, digits, dots and underscores.
+  const HANDLE = /(@[A-Za-z0-9._]{0,29}[A-Za-z0-9_])/;
+  const instagramLink = (handle) =>
+    el("a", {
+      class: "inline-link",
+      href: `https://www.instagram.com/${handle.slice(1)}/`,
+      target: "_blank",
+      rel: "noopener noreferrer",
+      text: handle,
+    });
+  const paragraph = (p) =>
+    /instagram/i.test(p)
+      ? el("p", {}, p.split(HANDLE).map((part, i) => (i % 2 ? instagramLink(part) : part)))
+      : el("p", { text: p });
+
   const paragraphs = (text, className = "prose") =>
-    el("div", { class: className }, String(text || "").split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean).map((p) => el("p", { text: p })));
+    el("div", { class: className }, String(text || "").split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean).map(paragraph));
 
   const image = (photo, sizes) =>
     photo && photo.src ? el("img", { src: photo.src, alt: photo.alt || "", loading: "lazy", decoding: "async", sizes }) : null;
