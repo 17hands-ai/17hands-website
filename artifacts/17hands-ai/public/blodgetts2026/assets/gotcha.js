@@ -16,7 +16,8 @@
   const num = root.querySelector('[data-word="year-num"]');
   const year = root.querySelector('[data-word="year"]');
   const announce = root.querySelector("[data-announce]");
-  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, reduceMotion ? Math.min(ms, 150) : ms));
+  // Reading time is the same for everyone; reduced motion only drops the animation, not the pause.
+  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
   const skip = root.querySelector(".gotcha__skip");
   const show = (name) => {
@@ -63,7 +64,7 @@
       busy = true;
       show(button.dataset.choice);
       card.classList.add("is-spotted");
-      await wait(2600);
+      await wait(4500); // long enough to read the gotcha line
       card.classList.remove("is-spotted");
       await flipWords();
       announce.textContent = "The card now reads: Happy New Year 2027.";
