@@ -31,37 +31,63 @@
 </div>
 
 <main id="lock" class="lock">
-  <!-- The "typo" on our printed card, owned with a wink, then fixed with a flip before the code. -->
-  <section class="gotcha" aria-labelledby="gotcha-title">
+  <!-- 1. A pretend hack (a joke and a lesson: they scanned a QR code without checking it). -->
+  <section class="hack" aria-labelledby="hack-title" hidden>
+    <h1 class="sr-only" id="hack-title">A pretend hacking screen. It's a joke, nothing is happening.</h1>
+    <pre class="hack__screen" aria-hidden="true"></pre>
+    <p class="hack__punch" aria-hidden="true" hidden></p>
+    <button type="button" class="hack__skip" data-skip-hack>Skip</button>
+  </section>
+
+  <!-- 2. The reveal: three safety tips, then on to the card. -->
+  <section class="lesson" aria-labelledby="lesson-title" hidden>
+    <p class="lesson__gotcha" aria-hidden="true">🎅 GOTCHA!</p>
+    <h1 class="lesson__title" id="lesson-title" tabindex="-1">Relax, nothing happened. But it could have. 😅</h1>
+    <p class="lesson__text">You scanned a QR code on a card and opened the link without checking where it goes. That's exactly how real scams start. It even has a name: <strong>quishing</strong>.</p>
+    <ol class="lesson__tips">
+      <li><strong>Check before you tap.</strong> Your camera shows the address a QR code opens. Ours goes to 17hands.ai.</li>
+      <li><strong>Never type passwords or bank details</strong> on a page you reached from a link or a code.</li>
+      <li><strong>Not sure? Ask the sender</strong>, another way: call or text them.</li>
+    </ol>
+    <div class="lesson__ctas">
+      <a class="lesson__cta" href="https://cal.com/17hands" target="_blank" rel="noopener noreferrer">🎓 Book a Cyber Safety 101 session</a>
+      <a class="lesson__cta" href="/digital-defenders" target="_blank" rel="noopener">🗓️ Join a Digital Defenders workshop</a>
+      <a class="lesson__cta" href="https://www.instagram.com/17hands.ai/" target="_blank" rel="noopener noreferrer">📸 Follow @17hands.ai on Instagram</a>
+    </div>
+    <button type="button" class="button lesson__next" data-to-card>Now, the actual reason you're here →</button>
+  </section>
+
+  <!-- 3. Spot the typo on our printed card, then it flips into place. -->
+  <section class="gotcha" aria-labelledby="gotcha-title" hidden>
     <figure class="xcard">
       <img class="xcard__base" src="/blodgetts2026/assets/card/card.webp" width="1020" height="1320" decoding="async"
         alt="Our Christmas card: Merry Christmas and Happy New 2027 Year! From our family to yours, the Blodgett Family.">
-      <img class="xcard__word xcard__word--num" data-word="year-num" src="/blodgetts2026/assets/card/word-2027.webp" alt="">
-      <img class="xcard__word xcard__word--year" data-word="year" src="/blodgetts2026/assets/card/word-year.webp" alt="">
+      <button type="button" class="xcard__word xcard__word--num" data-word="year-num" aria-label="The word “2027” on the card"><img src="/blodgetts2026/assets/card/word-2027.webp" alt=""></button>
+      <button type="button" class="xcard__word xcard__word--year" data-word="year" aria-label="The word “Year” on the card"><img src="/blodgetts2026/assets/card/word-year.webp" alt=""></button>
     </figure>
     <div class="gotcha__step" data-step="ask">
-      <h1 class="gotcha__title" id="gotcha-title">Wait… did you notice something funny on our card? 👀</h1>
-      <div class="gotcha__choices">
-        <button type="button" class="button" data-choice="caught">Yes, I caught it!</button>
-        <button type="button" class="button button--ghost" data-choice="missed">Notice what?</button>
-      </div>
+      <h1 class="gotcha__title" id="gotcha-title" tabindex="-1">Challenge #1: our card has a mistake. Can you spot it? 🔍</h1>
+      <p class="gotcha__text">Tap it on the card.</p>
+      <p class="gotcha__miss" role="status" aria-live="polite"></p>
+      <button type="button" class="gotcha__giveup" data-giveup>I give up 🙈</button>
     </div>
     <div class="gotcha__step" data-step="caught" hidden>
-      <p class="gotcha__big">Gotcha! 😉</p>
+      <p class="gotcha__big">Congrats, you found it! 🎉</p>
       <p class="gotcha__text">“Happy New 2027 Year”? Totally on purpose. We had to find out who actually reads our cards, and you passed with flying colors.</p>
     </div>
     <div class="gotcha__step" data-step="missed" hidden>
-      <p class="gotcha__big">Look again… 🔍</p>
+      <p class="gotcha__big">Look again… 👀</p>
       <p class="gotcha__text">“Happy New 2027 Year.” Yep. Totally on purpose. It was a test to see who reads our cards. (Don't worry, we won't tell Santa.)</p>
     </div>
     <div class="gotcha__step" data-step="fixed" hidden>
-      <p class="gotcha__big">There. Fixed it. Virtually. ✨</p>
+      <p class="gotcha__big" tabindex="-1">There. Fixed it. Virtually. ✨</p>
       <p class="gotcha__text">Santa checks his list twice. We checked our card… once.</p>
-      <button type="button" class="button" data-next>Now, let's open our year</button>
+      <button type="button" class="button" data-next>Challenge #2: the code from your card 🔐</button>
     </div>
     <p class="sr-only" role="status" aria-live="polite" data-announce></p>
-    <button type="button" class="gotcha__skip" data-next>Skip to the code</button>
   </section>
+
+  <button type="button" class="intro-skip" data-next hidden>Skip the intro</button>
 
   <div class="lock__entry" hidden>
   <p class="lock__year" aria-hidden="true">2026</p>

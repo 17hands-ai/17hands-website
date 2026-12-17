@@ -114,13 +114,24 @@ input:focus, textarea:focus { outline: none; border-color: var(--rose); box-shad
 }
 .xcard__base { display: block; width: 100%; height: auto; }
 .xcard__word {
-  position: absolute; top: 13.212%; width: 10.98%; height: auto;
-  transition: left 0s, filter 0.3s ease; backface-visibility: visible;
+  position: absolute; top: 13.212%; width: 10.98%; padding: 0; border: 0; background: none;
+  cursor: pointer; border-radius: 4px; transition: filter 0.3s ease; -webkit-tap-highlight-color: transparent;
 }
+.xcard__word img { display: block; width: 100%; height: auto; }
+/* A bigger, invisible hit area: the words are small on a phone. */
+.xcard__word::before { content: ""; position: absolute; inset: -60% -12%; }
+.xcard__word:focus-visible { outline: 2px solid var(--rose); outline-offset: 3px; }
+.xcard__word[disabled] { cursor: default; }
 .xcard__word--num { left: 54.902%; }
 .xcard__word--year { left: 67.686%; }
 .xcard.is-fixed .xcard__word--num { left: 67.686%; }
 .xcard.is-fixed .xcard__word--year { left: 54.902%; }
+.xcard { cursor: crosshair; }
+.xcard.is-fixed { cursor: default; }
+@media (prefers-reduced-motion: no-preference) {
+  .xcard.is-wrong { animation: nope 0.4s ease; }
+}
+@keyframes nope { 25% { translate: -6px 0; } 50% { translate: 6px 0; } 75% { translate: -3px 0; } }
 .xcard.is-spotted .xcard__word { filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 6px var(--rose)); }
 .xcard.is-fixed .xcard__word { filter: drop-shadow(0 0 4px rgba(255, 215, 120, 0.9)); }
 .gotcha__step { margin-top: 1.75rem; }
@@ -128,12 +139,72 @@ input:focus, textarea:focus { outline: none; border-color: var(--rose); box-shad
 .gotcha__title { font-size: clamp(1.45rem, 6vw, 2rem); line-height: 1.2; }
 .gotcha__big { font: 700 clamp(1.6rem, 6.5vw, 2.2rem)/1.2 var(--serif); color: var(--rose); }
 .gotcha__text { color: var(--text-2); max-width: 24rem; margin: 0.6rem auto 0; }
-.gotcha__choices { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; margin-top: 1.25rem; }
+.gotcha__miss { min-height: 1.5em; margin-top: 0.6rem; color: var(--rose); font-weight: 600; }
+.gotcha__giveup { margin-top: 0.5rem; background: none; border: 0; color: var(--muted); font: inherit; font-size: 0.9rem; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
+.gotcha__giveup:hover { color: var(--text); }
 .gotcha__step .button[data-next] { margin-top: 1.25rem; }
 .button--ghost { background: transparent; border: 1px solid rgba(224, 167, 134, 0.55); color: var(--text); }
 .button--ghost:hover { background: rgba(224, 167, 134, 0.12); }
-.gotcha__skip { margin-top: 1.5rem; background: none; border: 0; color: var(--muted); font: inherit; font-size: 0.9rem; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
-.gotcha__skip:hover { color: var(--text); }
+.intro-skip { margin-top: 1.5rem; background: none; border: 0; color: var(--muted); font: inherit; font-size: 0.9rem; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
+.intro-skip:hover { color: var(--text); }
+.intro-skip[hidden], .hack[hidden], .lesson[hidden] { display: none; }
+.gotcha.is-in, .lesson.is-in { animation: rise 0.5s ease both; }
+
+/* The pretend hack: a movie terminal over everything. Cartoonish, nothing that looks like a real warning. */
+html.is-hacked .controls, html.is-hacked .snow { visibility: hidden; }
+.hack {
+  position: fixed; inset: 0; z-index: 20; overflow: auto;
+  display: flex; flex-direction: column; justify-content: center;
+  padding: 2rem 1.25rem; background: #030803; color: #39ff7a; text-align: left;
+}
+.hack__screen {
+  margin: 0 auto; width: min(100%, 40rem); white-space: pre-wrap; word-break: break-word;
+  font: 500 clamp(0.82rem, 3.4vw, 1rem)/1.6 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  text-shadow: 0 0 6px rgba(57, 255, 122, 0.55);
+}
+.hack__screen::after { content: "▍"; animation: blink 1s steps(1) infinite; }
+.hack__punch {
+  margin: 1.5rem auto 0; width: min(100%, 40rem);
+  font: 700 clamp(1.15rem, 5vw, 1.6rem)/1.35 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  color: #fff; text-shadow: 0 0 10px rgba(57, 255, 122, 0.8);
+}
+.hack__punch[hidden] { display: none; }
+.hack__skip {
+  position: fixed; top: 1rem; right: 1rem; padding: 0.45rem 0.9rem; border-radius: 999px;
+  border: 1px solid rgba(57, 255, 122, 0.5); background: transparent; color: #39ff7a;
+  font: 600 0.85rem/1 var(--sans); cursor: pointer;
+}
+.hack__skip:focus-visible { outline: 2px solid #39ff7a; outline-offset: 2px; }
+.hack.is-glitching { animation: glitch 0.7s steps(2) both; }
+@keyframes blink { 50% { opacity: 0; } }
+@keyframes glitch {
+  0% { filter: none; transform: none; }
+  20% { filter: hue-rotate(90deg) contrast(1.6); transform: translate(-6px, 2px) skewX(-4deg); }
+  40% { filter: invert(1); transform: translate(5px, -3px); }
+  60% { filter: hue-rotate(-90deg) saturate(3); transform: translate(-3px, 0) skewX(6deg); }
+  100% { filter: brightness(3); opacity: 0; }
+}
+
+/* The reveal */
+.lesson { width: min(100%, 34rem); text-align: center; }
+.lesson__gotcha { font: 700 clamp(2.4rem, 12vw, 4rem)/1 var(--serif); color: var(--rose); }
+.lesson__title { font-size: clamp(1.4rem, 5.6vw, 2rem); line-height: 1.2; margin-top: 0.75rem; outline: none; }
+.lesson__text { color: var(--text-2); margin-top: 0.9rem; }
+.lesson__tips { text-align: left; margin: 1.25rem auto 0; padding-left: 1.25rem; display: grid; gap: 0.6rem; color: var(--text-2); max-width: 30rem; }
+.lesson__tips strong, .lesson__text strong { color: var(--text); }
+.lesson__ctas { display: grid; gap: 0.55rem; margin: 1.5rem auto 0; max-width: 24rem; }
+.lesson__cta {
+  display: block; padding: 0.75rem 1rem; border-radius: 12px; text-decoration: none; font-weight: 600;
+  color: var(--text); background: rgba(224, 167, 134, 0.1); border: 1px solid rgba(224, 167, 134, 0.4);
+}
+.lesson__cta:hover { background: rgba(224, 167, 134, 0.2); }
+.lesson__cta:focus-visible { outline: 2px solid var(--rose); outline-offset: 2px; }
+.lesson__next { margin-top: 1.75rem; }
+.gotcha__title { outline: none; }
+@media (prefers-reduced-motion: reduce) {
+  .hack.is-glitching, .gotcha.is-in, .lesson.is-in { animation: none; }
+  .hack__screen::after { animation: none; }
+}
 @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: no-preference) {
   .xcard.is-spotted .xcard__word { animation: wiggle 0.5s ease-in-out infinite alternate; }
