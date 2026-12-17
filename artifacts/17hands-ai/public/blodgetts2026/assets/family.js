@@ -164,7 +164,15 @@
       say(lockMessage, "");
       if (!recap.hidden && shownContent !== undefined) {
         if (dialog && dialog.open) dialog.close();
+        // Keep a half-written note and the reading position across the re-render.
+        const draft = ["name", "message"].map((n) => (recap.querySelector(`.note [name="${n}"]`) || {}).value || "");
+        const y = window.scrollY;
         showRecap(shownContent);
+        ["name", "message"].forEach((n, i) => {
+          const field = recap.querySelector(`.note [name="${n}"]`);
+          if (field && draft[i]) field.value = draft[i];
+        });
+        window.scrollTo(0, y);
       }
     });
 
@@ -574,11 +582,17 @@
   function setupMusic(music) {
     const button = $("[data-music]");
     if (!music || !music.src) return (button.hidden = true);
-    audio = audio || new Audio();
-    audio.src = music.src;
-    audio.loop = true;
-    audio.preload = "none";
-    audio.volume = 0.6;
+    // A re-render (e.g. a language switch) keeps the same track playing rather than restarting it.
+    if (!audio || audio.dataset.track !== music.src) {
+      if (audio) audio.pause();
+      audio = new Audio();
+      audio.dataset.track = music.src;
+      audio.src = music.src;
+      audio.loop = true;
+      audio.preload = "none";
+      audio.volume = 0.6;
+    }
+    button.setAttribute("aria-pressed", String(!audio.paused));
     button.hidden = false;
     button.title = music.credit ? `${music.title} · ${music.credit}` : music.title;
     button.setAttribute("aria-label", t("music.play", { title: music.title }));
