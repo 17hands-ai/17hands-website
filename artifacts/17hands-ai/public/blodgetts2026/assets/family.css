@@ -98,6 +98,50 @@ input:focus, textarea:focus { outline: none; border-color: var(--rose); box-shad
 .lock__lede { color: var(--text-2); max-width: 24rem; margin-top: 0.75rem; }
 .lock__form { display: grid; grid-template-columns: 1fr auto; gap: 0.6rem; width: min(100%, 24rem); margin-top: 2rem; }
 .lock__form .form-message { grid-column: 1 / -1; text-align: left; }
+.lock__entry { display: flex; flex-direction: column; align-items: center; }
+.lock__entry[hidden] { display: none; }
+.lock__entry.is-in { animation: rise 0.6s ease both; }
+
+/* Landing gotcha: the card's "Happy New 2027 Year", owned with a wink and flipped into place */
+.gotcha { display: flex; flex-direction: column; align-items: center; width: min(100%, 30rem); }
+.gotcha[hidden] { display: none; }
+.xcard {
+  position: relative; margin: 0;
+  width: min(100%, 22rem, calc(52vh * 1020 / 1320)); width: min(100%, 22rem, calc(52dvh * 1020 / 1320));
+  border-radius: 10px; overflow: hidden; transform: rotate(-1.5deg);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(224, 167, 134, 0.35);
+  perspective: 600px;
+}
+.xcard__base { display: block; width: 100%; height: auto; }
+.xcard__word {
+  position: absolute; top: 13.212%; width: 10.98%; height: auto;
+  transition: left 0s, filter 0.3s ease; backface-visibility: visible;
+}
+.xcard__word--num { left: 54.902%; }
+.xcard__word--year { left: 67.686%; }
+.xcard.is-fixed .xcard__word--num { left: 67.686%; }
+.xcard.is-fixed .xcard__word--year { left: 54.902%; }
+.xcard.is-spotted .xcard__word { filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 6px var(--rose)); }
+.xcard.is-fixed .xcard__word { filter: drop-shadow(0 0 4px rgba(255, 215, 120, 0.9)); }
+.gotcha__step { margin-top: 1.75rem; }
+.gotcha__step.is-in { animation: rise 0.5s ease both; }
+.gotcha__title { font-size: clamp(1.45rem, 6vw, 2rem); line-height: 1.2; }
+.gotcha__big { font: 700 clamp(1.6rem, 6.5vw, 2.2rem)/1.2 var(--serif); color: var(--rose); }
+.gotcha__text { color: var(--text-2); max-width: 24rem; margin: 0.6rem auto 0; }
+.gotcha__choices { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; margin-top: 1.25rem; }
+.gotcha__step .button[data-next] { margin-top: 1.25rem; }
+.button--ghost { background: transparent; border: 1px solid rgba(224, 167, 134, 0.55); color: var(--text); }
+.button--ghost:hover { background: rgba(224, 167, 134, 0.12); }
+.gotcha__skip { margin-top: 1.5rem; background: none; border: 0; color: var(--muted); font: inherit; font-size: 0.9rem; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
+.gotcha__skip:hover { color: var(--text); }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .xcard.is-spotted .xcard__word { animation: wiggle 0.5s ease-in-out infinite alternate; }
+}
+@keyframes wiggle { from { rotate: -6deg; } to { rotate: 6deg; } }
+@media (prefers-reduced-motion: reduce) {
+  .gotcha__step.is-in, .lock__entry.is-in { animation: none; }
+}
 
 /* Recap */
 .recap { padding: 0 1.25rem 4rem; }
