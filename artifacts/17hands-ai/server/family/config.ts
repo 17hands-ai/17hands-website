@@ -13,14 +13,16 @@ type Env = Record<string, string | undefined>;
 
 const list = (value: string | undefined) => (value ?? "").split(",").map((v) => v.trim()).filter(Boolean);
 
-const resendNoteNotifier = (options: { apiKey: string; from: string; to: string }) => async (note: { name: string; message: string }) => {
+const resendNoteNotifier = (options: { apiKey: string; from: string; to: string }) => async (note: { name: string; message: string; request?: boolean }) => {
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { authorization: `Bearer ${options.apiKey}`, "content-type": "application/json" },
     body: JSON.stringify({
       from: options.from,
       to: [options.to],
-      subject: `A note on the 2026 family recap from ${note.name.slice(0, 40)}`,
+      subject: note.request
+        ? `🎁 Interactive card request from ${note.name.slice(0, 40)}`
+        : `A note on the 2026 family recap from ${note.name.slice(0, 40)}`,
       text: `${note.name} left a note on 17hands.ai/blodgetts2026:\n\n${note.message}\n`,
     }),
   });

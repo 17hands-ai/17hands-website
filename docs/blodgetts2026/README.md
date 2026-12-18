@@ -13,7 +13,7 @@ signed URLs that expire after 6 hours.
   (10 tries per address and 300 overall per 15 min), sets a 90-day HttpOnly, Secure, SameSite=Strict cookie.
   Changing `FAMILY_PASSCODE` signs everyone out.
 - `GET /api/family/content`: reads `content/2026.json` from the bucket and signs its media paths.
-- `POST /api/family/note`: stores `{ name, message }` in `family_recap_notes` (no IP or email kept),
+- `POST /api/family/note`: stores `{ name, message }` in `family_recap_notes` (no IP kept; an email only when the visitor asks for a card, see below),
   5 per hour per address, optional email notification.
 - Code: `server/family/`, `api/family/`. Tests: `pnpm test`.
 
@@ -63,3 +63,12 @@ redeploy.
 ## Local preview
 
 `pnpm dev`, open `/blodgetts2026/index.html`, passcode `dev`. Without Supabase keys in `.env` it shows sample content.
+
+## Interactive card requests
+
+A gift box under the tree, and a P.S. on the note thank-you, open a "Santa's taking orders" popup.
+Visitors can book a call (cal.com/17hands) or tick "I'd like an interactive card" on the note form,
+which asks for a reply email (required; "Only used to reply to your request. Never shared.") and makes the
+note optional. A request is stored as an ordinary note whose message starts with
+`🎁 Interactive card request. Reply to: <email>`, and its notification email gets a 🎁 subject.
+Delete requests you don't follow up on.

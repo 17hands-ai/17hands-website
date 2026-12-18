@@ -14,7 +14,7 @@
   const lang = () => (i18n ? i18n.lang : "en");
   /** Server errors by code, in the visitor's language (the API answers in English). */
   const apiError = (data, fallback = "err.generic") =>
-    t({ passcode: "lock.wrong", rate: "lock.rate", server: "err.server", name: "note.needName", message: "note.needMessage" }[data && data.error] || fallback);
+    t({ passcode: "lock.wrong", rate: "lock.rate", server: "err.server", name: "note.needName", message: "note.needMessage", email: "note.badEmail" }[data && data.error] || fallback);
 
   const el = (tag, attrs = {}, children = []) => {
     const node = document.createElement(tag);
@@ -168,10 +168,10 @@
       if (!recap.hidden && shownContent !== undefined) {
         if (dialog && dialog.open) dialog.close();
         // Keep a half-written note and the reading position across the re-render.
-        const draft = ["name", "message"].map((n) => (recap.querySelector(`.note [name="${n}"]`) || {}).value || "");
+        const draft = ["name", "message", "email"].map((n) => (recap.querySelector(`.note [name="${n}"]`) || {}).value || "");
         const y = window.scrollY;
         showRecap(shownContent);
-        ["name", "message"].forEach((n, i) => {
+        ["name", "message", "email"].forEach((n, i) => {
           const field = recap.querySelector(`.note [name="${n}"]`);
           if (field && draft[i]) field.value = draft[i];
         });
@@ -397,7 +397,12 @@
         }),
       ),
     ];
-    ornaments.append(...decor, ...photos);
+    // A present under the tree: an invitation to order an interactive card of your own.
+    const gift = el("button", { type: "button", class: "ornament gift", "aria-label": t("gift.label") });
+    gift.innerHTML = '<svg viewBox="0 0 120 112" aria-hidden="true"><ellipse cx="60" cy="106" rx="50" ry="5" fill="rgba(0,0,0,0.35)"/><rect x="14" y="44" width="92" height="60" rx="6" fill="#5b1f97"/><rect x="14" y="44" width="92" height="60" rx="6" fill="url(#giftShade)"/><rect x="8" y="32" width="104" height="18" rx="5" fill="#7928ca"/><rect x="52" y="32" width="16" height="72" fill="#e0a786"/><rect x="8" y="38" width="104" height="5" fill="rgba(255,255,255,0.12)"/><path d="M60 32c-8-16-30-22-32-10-2 9 18 12 32 10z" fill="#e0a786" stroke="#b97a5c" stroke-width="2"/><path d="M60 32c8-16 30-22 32-10 2 9-18 12-32 10z" fill="#e0a786" stroke="#b97a5c" stroke-width="2"/><circle cx="60" cy="31" r="6" fill="#f2c4a6" stroke="#b97a5c" stroke-width="2"/><circle cx="30" cy="66" r="2.4" fill="#f2c4a6"/><circle cx="88" cy="82" r="2.4" fill="#f2c4a6"/><circle cx="36" cy="90" r="1.8" fill="#f2c4a6"/><circle cx="84" cy="58" r="1.8" fill="#f2c4a6"/><defs><linearGradient id="giftShade" x1="0" x2="1"><stop offset="0" stop-color="rgba(255,255,255,0.1)"/><stop offset="1" stop-color="rgba(0,0,0,0.25)"/></linearGradient></defs></svg>';
+    gift.append(el("span", { class: "gift__tag", text: t("gift.tag") }));
+    gift.addEventListener("click", openGift);
+    ornaments.append(...decor, ...photos, gift);
 
     const hang = () => {
       // Decorations and photos pop in interleaved, then sway gently at their own pace.
@@ -406,6 +411,7 @@
         if (photos[i]) order.push(photos[i]);
         if (decor[i]) order.push(decor[i]);
       }
+      order.push(gift);
       order.forEach((node, i) => {
         node.style.transitionDelay = reduceMotion ? "0ms" : `${i * 110}ms`;
         node.style.animationDelay = `${-((i * 0.37) % 4)}s`;
@@ -512,9 +518,43 @@
     ]);
   }
 
+  function openGift() {
+    const request = el("button", { type: "button", class: "button", text: t("gift.request") });
+    request.addEventListener("click", () => {
+      dialog.close();
+      wantCard = true;
+      const box = document.querySelector('.note [name="card"]');
+      if (box) {
+        // The form is there: just tick the box, keeping anything already typed.
+        box.checked = true;
+        box.dispatchEvent(new Event("change"));
+      } else {
+        // A note was already sent: bring the form back, ready for a request.
+        noteSent = false;
+        const section = document.getElementById("note");
+        if (section) section.replaceWith(noteSection());
+      }
+      goToNote();
+    });
+    openStory(
+      el("article", { class: "story__body gift-story" }, [
+        el("div", { class: "gift-story__art", "aria-hidden": "true", text: "🎅🎁" }),
+        el("h2", { class: "story__title", id: "story-title", text: t("gift.title") }),
+        el("p", { class: "prose story__text story__text--center", text: t("gift.text") }),
+        el("p", { class: "gift-story__sign", text: t("gift.sign") }),
+        el("div", { class: "gift-story__actions" }, [
+          request,
+          el("a", { class: "button button--ghost", href: "https://cal.com/17hands", target: "_blank", rel: "noopener noreferrer", text: t("gift.call") }),
+        ]),
+      ]),
+    );
+  }
+
   /* ---------- Notes ---------- */
 
   let noteSent = false; // after sending, the form gives way to a thank-you (kept across re-renders)
+  let sentRequest = false; // whether what was sent was a card request
+  let wantCard = false; // the "I'd like an interactive card" box
 
   /** Scroll to the note form (or the thank-you) and put the cursor in it. */
   function goToNote() {
@@ -527,9 +567,18 @@
   }
 
   function noteThanks() {
+    if (sentRequest) {
+      return el("div", { class: "note__thanks", tabindex: "-1", role: "status" }, [
+        el("p", { class: "note__thanks-title", text: t("note.requestThanksTitle") }),
+        el("p", { class: "prose", text: t("note.requestThanksText") }),
+      ]);
+    }
+    const ps = el("button", { type: "button", class: "note-nudge note__ps-button", text: t("note.psButton") });
+    ps.addEventListener("click", openGift);
     return el("div", { class: "note__thanks", tabindex: "-1", role: "status" }, [
       el("p", { class: "note__thanks-title", text: t("note.thanksTitle") }),
       el("p", { class: "prose", text: t("note.thanksText") }),
+      el("p", { class: "note__ps" }, [el("span", { text: t("note.ps") }), " ", ps]),
     ]);
   }
 
@@ -538,28 +587,61 @@
     const nameInput = el("input", { name: "name", type: "text", maxlength: "60", autocomplete: "name", required: true });
     const textInput = el("textarea", { name: "message", maxlength: "1000", required: true, rows: "5" });
     const trap = el("input", { name: "website", type: "text", tabindex: "-1", autocomplete: "off" });
+    const cardBox = el("input", { name: "card", type: "checkbox" });
+    cardBox.checked = wantCard;
+    const emailInput = el("input", { name: "email", type: "email", maxlength: "254", autocomplete: "email", inputmode: "email" });
+    const emailField = el("div", { class: "note__email" }, [
+      el("label", {}, [t("note.email"), emailInput]),
+      el("p", { class: "note__email-fine", text: t("note.emailFine") }),
+    ]);
+    const messageLabel = el("span", {});
+    const syncCard = () => {
+      wantCard = cardBox.checked;
+      emailField.hidden = !wantCard;
+      emailInput.required = wantCard;
+      textInput.required = !wantCard;
+      messageLabel.textContent = t(wantCard ? "note.messageOptional" : "note.message");
+    };
+    cardBox.addEventListener("change", () => {
+      syncCard();
+      if (wantCard) emailInput.focus();
+    });
     const button = el("button", { type: "submit", class: "button", text: t("note.send") });
     const form = el("form", { class: "note__form", novalidate: true }, [
       el("label", {}, [t("note.name"), nameInput]),
-      el("label", {}, [t("note.message"), textInput]),
+      el("label", { class: "note__check" }, [cardBox, el("span", { text: t("note.wantCard") })]),
+      emailField,
+      el("label", {}, [messageLabel, textInput]),
       el("div", { class: "trap", "aria-hidden": "true" }, el("label", {}, ["Leave this empty", trap])),
       button,
       message,
     ]);
+    syncCard();
 
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
       if (!nameInput.value.trim()) return say(message, t("note.needName"), "error");
-      if (!textInput.value.trim()) return say(message, t("note.needMessage"), "error");
+      if (wantCard && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailInput.value.trim())) {
+        emailInput.focus();
+        return say(message, t("note.badEmail"), "error");
+      }
+      if (!wantCard && !textInput.value.trim()) return say(message, t("note.needMessage"), "error");
       button.disabled = true;
       say(message, t("note.sending"));
       try {
         const { status, data } = await api("note", {
           method: "POST",
-          body: JSON.stringify({ name: nameInput.value, message: textInput.value, website: trap.value }),
+          body: JSON.stringify({
+            name: nameInput.value,
+            message: textInput.value,
+            website: trap.value,
+            ...(wantCard ? { request: true, email: emailInput.value } : {}),
+          }),
         });
         if (status === 200) {
           noteSent = true;
+          sentRequest = wantCard;
+          wantCard = false;
           const thanks = noteThanks();
           form.replaceWith(thanks);
           thanks.focus({ preventScroll: true });
