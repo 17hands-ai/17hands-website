@@ -12,6 +12,8 @@
   const i18n = window.BlodgettsI18n;
   const t = (key, vars) => (i18n ? i18n.t(key, vars) : key);
   const lang = () => (i18n ? i18n.lang : "en");
+  /** Anonymous counts (stats.js). Never pass names or anything the visitor typed. */
+  const track = (name, data) => window.BlodgettsStats && window.BlodgettsStats.track(name, data);
   /** Server errors by code, in the visitor's language (the API answers in English). */
   const apiError = (data, fallback = "err.generic") =>
     t({ passcode: "lock.wrong", rate: "lock.rate", server: "err.server", name: "note.needName", message: "note.needMessage", email: "note.badEmail" }[data && data.error] || fallback);
@@ -91,6 +93,7 @@
         input.value = "";
         say(lockMessage, "");
         await load();
+        trackOpened("code");
       } else {
         say(lockMessage, apiError(data), "error");
         input.select();
@@ -113,6 +116,13 @@
     }
     if (result.status !== 200) return showLock(result.status >= 500 ? t("err.server") : "");
     showRecap(result.data.content);
+  }
+
+  let openedTracked = false; // once per visit
+  function trackOpened(how) {
+    if (recap.hidden || openedTracked) return;
+    openedTracked = true;
+    track("recap-open", { how });
   }
 
   let shownContent; // kept so a language switch can re-render the recap
@@ -188,7 +198,10 @@
     async continue() {
       const result = await checkSession();
       sessionCheck = undefined; // a later check (e.g. after unlocking) must ask again
-      if (result && result.status === 200) return showRecap(result.data.content);
+      if (result && result.status === 200) {
+        showRecap(result.data.content);
+        return trackOpened("returning");
+      }
       showLock(result && result.status >= 500 ? t("err.server") : "");
     },
   };
@@ -219,7 +232,10 @@
 
     // The painted tree, with an ornament for the family and one for each person, then the intro.
     const nudge = el("button", { type: "button", class: "note-nudge", text: t("note.nudge") });
-    nudge.addEventListener("click", goToNote);
+    nudge.addEventListener("click", () => {
+      track("note-open", { from: "tree" });
+      goToNote();
+    });
     recap.append(treeScene(content), el("div", { class: "intro" }, [paragraphs(content.intro, "prose hero__intro"), nudge]));
 
     // Highlights
@@ -385,7 +401,10 @@
         photo: content && content.cover,
         // No family photo yet: keep the placeholder silhouette rather than "AO" initials.
         placeholder: !(content && content.cover),
-        onOpen: () => openStory(content ? familyStory(content) : comingSoonStory(true)),
+        onOpen: () => {
+          track("card-open", { card: "family" });
+          openStory(content ? familyStory(content) : comingSoonStory(true));
+        },
       }),
       ...people.slice(0, PERSON_SPOTS.length).map((person, i) =>
         photoOrnament(PERSON_SPOTS[i], {
@@ -393,7 +412,10 @@
           label: person.placeholder ? t("tree.openSoon") : t("tree.openPerson", { name: person.name }),
           photo: person.photo,
           placeholder: person.placeholder,
-          onOpen: () => openStory(person.placeholder ? comingSoonStory(false) : personStory(person)),
+          onOpen: () => {
+            track("card-open", { card: `person-${i + 1}` });
+            openStory(person.placeholder ? comingSoonStory(false) : personStory(person));
+          },
         }),
       ),
     ];
@@ -519,8 +541,10 @@
   }
 
   function openGift() {
+    track("card-open", { card: "gift" });
     const request = el("button", { type: "button", class: "button", text: t("gift.request") });
     request.addEventListener("click", () => {
+      track("note-open", { from: "gift" });
       dialog.close();
       wantCard = true;
       const box = document.querySelector('.note [name="card"]');
@@ -617,6 +641,8 @@
       message,
     ]);
     syncCard();
+    // Someone began writing (opening the note only moves the cursor there, so it doesn't count).
+    form.addEventListener("input", () => track("note-start"), { once: true });
 
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
@@ -641,6 +667,7 @@
         if (status === 200) {
           noteSent = true;
           sentRequest = wantCard;
+          track("note-sent", { type: wantCard ? "card-request" : "note" });
           wantCard = false;
           const thanks = noteThanks();
           form.replaceWith(thanks);
@@ -858,7 +885,10 @@
   })();
 
   snow.apply();
-  noteLink.addEventListener("click", goToNote);
+  noteLink.addEventListener("click", () => {
+    track("note-open", { from: "top-button" });
+    goToNote();
+  });
   checkSession();
   // No intro (script blocked or failed)? Go straight on.
   if (!window.BlodgettsIntro) window.BlodgettsFamily.continue();
