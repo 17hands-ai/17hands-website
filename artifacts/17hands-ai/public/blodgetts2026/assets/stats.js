@@ -35,6 +35,43 @@
     }).catch(() => {});
   };
 
+  /*
+   * Every other button and link, as "button-click" with a fixed name: never the label, which can
+   * hold a name. family.js counts the ornaments, gift and note buttons itself, with more detail.
+   */
+  const BUTTONS = [
+    [".hack__save", "save-me"],
+    ["[data-skip-hack]", "skip-hack"],
+    ['.lesson a[href*="instagram.com"]', "lesson-instagram"],
+    [".lesson a", "lesson-17hands"],
+    ["[data-to-card]", "go-to-card"],
+    [".xcard__word", "typo-found"],
+    ["[data-giveup]", "give-up"],
+    ["[data-final]", "finish-intro"],
+    [".intro-skip", "skip-intro"],
+    [".lock__form button", "submit-code"],
+    ["[data-music]", "music"],
+    ["[data-lang]", "language"],
+    [".tree__replay", "replay-tree"],
+    [".story__more", "see-highlights"],
+    [".story__close", "close-card"],
+    ['.story a[href*="cal.com"]', "gift-book-a-call"],
+    [".inline-link", "instagram-in-text"],
+    [".note button[type=submit]", "send-note"],
+    ["#recap footer a", "footer-17hands"],
+  ];
+  // Capture phase: some buttons are removed or stop the event in their own handlers.
+  document.addEventListener(
+    "click",
+    (event) => {
+      const target = event.target.closest?.("button, a[href]");
+      const known = target && BUTTONS.find(([selector]) => target.matches(selector));
+      if (known) track("button-click", { button: known[1] });
+    },
+    true,
+  );
+  document.querySelector("#snow-level")?.addEventListener("change", () => track("button-click", { button: "snow" }), { once: true });
+
   window.BlodgettsStats = { track };
   track();
 })();

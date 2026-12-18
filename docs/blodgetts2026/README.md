@@ -80,6 +80,7 @@ In Umami, filter by the path `/blodgetts2026`. Events:
 | `note-open` | A "leave a note" button is clicked | `from`: `top-button`, `tree`, `gift` |
 | `note-start` | The visitor begins filling in the form | |
 | `note-sent` | A note was stored | `type`: `note` or `card-request` |
+| `button-click` | Any other button or link is clicked | `button`: a fixed name from the `BUTTONS` list in `stats.js` |
 
 ## Interactive card requests
 
