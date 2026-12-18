@@ -5,7 +5,7 @@ import { BrandButton } from "@/components/brand/BrandButton";
 import { PackageList } from "@/components/brand/PackageList";
 import { BrowserFrame, PhoneFrame, Shot } from "@/components/visuals/Devices";
 import { RoiEstimator } from "@/components/visuals/RoiEstimator";
-import { BOOKING_URL } from "@/lib/site";
+import { BOOKING_URL, LOCAL_AREA } from "@/lib/site";
 import { workById } from "@/lib/work";
 import { useContent } from "@/i18n";
 import { useScrollCraft } from "@/hooks/use-scrollcraft";
@@ -42,7 +42,7 @@ export default function Websites() {
             A website that gets you <span className="rose-text">found.</span>
           </h1>
           <p className="text-lg md:text-xl text-[var(--brand-text-2)] leading-relaxed max-w-2xl mb-10">
-            Custom websites and apps for small businesses, built around your brand and set up so customers, Google and AI assistants can all understand what you do.
+            Custom websites and apps for small businesses, built around your brand and set up so customers, Google and AI assistants can all understand what you do. I work with businesses around {LOCAL_AREA.en}, and remotely across the US.
           </p>
           <div className="flex flex-col sm:flex-row gap-4">
             <BrandButton href={BOOKING_URL} placement="websites-hero" size="lg">{content.common.book} <ArrowRight size={18} aria-hidden="true" /></BrandButton>

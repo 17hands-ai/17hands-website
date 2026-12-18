@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ArrowRight, ShieldCheck } from "lucide-react";
 import { BrandButton } from "@/components/brand/BrandButton";
-import { BOOKING_URL, CONTACT_EMAIL } from "@/lib/site";
+import { BOOKING_URL, CONTACT_EMAIL, LOCAL_AREA } from "@/lib/site";
 
 const topics = [
   { name: "Scams & social engineering", body: "Practice spotting suspicious emails, texts, QR codes and urgent requests. Learn how to verify a message before you act." },
@@ -28,7 +28,7 @@ export default function DigitalDefenders() {
             <p className="eyebrow mb-5">A 17hands.ai program</p>
             <h1 className="display text-5xl sm:text-6xl lg:text-7xl mb-7">Digital <span className="rose-text">Defenders.</span></h1>
             <p className="text-2xl md:text-3xl text-[var(--brand-text)] mb-6">Safer online, together.</p>
-            <p className="text-lg text-[var(--brand-text-2)] leading-relaxed max-w-2xl mb-9">Practical cybersecurity workshops for families, communities and small teams. Learn to recognize scams, protect your accounts and build everyday digital habits, in plain English.</p>
+            <p className="text-lg text-[var(--brand-text-2)] leading-relaxed max-w-2xl mb-9">Practical cybersecurity workshops for families, communities and small teams. Learn to recognize scams, protect your accounts and build everyday digital habits, in plain English. In person around {LOCAL_AREA.en}, or live online anywhere in the US.</p>
             <div className="flex flex-col sm:flex-row gap-4">
               <BrandButton href="#workshops" size="lg">Explore workshops <ArrowRight size={18} aria-hidden="true" /></BrandButton>
               <BrandButton href={BOOKING_URL} placement="defenders-hero" variant="secondary" size="lg">Plan a session</BrandButton>

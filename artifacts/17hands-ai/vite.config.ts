@@ -6,7 +6,7 @@ import fs from "fs";
 import { createHash } from "crypto";
 import type { Plugin } from "vite";
 import { pages, notFoundTitle, SITE_ORIGIN, SITE_SUMMARY, type PageMeta } from "./src/lib/pages";
-import { UMAMI_WEBSITE_ID } from "./src/lib/site";
+import { AREA_SERVED, UMAMI_WEBSITE_ID } from "./src/lib/site";
 
 const port = Number(process.env.PORT) || 3000;
 
@@ -58,11 +58,11 @@ const ANALYTICS_TAG = UMAMI_WEBSITE_ID
   : "";
 
 /**
- * HTML sources write the canonical host as %SITE_ORIGIN% and the analytics slot as <!-- %ANALYTICS% -->,
- * so both are set in one place (pages.ts, site.ts).
+ * HTML sources write the canonical host as %SITE_ORIGIN%, the analytics slot as <!-- %ANALYTICS% --> and the
+ * service area JSON as %AREA_SERVED%, so each is set in one place (pages.ts, site.ts). Filled at build only.
  */
 const fillPlaceholders = (html: string) =>
-  html.replaceAll("%SITE_ORIGIN%", SITE_ORIGIN).replaceAll("<!-- %ANALYTICS% -->", ANALYTICS_TAG);
+  html.replaceAll("%SITE_ORIGIN%", SITE_ORIGIN).replaceAll("<!-- %ANALYTICS% -->", ANALYTICS_TAG).replaceAll("%AREA_SERVED%", JSON.stringify(AREA_SERVED));
 
 /**
  * Content-Security-Policy for routes marked `strictCsp` in pages.ts, written into the route's
@@ -289,7 +289,7 @@ function staticRoutes(): Plugin {
             });
             if (!page.noindex && !page.standalone) html = withBody(html, route, locale);
             if (page.strictCsp) html = contentSecurityPolicy(html);
-            if (/%(SITE_ORIGIN|ANALYTICS)%/.test(html)) throw new Error(`static-routes: unreplaced placeholder in ${file}`);
+            if (/%(SITE_ORIGIN|ANALYTICS|AREA_SERVED)%/.test(html)) throw new Error(`static-routes: unreplaced placeholder in ${file}`);
             fs.mkdirSync(path.dirname(path.join(outDir, file)), { recursive: true });
             fs.writeFileSync(path.join(outDir, file), html);
 

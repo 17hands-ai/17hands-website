@@ -21,7 +21,8 @@ export function Footer() {
               </span>
             </Link>
             <p className="text-[var(--brand-text-2)] max-w-sm mb-2">{t.tagline}</p>
-            <p className="display text-lg rose-text mb-6">{t.motto}</p>
+            <p className="display text-lg rose-text mb-2">{t.motto}</p>
+            <p className="text-sm text-[var(--brand-text-2)] max-w-sm mb-6">{t.area}</p>
             <a href={`mailto:${CONTACT_EMAIL}`} className="text-[var(--brand-text)] underline underline-offset-4 decoration-[var(--brand-rose)] hover:text-[var(--brand-rose)]">
               {CONTACT_EMAIL}
             </a>
