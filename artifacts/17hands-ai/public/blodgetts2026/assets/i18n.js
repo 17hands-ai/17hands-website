@@ -42,9 +42,7 @@
       "lesson.tip1": "**Check before you tap.** Your camera shows the address a QR code opens. Ours goes to 17hands.ai.",
       "lesson.tip2": "**Never type passwords or bank details** on a page you reached from a link or a code.",
       "lesson.tip3": "**Not sure? Ask the sender**, another way: call or text them.",
-      "lesson.cta1": "🎓 Book a Cyber Safety 101 session",
-      "lesson.cta2": "🗓️ Join a Digital Defenders workshop",
-      "lesson.cta3": "📸 Follow @17hands.ai on Instagram",
+      "lesson.more": "🎄 More friendly tips like these are on [Instagram, @17hands.ai](ig). And if you're curious what else we've been building for small businesses and our community, [take a peek at 17hands.ai](site).",
       "lesson.next": "Now, the actual reason you're here →",
 
       "card.alt": "Our Christmas card: Merry Christmas and Happy New 2027 Year! From our family to yours, the Blodgett Family.",
@@ -172,9 +170,7 @@
       "lesson.tip1": "**Проверяйте, прежде чем нажать.** Камера показывает адрес, который открывает QR-код. Наш ведёт на 17hands.ai.",
       "lesson.tip2": "**Никогда не вводите пароли и банковские данные** на странице, куда попали по ссылке или QR-коду.",
       "lesson.tip3": "**Сомневаетесь? Спросите отправителя** другим способом: позвоните или напишите ему.",
-      "lesson.cta1": "🎓 Записаться на урок «Кибербезопасность 101»",
-      "lesson.cta2": "🗓️ Прийти на воркшоп Digital Defenders",
-      "lesson.cta3": "📸 Подписаться на @17hands.ai в Instagram",
+      "lesson.more": "🎄 Больше таких дружеских советов — в нашем [Instagram, @17hands.ai](ig). А если интересно, что ещё мы создаём для малого бизнеса и нашего сообщества, [загляните на 17hands.ai](site).",
       "lesson.next": "А теперь — зачем вы здесь на самом деле →",
 
       "card.alt": "Наша рождественская открытка: Merry Christmas and Happy New 2027 Year! От нашей семьи — вашей, семья Блоджетт.",
@@ -288,14 +284,30 @@
   };
 
   /** Set text, turning **this** into <strong> nodes. Never parses HTML. */
+  // Links a translation may use, written as [text](name). Fixed here, so strings can't point anywhere else.
+  const LINKS = {
+    ig: "https://www.instagram.com/17hands.ai/",
+    site: "https://17hands.ai/",
+  };
   const setRich = (node, value) => {
-    if (!value.includes("**")) return void (node.textContent = value);
+    if (!value.includes("**") && !value.includes("](")) return void (node.textContent = value);
     node.replaceChildren(
-      ...value.split("**").map((part, i) => {
-        if (i % 2 === 0) return document.createTextNode(part);
-        const strong = document.createElement("strong");
-        strong.textContent = part;
-        return strong;
+      ...value.split(/(\*\*[^*]+\*\*|\[[^\]]+\]\([a-z]+\))/).map((part) => {
+        if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
+          const strong = document.createElement("strong");
+          strong.textContent = part.slice(2, -2);
+          return strong;
+        }
+        const link = /^\[([^\]]+)\]\(([a-z]+)\)$/.exec(part);
+        if (link && LINKS[link[2]]) {
+          const a = document.createElement("a");
+          a.href = LINKS[link[2]];
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.textContent = link[1];
+          return a;
+        }
+        return document.createTextNode(part);
       }),
     );
   };

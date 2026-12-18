@@ -242,13 +242,6 @@ html.is-hacked .snow, html.is-hacked .control:not(.control--lang) { visibility: 
 .lesson__text { color: var(--text-2); margin-top: 0.9rem; }
 .lesson__tips { text-align: left; margin: 1.25rem auto 0; padding-left: 1.25rem; display: grid; gap: 0.6rem; color: var(--text-2); max-width: 30rem; }
 .lesson__tips strong, .lesson__text strong { color: var(--text); }
-.lesson__ctas { display: grid; gap: 0.55rem; margin: 1.5rem auto 0; max-width: 24rem; }
-.lesson__cta {
-  display: block; padding: 0.75rem 1rem; border-radius: 12px; text-decoration: none; font-weight: 600;
-  color: var(--text); background: rgba(224, 167, 134, 0.1); border: 1px solid rgba(224, 167, 134, 0.4);
-}
-.lesson__cta:hover { background: rgba(224, 167, 134, 0.2); }
-.lesson__cta:focus-visible { outline: 2px solid var(--rose); outline-offset: 2px; }
 .lesson__next { margin-top: 1.75rem; }
 .gotcha__title { outline: none; }
 @media (prefers-reduced-motion: reduce) {
@@ -500,3 +493,8 @@ footer b { color: var(--rose); font-weight: 600; }
 .note__ps { margin-top: 1rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; color: var(--text-2); }
 .note__ps .note-nudge { margin-top: 0; }
 .gift-story__actions a.button { text-decoration: none; }
+
+.lesson__more { max-width: 30rem; margin: 1.5rem auto 0; color: var(--text-2); font-size: 0.98rem; line-height: 1.6; }
+.lesson__more a { color: var(--rose); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.lesson__more a:hover { color: var(--text); }
+.lesson__more a:focus-visible { outline: 2px solid var(--rose); outline-offset: 2px; border-radius: 3px; }
