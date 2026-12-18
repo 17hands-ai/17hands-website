@@ -64,6 +64,23 @@ redeploy.
 
 `pnpm dev`, open `/blodgetts2026/index.html`, passcode `dev`. Without Supabase keys in `.env` it shows sample content.
 
+## Visit statistics
+
+`stats.js` sends anonymous counts to the site's Umami account (no cookies). Umami's own script is not loaded:
+the CSP in `vercel.json` only allows our scripts, plus requests to `gateway.umami.is`. Only the live site counts;
+dev and previews send nothing. Names, the passcode and note text are never sent.
+
+In Umami, filter by the path `/blodgetts2026`. Events:
+
+| Event | When | Detail |
+|---|---|---|
+| (page view) | The page opens | |
+| `recap-open` | The recap is shown, once per visit | `how`: `code` or `returning` |
+| `card-open` | An ornament or the gift box is opened | `card`: `family`, `person-1`... (order of `people`), `gift` |
+| `note-open` | A "leave a note" button is clicked | `from`: `top-button`, `tree`, `gift` |
+| `note-start` | The visitor begins filling in the form | |
+| `note-sent` | A note was stored | `type`: `note` or `card-request` |
+
 ## Interactive card requests
 
 A gift box under the tree, and a P.S. on the note thank-you, open a "Santa's taking orders" popup.

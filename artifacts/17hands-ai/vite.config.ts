@@ -62,7 +62,7 @@ const ANALYTICS_TAG = UMAMI_WEBSITE_ID
  * service area JSON as %AREA_SERVED%, so each is set in one place (pages.ts, site.ts). Filled at build only.
  */
 const fillPlaceholders = (html: string) =>
-  html.replaceAll("%SITE_ORIGIN%", SITE_ORIGIN).replaceAll("<!-- %ANALYTICS% -->", ANALYTICS_TAG).replaceAll("%AREA_SERVED%", JSON.stringify(AREA_SERVED));
+  html.replaceAll("%SITE_ORIGIN%", SITE_ORIGIN).replaceAll("<!-- %ANALYTICS% -->", ANALYTICS_TAG).replaceAll("%AREA_SERVED%", JSON.stringify(AREA_SERVED)).replaceAll("%UMAMI_WEBSITE_ID%", UMAMI_WEBSITE_ID);
 
 /**
  * Content-Security-Policy for routes marked `strictCsp` in pages.ts, written into the route's
@@ -289,7 +289,7 @@ function staticRoutes(): Plugin {
             });
             if (!page.noindex && !page.standalone) html = withBody(html, route, locale);
             if (page.strictCsp) html = contentSecurityPolicy(html);
-            if (/%(SITE_ORIGIN|ANALYTICS|AREA_SERVED)%/.test(html)) throw new Error(`static-routes: unreplaced placeholder in ${file}`);
+            if (/%(SITE_ORIGIN|ANALYTICS|AREA_SERVED|UMAMI_WEBSITE_ID)%/.test(html)) throw new Error(`static-routes: unreplaced placeholder in ${file}`);
             fs.mkdirSync(path.dirname(path.join(outDir, file)), { recursive: true });
             fs.writeFileSync(path.join(outDir, file), html);
 
