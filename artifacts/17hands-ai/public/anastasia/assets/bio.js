@@ -184,12 +184,25 @@ function leadEvent(href) {
   return "link";
 }
 
+/** Which button was tapped, always in English: several buttons share one address (e.g. booking). */
+function buttonName(link) {
+  const label =
+    link.querySelector('[data-i18n$="_title"], [data-i18n$="_name"]') ||
+    link.querySelector("[data-i18n]") ||
+    link;
+  const translated = I18N.en[label.dataset.i18n];
+  const text = translated
+    ? new DOMParser().parseFromString(translated, "text/html").body.textContent
+    : label.textContent;
+  return (text.trim() || link.getAttribute("aria-label") || "").replace(/\s+/g, " ").slice(0, 100);
+}
+
 document.addEventListener("click", (event) => {
   const link = event.target.closest("a[href]");
   if (!link) return;
   const href = link.getAttribute("href");
   const name = leadEvent(href);
-  const data = { href };
+  const data = { href, button: buttonName(link) };
   if (window.umami) window.umami.track(name, data);
   else if (window.plausible) window.plausible(name, { props: data });
 });
