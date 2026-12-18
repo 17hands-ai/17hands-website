@@ -1,4 +1,5 @@
 import type { Content } from "./en";
+import { LOCAL_AREA } from "@/lib/site";
 
 /** Spanish copy (neutral Latin American, "usted" avoided in favor of direct "tú"). Same shape as en.ts. */
 export const es: Content = {
@@ -72,6 +73,7 @@ export const es: Content = {
   footer: {
     tagline: "Sitios web, páginas bio y talleres de IA segura.",
     motto: "Sistemas de IA con un toque humano.",
+    area: "En persona en el área de Sacramento. A distancia en todo EE. UU.",
     explore: "Explorar",
     linksBooking: "Enlaces y reservas",
     instagram: "Instagram",
@@ -128,7 +130,7 @@ export const es: Content = {
           kicker: "Talleres de IA y ciberseguridad",
           title: "Protege los datos de tus clientes.",
           body: "Sesiones prácticas para usar la IA con buenos hábitos de seguridad, para equipos de pequeñas empresas y para familias.",
-          points: ["Usar IA en el trabajo sin filtrar datos de clientes", "Detectar mensajes, llamadas y correos falsos", "Contraseñas, códigos de acceso y niños en internet", "En persona en la zona o en vivo en línea"],
+          points: ["Usar IA en el trabajo sin filtrar datos de clientes", "Detectar mensajes, llamadas y correos falsos", "Contraseñas, códigos de acceso y niños en internet", "En persona en el área de Sacramento o en vivo en línea"],
           link: "Talleres",
         },
       ],
@@ -422,8 +424,9 @@ export const es: Content = {
   faqs: [
     { q: "¿Haces sitios web?", a: "Sí. Sitios a la medida de tu marca, rápidos en el teléfono, con SEO y AEO para que Google y asistentes de IA como ChatGPT te entiendan y te recomienden. Cuando un sitio no basta, también creo apps web y móviles a medida. Un sitio inicial cuesta {starter-site}." },
     { q: "¿Puedes hacer una página bio en lugar de Linktree?", a: "Sí. Una página bio a medida va detrás del enlace de tu Instagram y LinkedIn, con tu marca y en tu propio dominio, con guardar contacto, reserva en un toque, formulario de contacto y analítica. La tarifa de lanzamiento es {bio-page}. Mira la página de Páginas bio para ver qué incluye." },
-    { q: "¿Qué cubren tus talleres?", a: "Cómo usar herramientas de IA con seguridad y hábitos que se mantienen. Para equipos: qué es seguro pegar en herramientas de IA, detectar correos, mensajes y llamadas fraudulentas, y contraseñas y códigos de acceso. Para familias: estafas, seguridad de cuentas, privacidad y niños en internet. Un taller para equipos cuesta {team-workshop}, en persona en la zona o en vivo en línea." },
+    { q: "¿Qué cubren tus talleres?", a: "Cómo usar herramientas de IA con seguridad y hábitos que se mantienen. Para equipos: qué es seguro pegar en herramientas de IA, detectar correos, mensajes y llamadas fraudulentas, y contraseñas y códigos de acceso. Para familias: estafas, seguridad de cuentas, privacidad y niños en internet. Un taller para equipos cuesta {team-workshop}, en persona en el área de Sacramento o en vivo en línea en todo EE. UU." },
     { q: "¿Cuánto cuesta?", a: "Una página bio cuesta {bio-page}, un sitio inicial {starter-site} y un taller para equipos {team-workshop}. Los demás paquetes y sus precios iniciales están en la página de Paquetes. Siempre recibes el alcance y el precio por escrito antes de empezar." },
+    { q: "¿Dónde estás y trabajas con clientes fuera de California?", a: `Trabajo en persona en el área metropolitana de Sacramento, California: ${LOCAL_AREA.esCities}. Los sitios web, las páginas bio y la automatización los hago a distancia para clientes en todo Estados Unidos, y los talleres pueden ser en vivo en línea.` },
     { q: "¿Necesito saber exactamente qué quiero antes de hablar?", a: "No. Cuéntame qué se siente lento, riesgoso o confuso. Empezamos por el problema y por cómo funciona hoy tu negocio, y luego vemos opciones juntos." },
     { q: "¿Por qué una pequeña empresa debería actuar ahora en IA y seguridad?", a: "Porque la adopción superó a la protección. El 58% de las pequeñas empresas de EE. UU. ya usa IA generativa, la mayoría sin reglas sobre qué se introduce en ella, y cerca del 60% de las filtraciones empieza con una persona, no con una máquina. Cerrar las brechas básicas cuesta mucho menos antes de un incidente que después." },
     { q: "¿Esto es solo sobre IA?", a: "No. A veces la respuesta correcta es un cambio de configuración, un proceso más simple o aprovechar mejor una herramienta que ya pagas. La IA es una opción, no la meta." },
@@ -439,6 +442,7 @@ export const es: Content = {
     eyebrow: "Contacto",
     title: "Hablemos de tu negocio.",
     body: "Agenda una llamada y cuéntame cómo funciona tu negocio, qué te preocupa y dónde se atasca tu equipo. Buscaremos un punto de partida práctico.",
+    area: `Atiendo en persona en el área metropolitana de Sacramento (${LOCAL_AREA.esCities}) y trabajo a distancia con negocios en todo EE. UU.`,
   },
 
   bio: {

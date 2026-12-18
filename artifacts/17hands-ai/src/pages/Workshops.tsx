@@ -6,7 +6,7 @@ import { InstagramTips } from "@/components/brand/InstagramTips";
 import { PackageList } from "@/components/brand/PackageList";
 import { ScamText } from "@/components/visuals/ScamText";
 import { StatBand } from "@/components/visuals/StatBand";
-import { BOOKING_URL, CONTACT_EMAIL } from "@/lib/site";
+import { BOOKING_URL, CONTACT_EMAIL, LOCAL_AREA } from "@/lib/site";
 import { priceLabel, programs } from "@/lib/packages";
 import { useContent } from "@/i18n";
 import { useScrollCraft } from "@/hooks/use-scrollcraft";
@@ -59,7 +59,7 @@ export default function Workshops() {
               Use AI. <span className="rose-text">Stay safe.</span>
             </h1>
             <p className="text-lg md:text-xl text-[var(--brand-text-2)] leading-relaxed max-w-2xl mb-10">
-              Hands-on workshops that teach people to use AI with good security habits. For small business teams, and for families and community groups. In person locally, or live online.
+              Hands-on workshops that teach people to use AI with good security habits. For small business teams, and for families and community groups. In person around {LOCAL_AREA.en}, or live online anywhere in the US.
             </p>
             <div className="flex flex-col sm:flex-row gap-4">
               <BrandButton href={BOOKING_URL} placement="workshops-hero" size="lg">Plan a workshop <ArrowRight size={18} aria-hidden="true" /></BrandButton>

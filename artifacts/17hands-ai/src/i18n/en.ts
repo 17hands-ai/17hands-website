@@ -6,6 +6,7 @@
  * {package-id} tokens are replaced with that package's price (see fillPrices in ./index).
  */
 import { pages } from "@/lib/pages";
+import { LOCAL_AREA } from "@/lib/site";
 
 export const en = {
   htmlLang: "en",
@@ -53,6 +54,7 @@ export const en = {
   footer: {
     tagline: "Websites, bio pages and AI safety workshops.",
     motto: "AI systems with a human touch.",
+    area: "Greater Sacramento in person. Across the US remotely.",
     explore: "Explore",
     linksBooking: "Links & booking",
     instagram: "Instagram",
@@ -109,7 +111,7 @@ export const en = {
           kicker: "AI and cybersecurity workshops",
           title: "Protect customer data.",
           body: "Hands-on sessions that teach people to use AI with good security habits, for small business teams and for families.",
-          points: ["Use AI at work without leaking customer data", "Spot scam texts, calls and fake emails", "Passwords, sign-in codes and kids online", "In person locally, or live online"],
+          points: ["Use AI at work without leaking customer data", "Spot scam texts, calls and fake emails", "Passwords, sign-in codes and kids online", "In person around Greater Sacramento, or live online"],
           link: "Workshops",
         },
       ],
@@ -403,8 +405,9 @@ export const en = {
   faqs: [
     { q: "Do you build websites?", a: "Yes. Custom sites built around your brand, fast on phones, with SEO and AEO set up so Google and AI assistants like ChatGPT can understand and recommend you. When a site is not enough, I also build custom web and mobile apps. A starter site is {starter-site}." },
     { q: "Can you build a bio page instead of Linktree?", a: "Yes. A custom bio page sits behind your Instagram and LinkedIn bio, on your brand and your own domain, with save to contacts, one-tap booking, a lead form and analytics. The founding rate is {bio-page}. See the Bio pages page for what's included." },
-    { q: "What do your workshops cover?", a: "How to use AI tools safely, with security habits that stick. For teams: what is safe to paste into AI tools, spotting scam emails, texts and calls, and passwords and sign-in codes. For families: scams, account safety, privacy settings and kids online. A team workshop is {team-workshop}, in person locally or live online." },
+    { q: "What do your workshops cover?", a: "How to use AI tools safely, with security habits that stick. For teams: what is safe to paste into AI tools, spotting scam emails, texts and calls, and passwords and sign-in codes. For families: scams, account safety, privacy settings and kids online. A team workshop is {team-workshop}, in person around Greater Sacramento or live online anywhere in the US." },
     { q: "How much does it cost?", a: "A bio page is {bio-page}, a starter website {starter-site} and a team workshop {team-workshop}. Every other package and its starting price is on the Packages page. You always get a written scope and price before any work begins." },
+    { q: "Where are you located, and do you work with clients outside California?", a: `I work in person around ${LOCAL_AREA.en}, California. Websites, bio pages and automation are done remotely for clients anywhere in the United States, and workshops can run live online.` },
     { q: "Do I need to know exactly what I want before we talk?", a: "No. Tell me what feels slow, risky or confusing. We start with the problem and how your business runs today, then look at options together." },
     { q: "Why should a small business act on AI and security now?", a: "Because adoption has outrun protection. 58% of U.S. small businesses already use generative AI, most without rules for what goes into it, and about 60% of breaches start with a person, not a machine. Closing the basic gaps costs far less before an incident than after one." },
     { q: "Is this only about AI?", a: "No. Sometimes the right answer is a settings change, a simpler process or better use of a tool you already pay for. AI is one option, not the goal." },
@@ -420,6 +423,7 @@ export const en = {
     eyebrow: "Contact",
     title: "Let's talk about your business.",
     body: "Book a call and tell me how your business works, what worries you and where your team gets stuck. We'll look for a practical place to start.",
+    area: `I meet clients in person around ${LOCAL_AREA.en}, and work remotely with businesses anywhere in the US.`,
   },
   /** /bio-pages. {price} and {spots} are filled from lib/site.ts. */
   bio: {

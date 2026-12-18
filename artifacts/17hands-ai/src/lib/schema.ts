@@ -1,6 +1,6 @@
 import { carePlans, ladders, packageDef, priceLabel, programs } from "./packages";
 import { fillPrices, localizedPath, type Content, type Locale } from "@/i18n";
-import { HOME_FAQ_COUNT } from "./site";
+import { AREA_SERVED, HOME_FAQ_COUNT } from "./site";
 
 /**
  * Per-route structured data and llms.txt sections, generated at build time from the same
@@ -62,7 +62,7 @@ function service(url: string, origin: string, name: string, description: string,
     serviceType,
     url,
     provider: { "@id": `${origin}/#org` },
-    areaServed: { "@type": "Country", name: "United States" },
+    areaServed: AREA_SERVED,
   };
 }
 

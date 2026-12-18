@@ -14,7 +14,8 @@ export default function Contact() {
       <div className="container relative mx-auto px-4 sm:px-6 max-w-3xl">
         <p className="eyebrow mb-6">{t.eyebrow}</p>
         <h1 className="display text-5xl md:text-6xl text-[var(--brand-text)] mb-8">{t.title}</h1>
-        <p className="text-xl text-[var(--brand-text-2)] leading-relaxed mb-12">{t.body}</p>
+        <p className="text-xl text-[var(--brand-text-2)] leading-relaxed mb-6">{t.body}</p>
+        <p className="text-[var(--brand-text-2)] leading-relaxed mb-12">{t.area}</p>
         <div className="flex flex-col sm:flex-row gap-4">
           <BrandButton href={BOOKING_URL} placement="contact" size="lg">
             {content.common.book} <ArrowRight size={18} aria-hidden="true" />

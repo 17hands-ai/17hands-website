@@ -8,13 +8,13 @@
  * The one canonical host. Must match the primary domain in Vercel (the other host
  * should redirect here), or Google gets canonicals that point at a redirect.
  */
-import { BIO_PAGE_PRICE } from "./site";
+import { BIO_PAGE_PRICE, LOCAL_AREA } from "./site";
 
 export const SITE_ORIGIN = "https://17hands.ai";
 
 /** Opening paragraph of /llms.txt. Keep in step with the homepage hero and About copy. */
 export const SITE_SUMMARY =
-  `17hands.ai builds AI systems with a human touch: custom branded websites and apps, link-in-bio pages and AI automation, and runs AI and cybersecurity workshops. It is run by founder Anastasia Blodgett, a software engineer and engineering leader with 12+ years of experience, including six years on the UnitedHealthcare mobile app where she was a security advocate. Websites and apps (/websites): custom design with no templates, built for search (SEO) and for AI assistants such as ChatGPT (AEO), fast on phones, plus custom web and mobile apps, request forms and automation when a site is not enough. Bio pages (/bio-pages): a branded alternative to Linktree on the client's own domain, with save to contacts, one-tap booking, a lead form and analytics, at a founding rate of ${BIO_PAGE_PRICE} flat. AI automation (/ai-automation): AI systems with a human touch, meaning workflow and lead follow-up automation, AI assistants that answer from approved content, custom tools, and customer data protection, always with a person in the loop. Workshops (/workshops): hands-on sessions that teach small business teams to use AI tools without leaking customer data and to spot scams, and Digital Defenders sessions for families, schools and community groups (/digital-defenders); individuals can book 1-on-1 tech safety sessions (/for-you). Live work includes link-in-bio pages for a realtor and a studio owner, a catering request form for Teaspoon El Dorado Hills and the website for The Stuniverse children's books. Work is done remotely across the US; workshops run in person locally or live online. Starting prices for every package are published at /packages, and every project gets a written scope and price first. The first step is a call, booked at https://cal.com/17hands, or email info@17hands.ai.`;
+  `17hands.ai builds AI systems with a human touch: custom branded websites and apps, link-in-bio pages and AI automation, and runs AI and cybersecurity workshops. It is run by founder Anastasia Blodgett, a software engineer and engineering leader with 12+ years of experience, including six years on the UnitedHealthcare mobile app where she was a security advocate. Websites and apps (/websites): custom design with no templates, built for search (SEO) and for AI assistants such as ChatGPT (AEO), fast on phones, plus custom web and mobile apps, request forms and automation when a site is not enough. Bio pages (/bio-pages): a branded alternative to Linktree on the client's own domain, with save to contacts, one-tap booking, a lead form and analytics, at a founding rate of ${BIO_PAGE_PRICE} flat. AI automation (/ai-automation): AI systems with a human touch, meaning workflow and lead follow-up automation, AI assistants that answer from approved content, custom tools, and customer data protection, always with a person in the loop. Workshops (/workshops): hands-on sessions that teach small business teams to use AI tools without leaking customer data and to spot scams, and Digital Defenders sessions for families, schools and community groups (/digital-defenders); individuals can book 1-on-1 tech safety sessions (/for-you). Live work includes link-in-bio pages for a realtor and a studio owner, a catering request form for Teaspoon El Dorado Hills and the website for The Stuniverse children's books. 17hands.ai works with clients anywhere in the United States remotely, and in person around ${LOCAL_AREA.en}, California. Workshops run in person in that area or live online anywhere in the US. Starting prices for every package are published at /packages, and every project gets a written scope and price first. The first step is a call, booked at https://cal.com/17hands, or email info@17hands.ai.`;
 
 export interface PageMeta {
   path: string;
@@ -73,8 +73,8 @@ export const pages: PageMeta[] = [
   {
     path: "/digital-defenders",
     title: "Digital Defenders | Cybersecurity Workshops | 17hands.ai",
-    description: "Practical cybersecurity workshops for families, communities and small teams. Learn scam awareness, account security, social media privacy and family digital hygiene.",
-    answers: "What Digital Defenders workshops cover, who they help, everyday digital safety habits, and how to inquire about a session.",
+    description: "Practical cybersecurity workshops for families, communities and small teams. Learn scam awareness, account security and social media privacy. In person around Greater Sacramento or live online.",
+    answers: "What Digital Defenders workshops cover, who they help, everyday digital safety habits, and where sessions run (in person around Greater Sacramento, or live online across the US) and how to inquire.",
   },
   {
     path: "/",
@@ -85,13 +85,13 @@ export const pages: PageMeta[] = [
   {
     path: "/websites",
     title: "Custom Websites & Apps with SEO and AEO | 17hands.ai",
-    description: "Custom branded websites and web and mobile apps for small businesses, built to rank on Google and be recommended by AI assistants like ChatGPT. Fast, accessible, no templates.",
+    description: "Custom branded websites and web and mobile apps for small businesses, built to rank on Google and be recommended by AI assistants like ChatGPT. Greater Sacramento and across the US.",
     answers: "What a 17hands.ai website or app includes, how SEO and AEO are built in, live examples, how a project runs and starting prices for websites and custom tools.",
   },
   {
     path: "/workshops",
     title: "AI & Cybersecurity Workshops for Teams and Families | 17hands.ai",
-    description: "Hands-on workshops on using AI safely and spotting scams, for small business teams, families and community groups. In person locally or live online.",
+    description: "Hands-on workshops on using AI safely and spotting scams, for small business teams, families and community groups. In person around Greater Sacramento, or live online across the US.",
     answers: "What the AI and security workshops cover for teams and for families, the format, and starting prices for team workshops, AI kickstart, Digital Defenders and 1-on-1 sessions.",
   },
   {
@@ -149,7 +149,7 @@ export const pages: PageMeta[] = [
     path: "/contact",
     title: "Contact | 17hands.ai",
     description: "Book a call or email 17hands.ai to talk about keeping your business safe and making everyday work easier.",
-    answers: "How to book a call or email 17hands.ai.",
+    answers: "How to book a call or email 17hands.ai, and the areas served: Greater Sacramento in person and the whole US remotely.",
   },
   {
     path: "/privacy",
