@@ -4,7 +4,8 @@
  *
  *   POST /api/family/unlock   { passcode }        -> sets the session cookie
  *   GET  /api/family/content                     -> recap with signed media URLs (session required)
- *   POST /api/family/note     { name, message }  -> stores a note for the family (session required)
+ *   POST /api/family/note     { name, message, request?, email? }  -> stores a note for the family (session required).
+ *                             request: true marks a request for an interactive card; it needs a reply email and the message is optional.
  */
 import { randomUUID } from "node:crypto";
 import { mediaPaths, signContent } from "./content.js";
@@ -20,7 +21,7 @@ export interface FamilyDeps {
   /** Exact origins allowed to POST, e.g. "https://17hands.ai". */
   allowedOrigins: string[];
   /** Tell the family a note arrived. Throwing is logged and does not fail the request. */
-  notifyNote?(note: { name: string; message: string }): Promise<void>;
+  notifyNote?(note: { name: string; message: string; request?: boolean }): Promise<void>;
   now?: () => Date;
 }
 
@@ -34,6 +35,8 @@ const NOTES_WINDOW_SECONDS = 3600;
 const MEDIA_URL_SECONDS = 6 * 3600;
 export const NAME_MAX = 60;
 export const MESSAGE_MAX = 1000;
+export const EMAIL_MAX = 254;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const json = (status: number, body: Record<string, unknown>, headers: Record<string, string> = {}) =>
   new Response(JSON.stringify(body), {
@@ -116,16 +119,21 @@ export async function handleNote(request: Request, deps: FamilyDeps): Promise<Re
   // Honeypot: a field people never see. Pretend it worked.
   if (typeof body.website === "string" && body.website.trim()) return json(200, { ok: true });
   const name = clean(body.name, NAME_MAX);
-  const message = clean(body.message, MESSAGE_MAX);
+  const text = clean(body.message, MESSAGE_MAX);
+  const cardRequest = body.request === true;
+  const email = cardRequest ? clean(body.email, EMAIL_MAX) : "";
   if (!name || name.length > NAME_MAX) return refuse(400, "name", `Add your name (up to ${NAME_MAX} characters).`);
-  if (!message || message.length > MESSAGE_MAX) return refuse(400, "message", `Write a note (up to ${MESSAGE_MAX} characters).`);
+  if ((!text && !cardRequest) || text.length > MESSAGE_MAX) return refuse(400, "message", `Write a note (up to ${MESSAGE_MAX} characters).`);
+  if (cardRequest && (email.length > EMAIL_MAX || !EMAIL_PATTERN.test(email))) return refuse(400, "email", "Add an email so we can reply.");
+  // A card request travels as a marked note, so it lands in the same table and email as every other note.
+  const message = cardRequest ? `🎁 Interactive card request. Reply to: ${email}${text ? `\n\n${text}` : ""}` : text;
   const ip = hashIp(deps.signingSecret, clientIp(request));
   if ((await deps.store.hitRateLimit(`family-note:${ip}`, NOTES_WINDOW_SECONDS)) > NOTES_PER_IP) {
     return refuse(429, "rate", "Thank you! That's a lot of notes for one hour. Please try again later.");
   }
   await deps.store.insertNote({ id: randomUUID(), year: RECAP_YEAR, name, message });
   try {
-    await deps.notifyNote?.({ name, message });
+    await deps.notifyNote?.({ name, message, request: cardRequest });
   } catch (error) {
     console.error("family: note email failed:", error instanceof Error ? error.message : error);
   }

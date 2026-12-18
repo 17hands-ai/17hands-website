@@ -119,6 +119,25 @@ describe("notes", () => {
     expect((await handleNote(post("note", { name: "Bot", message: "spam", website: "x" }, { cookie }), deps)).status).toBe(200);
     expect(store.notes).toHaveLength(0);
   });
+
+  it("stores a card request with its reply email, message optional", async () => {
+    const { cookie } = await unlock();
+    const ok = await handleNote(post("note", { name: "Ann", message: "", request: true, email: " ann@example.com " }, { cookie }), deps);
+    expect(ok.status).toBe(200);
+    expect(store.notes[0].message).toBe("🎁 Interactive card request. Reply to: ann@example.com");
+    expect(notified[0]).toMatchObject({ name: "Ann", request: true });
+    await handleNote(post("note", { name: "Bo", message: "Love it", request: true, email: "bo@example.com" }, { cookie }), deps);
+    expect(store.notes[1].message).toBe("🎁 Interactive card request. Reply to: bo@example.com\n\nLove it");
+  });
+
+  it("refuses a card request without a valid email, and ignores an email on a plain note", async () => {
+    const { cookie } = await unlock();
+    expect((await handleNote(post("note", { name: "Ann", message: "hi", request: true, email: "nope" }, { cookie }), deps)).status).toBe(400);
+    expect((await handleNote(post("note", { name: "Ann", message: "hi", request: true }, { cookie }), deps)).status).toBe(400);
+    expect((await handleNote(post("note", { name: "Ann", message: "", email: "ann@example.com" }, { cookie }), deps)).status).toBe(400);
+    await handleNote(post("note", { name: "Ann", message: "hi", email: "ann@example.com" }, { cookie }), deps);
+    expect(store.notes.map((n) => n.message)).toEqual(["hi"]);
+  });
 });
 
 it("normalizes passcodes", () => {
