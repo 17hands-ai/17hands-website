@@ -21,6 +21,13 @@ export interface RecapHighlight {
   photo?: RecapPhoto;
 }
 
+/** One part of a longer story: a heading, its text, and the photos that go with it. */
+export interface RecapChapter {
+  title?: string;
+  text: string;
+  photos?: (RecapPhoto & { caption?: string })[];
+}
+
 /** Each person hangs on the tree as an ornament with their face; tapping it opens their year. */
 export interface RecapPerson {
   name: string;
@@ -30,6 +37,8 @@ export interface RecapPerson {
   photo?: RecapPhoto;
   /** A few "favorite things" chips. */
   favorites?: string[];
+  /** A longer story told in parts, each with its own photos; shown after `text`. */
+  chapters?: RecapChapter[];
 }
 
 export interface RecapContent {
@@ -53,7 +62,14 @@ export interface RecapTranslation {
   title?: string;
   intro?: string;
   together?: { title?: string; text?: string };
-  people?: { name?: string; tagline?: string; text?: string; favorites?: string[] }[];
+  people?: {
+    name?: string;
+    tagline?: string;
+    text?: string;
+    favorites?: string[];
+    /** Matched to the person's chapters by position; captions to photos by position. */
+    chapters?: { title?: string; text?: string; captions?: string[] }[];
+  }[];
   highlights?: { when?: string; title?: string; text?: string }[];
   closing?: string;
   signoff?: string;
@@ -61,7 +77,7 @@ export interface RecapTranslation {
 
 /** What the browser receives: the same content with every `path` replaced by a signed `src`. */
 export type Signed<T> = T extends RecapPhoto
-  ? { src: string; alt: string }
+  ? { src: string; alt: string; caption?: string }
   : T extends { path: string; title: string }
     ? Omit<T, "path"> & { src: string }
     : T extends (infer U)[]
@@ -79,7 +95,7 @@ export function mediaPaths(content: RecapContent): string[] {
   const paths = [
     content.cover?.path,
     ...content.highlights.map((h) => h.photo?.path),
-    ...content.people.map((p) => p.photo?.path),
+    ...content.people.flatMap((p) => [p.photo?.path, ...(p.chapters || []).flatMap((c) => (c.photos || []).map((ph) => ph.path))]),
     content.music?.path,
   ];
   return [...new Set(paths.filter((p): p is string => Boolean(p) && !isPublicAsset(p!)))];
@@ -96,7 +112,18 @@ export function signContent(content: RecapContent, urls: Record<string, string>)
     cover: photo(content.cover),
     together: content.together,
     highlights: content.highlights.map((h) => ({ ...h, photo: photo(h.photo) })),
-    people: content.people.map((p) => ({ ...p, photo: photo(p.photo) })),
+    people: content.people.map((p) => ({
+      ...p,
+      photo: photo(p.photo),
+      chapters: p.chapters?.map((c) => ({
+        title: c.title,
+        text: c.text,
+        photos: (c.photos || []).flatMap((ph) => {
+          const signed = photo(ph);
+          return signed ? [{ ...signed, caption: ph.caption }] : [];
+        }),
+      })),
+    })),
     closing: content.closing,
     signoff: content.signoff,
     ru: content.ru,

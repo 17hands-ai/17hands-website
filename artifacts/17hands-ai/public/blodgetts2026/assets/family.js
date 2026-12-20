@@ -166,7 +166,20 @@
     return {
       ...pick(content, ru, ["title", "intro", "closing", "signoff"]),
       together: content.together && pick(content.together, ru.together, ["title", "text"]),
-      people: (content.people || []).map((p, i) => pick(p, (ru.people || [])[i], ["name", "tagline", "text", "favorites"])),
+      people: (content.people || []).map((p, i) => {
+        const over = (ru.people || [])[i];
+        const out = pick(p, over, ["name", "tagline", "text", "favorites"]);
+        if (p.chapters) {
+          out.chapters = p.chapters.map((c, j) => {
+            const tr = (over && over.chapters && over.chapters[j]) || {};
+            return {
+              ...pick(c, tr, ["title", "text"]),
+              photos: (c.photos || []).map((ph, k) => (tr.captions && tr.captions[k] ? { ...ph, caption: tr.captions[k] } : ph)),
+            };
+          });
+        }
+        return out;
+      }),
       highlights: (content.highlights || []).map((h, i) => pick(h, (ru.highlights || [])[i], ["when", "title", "text"])),
     };
   }
@@ -509,7 +522,46 @@
       person.favorites && person.favorites.length
         ? el("ul", { class: "chips", "aria-label": t("story.favorites", { name: person.name }) }, person.favorites.map((f) => el("li", { text: f })))
         : null,
+      ...(person.chapters || []).map(chapter),
     ]);
+  }
+
+  /** One part of a longer story: heading, text, then its photos (one large, or a row to swipe). */
+  function chapter(part) {
+    const photos = (part.photos || []).filter((p) => p && p.src);
+    const figure = (p) => {
+      const img = image(p, "(min-width: 40rem) 30rem, 85vw");
+      const open = el("button", { type: "button", class: "chapter__open", "aria-label": t("story.enlarge", { what: p.caption || p.alt || "" }) }, img);
+      open.addEventListener("click", () => openPhoto(p));
+      return el("figure", { class: "chapter__figure" }, [open, p.caption ? el("figcaption", { text: p.caption }) : null]);
+    };
+    return el("section", { class: "chapter" }, [
+      part.title ? el("h3", { class: "chapter__title", text: part.title }) : null,
+      paragraphs(part.text, "prose story__text"),
+      photos.length === 1
+        ? el("div", { class: "chapter__single" }, figure(photos[0]))
+        : photos.length
+          ? el("div", { class: "chapter__strip", tabindex: "0", role: "group", "aria-label": t("story.photos") }, photos.map(figure))
+          : null,
+    ]);
+  }
+
+  /** A photo from a story, large, on top of the story. */
+  let viewer;
+  function openPhoto(p) {
+    if (!viewer) {
+      viewer = el("dialog", { class: "viewer", "aria-label": t("story.photo") });
+      viewer.addEventListener("click", () => viewer.close());
+      document.body.append(viewer);
+    }
+    const close = el("button", { type: "button", class: "story__close", "aria-label": t("story.close") });
+    close.textContent = "\u00d7";
+    viewer.replaceChildren(
+      close,
+      el("img", { src: p.src, alt: p.alt || "" }),
+      p.caption ? el("p", { class: "viewer__caption", text: p.caption }) : null,
+    );
+    viewer.showModal();
   }
 
   function comingSoonStory(family) {

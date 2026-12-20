@@ -498,3 +498,32 @@ footer b { color: var(--rose); font-weight: 600; }
 .lesson__more a { color: var(--rose); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 .lesson__more a:hover { color: var(--text); }
 .lesson__more a:focus-visible { outline: 2px solid var(--rose); outline-offset: 2px; border-radius: 3px; }
+
+/* ---------- Story chapters with photos ---------- */
+.chapter { margin-top: 2.25rem; text-align: left; }
+.chapter__title { font: 700 clamp(1.25rem, 4.6vw, 1.5rem)/1.25 var(--serif); color: var(--rose); }
+.chapter .story__text { margin-top: 0.6rem; }
+.chapter__single { margin-top: 1.1rem; }
+.chapter__strip {
+  display: flex; gap: 0.75rem; margin: 1.1rem -1.75rem 0; padding: 0 1.75rem 0.5rem;
+  overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 1.75rem; overscroll-behavior-x: contain;
+  scrollbar-width: thin; scrollbar-color: var(--rose-soft) transparent;
+}
+.chapter__strip:focus-visible { outline: 2px solid var(--rose); outline-offset: 2px; }
+.chapter__strip .chapter__figure { flex: 0 0 min(78%, 20rem); scroll-snap-align: start; }
+.chapter__figure { margin: 0; }
+.chapter__open { display: block; width: 100%; padding: 0; border: 1px solid var(--rose-soft); border-radius: 14px; overflow: hidden; background: var(--canvas); cursor: zoom-in; }
+.chapter__open:focus-visible { outline: 2px solid var(--rose); outline-offset: 2px; }
+.chapter__open img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+.chapter__single .chapter__open img { aspect-ratio: 4 / 3; }
+.chapter__figure figcaption { margin-top: 0.45rem; color: var(--muted); font-size: 0.85rem; line-height: 1.4; }
+
+.viewer {
+  width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 1rem;
+  border: 0; background: rgba(8, 4, 14, 0.94); color: var(--text);
+}
+.viewer[open] { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.75rem; }
+.viewer::backdrop { background: rgba(8, 4, 14, 0.8); }
+.viewer img { max-width: 100%; max-height: calc(100dvh - 7rem); object-fit: contain; border-radius: 10px; }
+.viewer .story__close { position: absolute; top: 0.75rem; right: 0.75rem; float: none; margin: 0; }
+.viewer__caption { color: var(--text-2); font-size: 0.95rem; text-align: center; max-width: 34rem; }
