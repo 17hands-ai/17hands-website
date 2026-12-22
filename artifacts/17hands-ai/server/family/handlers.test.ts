@@ -161,8 +161,11 @@ describe("public photos and env content", () => {
     const person = signContent(content, { "2026/b.jpg": "https://signed/b" }).people[0];
     expect(person.layout).toBe("timeline");
     expect(person.chapters?.[0]).toMatchObject({ when: "May", photos: [{ src: "/blodgetts2026/assets/stories/s5/01.webp", caption: "c" }] });
-    expect(person.chapters?.[1]).toMatchObject({ tone: "quiet", photos: [{ src: "https://signed/b", alt: "b" }] });
-    expect(person.chapters?.[1].photos).toHaveLength(1);
+    expect(person.chapters?.[1]).toMatchObject({ tone: "quiet" });
+    expect(person.chapters?.[1].photos?.[0]).toMatchObject({ src: "https://signed/b", alt: "b" });
+    // The unsigned photo keeps its slot (no src), so captions matched by position stay aligned.
+    expect(person.chapters?.[1].photos).toHaveLength(2);
+    expect(person.chapters?.[1].photos?.[1]).toEqual({ alt: "m", caption: undefined });
   });
 
   it("serves site photo paths as they are and signs only bucket paths", async () => {

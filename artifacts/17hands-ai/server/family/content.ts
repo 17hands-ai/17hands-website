@@ -126,9 +126,11 @@ export function signContent(content: RecapContent, urls: Record<string, string>)
         tone: c.tone,
         title: c.title,
         text: c.text,
-        photos: (c.photos || []).flatMap((ph) => {
+        // Keep every slot, so Russian captions (matched by position) stay on the right photo.
+        // A photo that could not be signed keeps no src, and the page leaves it out.
+        photos: (c.photos || []).map((ph) => {
           const signed = photo(ph);
-          return signed ? [{ ...signed, caption: ph.caption }] : [];
+          return signed ? { ...signed, caption: ph.caption } : { alt: ph.alt, caption: ph.caption };
         }),
       })),
     })),
