@@ -145,6 +145,26 @@ it("normalizes passcodes", () => {
 });
 
 describe("public photos and env content", () => {
+  it("signs story chapter photos and keeps timeline fields", async () => {
+    const { mediaPaths, signContent } = await import("./content.js");
+    const content = {
+      year: 2026, title: "t", intro: "i", highlights: [],
+      people: [{
+        name: "A", text: "", layout: "timeline" as const,
+        chapters: [
+          { when: "May", title: "One", text: "x", photos: [{ path: "/blodgetts2026/assets/stories/s5/01.webp", alt: "a", caption: "c" }] },
+          { when: "Always", tone: "quiet" as const, text: "y", photos: [{ path: "2026/b.jpg", alt: "b" }, { path: "2026/missing.jpg", alt: "m" }] },
+        ],
+      }],
+    };
+    expect(mediaPaths(content)).toEqual(["2026/b.jpg", "2026/missing.jpg"]);
+    const person = signContent(content, { "2026/b.jpg": "https://signed/b" }).people[0];
+    expect(person.layout).toBe("timeline");
+    expect(person.chapters?.[0]).toMatchObject({ when: "May", photos: [{ src: "/blodgetts2026/assets/stories/s5/01.webp", caption: "c" }] });
+    expect(person.chapters?.[1]).toMatchObject({ tone: "quiet", photos: [{ src: "https://signed/b", alt: "b" }] });
+    expect(person.chapters?.[1].photos).toHaveLength(1);
+  });
+
   it("serves site photo paths as they are and signs only bucket paths", async () => {
     const { mediaPaths, signContent } = await import("./content.js");
     const content = {
