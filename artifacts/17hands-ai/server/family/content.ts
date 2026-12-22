@@ -26,8 +26,8 @@ export interface RecapChapter {
   /** A date or time label, e.g. "May 2026"; shown above the title in a timeline. */
   when?: string;
   title?: string;
-  /** "quiet" for a gentle entry (e.g. remembering someone): softer styling, no playful touches. */
-  tone?: "quiet";
+  /** "quiet" for a gentle entry (e.g. remembering someone); "highlight" for the best moment of the year. */
+  tone?: "quiet" | "highlight";
   text: string;
   photos?: (RecapPhoto & { caption?: string })[];
 }

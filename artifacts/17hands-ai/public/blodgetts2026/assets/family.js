@@ -42,10 +42,14 @@
       rel: "noopener noreferrer",
       text: handle,
     });
+  // **like this** becomes bold; never parsed as HTML.
+  const bold = (text) => text.split(/\*\*(.+?)\*\*/).map((part, i) => (i % 2 ? el("strong", { text: part }) : part));
   const paragraph = (p) =>
     /instagram/i.test(p)
       ? el("p", {}, p.split(HANDLE).map((part, i) => (i % 2 ? instagramLink(part) : part)))
-      : el("p", { text: p });
+      : p.includes("**")
+        ? el("p", {}, bold(p))
+        : el("p", { text: p });
 
   const paragraphs = (text, className = "prose") =>
     el("div", { class: className }, String(text || "").split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean).map(paragraph));
@@ -535,7 +539,8 @@
       open.addEventListener("click", () => openPhoto(p));
       return el("figure", { class: "chapter__figure" }, [open, p.caption ? el("figcaption", { text: p.caption }) : null]);
     };
-    return el("section", { class: `chapter${part.tone === "quiet" ? " chapter--quiet" : ""}` }, [
+    const tone = part.tone === "quiet" || part.tone === "highlight" ? ` chapter--${part.tone}` : "";
+    return el("section", { class: `chapter${tone}` }, [
       part.when ? el("p", { class: "chapter__when", text: part.when }) : null,
       part.title ? el("h3", { class: "chapter__title", text: part.title }) : null,
       paragraphs(part.text, "prose story__text"),
