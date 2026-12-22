@@ -498,3 +498,54 @@ footer b { color: var(--rose); font-weight: 600; }
 .lesson__more a { color: var(--rose); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 .lesson__more a:hover { color: var(--text); }
 .lesson__more a:focus-visible { outline: 2px solid var(--rose); outline-offset: 2px; border-radius: 3px; }
+
+/* ---------- Story chapters with photos ---------- */
+.chapter { margin-top: 2.25rem; text-align: left; }
+.chapter__title { font: 700 clamp(1.25rem, 4.6vw, 1.5rem)/1.25 var(--serif); color: var(--rose); }
+.chapter .story__text { margin-top: 0.6rem; }
+.chapter__single { margin-top: 1.1rem; }
+.chapter__strip {
+  display: flex; gap: 0.75rem; margin: 1.1rem -1.75rem 0; padding: 0 1.75rem 0.5rem;
+  overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 1.75rem; overscroll-behavior-x: contain;
+  scrollbar-width: thin; scrollbar-color: var(--rose-soft) transparent;
+}
+.chapter__strip:focus-visible { outline: 2px solid var(--rose); outline-offset: 2px; }
+.chapter__strip .chapter__figure { flex: 0 0 min(78%, 20rem); scroll-snap-align: start; }
+.chapter__figure { margin: 0; }
+.chapter__open { display: block; width: 100%; padding: 0; border: 1px solid var(--rose-soft); border-radius: 14px; overflow: hidden; background: var(--canvas); cursor: zoom-in; }
+.chapter__open:focus-visible { outline: 2px solid var(--rose); outline-offset: 2px; }
+.chapter__open img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+.chapter__single .chapter__open img { aspect-ratio: 4 / 3; }
+.chapter__figure figcaption { margin-top: 0.45rem; color: var(--muted); font-size: 0.85rem; line-height: 1.4; }
+
+.viewer {
+  width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 1rem;
+  border: 0; background: rgba(8, 4, 14, 0.94); color: var(--text);
+}
+.viewer[open] { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.75rem; }
+.viewer::backdrop { background: rgba(8, 4, 14, 0.8); }
+.viewer img { max-width: 100%; max-height: calc(100dvh - 7rem); object-fit: contain; border-radius: 10px; }
+.viewer .story__close { position: absolute; top: 0.75rem; right: 0.75rem; float: none; margin: 0; }
+.viewer__caption { color: var(--text-2); font-size: 0.95rem; text-align: center; max-width: 34rem; }
+
+/* ---------- Timeline layout for a story ---------- */
+.chapter__when { font: 600 0.78rem/1.2 var(--sans); letter-spacing: 0.12em; text-transform: uppercase; color: var(--rose); margin-bottom: 0.3rem; }
+.story--timeline .chapter__title { color: var(--text); }
+.story--timeline .chapter {
+  position: relative; margin-top: 2rem; padding-left: 1.6rem;
+  border-left: 2px solid rgba(224, 167, 134, 0.35);
+}
+.story--timeline .chapter::before {
+  content: ""; position: absolute; left: -0.5rem; top: 0.1rem; width: 0.85rem; height: 0.85rem; border-radius: 50%;
+  background: var(--rose); box-shadow: 0 0 0 4px rgba(224, 167, 134, 0.2);
+}
+.story--timeline .chapter:last-child { border-left-color: transparent; }
+/* A gentle entry: a soft light instead of a dot, quieter colours, a calm serif. */
+.chapter--quiet .chapter__when, .chapter--quiet .chapter__title { color: #e8e2f0; }
+.chapter--quiet .story__text { font-family: var(--serif); font-style: italic; color: var(--text-2); }
+.story--timeline .chapter--quiet::before { background: #f4efe6; box-shadow: 0 0 0 4px rgba(244, 239, 230, 0.18), 0 0 14px 4px rgba(244, 239, 230, 0.35); }
+/* A single photo keeps its own shape (portraits stay portraits), within a sensible height. */
+.chapter__single { text-align: center; }
+.chapter__single .chapter__open { display: inline-block; width: auto; max-width: 100%; vertical-align: top; }
+.chapter__single .chapter__open img { aspect-ratio: auto; width: auto; max-width: 100%; height: auto; max-height: min(34rem, 70vh); }
+.chapter__single figcaption { text-align: left; }
