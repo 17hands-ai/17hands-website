@@ -46,10 +46,8 @@
   const bold = (text) => text.split(/\*\*(.+?)\*\*/).map((part, i) => (i % 2 ? el("strong", { text: part }) : part));
   const paragraph = (p) =>
     /instagram/i.test(p)
-      ? el("p", {}, p.split(HANDLE).map((part, i) => (i % 2 ? instagramLink(part) : part)))
-      : p.includes("**")
-        ? el("p", {}, bold(p))
-        : el("p", { text: p });
+      ? el("p", {}, p.split(HANDLE).flatMap((part, i) => (i % 2 ? [instagramLink(part)] : bold(part))))
+      : el("p", {}, bold(p));
 
   const paragraphs = (text, className = "prose") =>
     el("div", { class: className }, String(text || "").split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean).map(paragraph));
