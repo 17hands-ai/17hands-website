@@ -173,7 +173,7 @@
           out.chapters = p.chapters.map((c, j) => {
             const tr = (over && over.chapters && over.chapters[j]) || {};
             return {
-              ...pick(c, tr, ["title", "text"]),
+              ...pick(c, tr, ["when", "title", "text"]),
               photos: (c.photos || []).map((ph, k) => (tr.captions && tr.captions[k] ? { ...ph, caption: tr.captions[k] } : ph)),
             };
           });
@@ -514,7 +514,7 @@
 
   function personStory(person) {
     const photo = image(person.photo, "(min-width: 40rem) 18rem, 60vw");
-    return el("article", { class: "story__body" }, [
+    return el("article", { class: `story__body${person.layout === "timeline" ? " story--timeline" : ""}` }, [
       photo ? el("div", { class: "story__portrait" }, photo) : el("div", { class: "story__portrait story__portrait--initials", text: initials(person.name) }),
       el("h2", { class: "story__title", id: "story-title", text: person.name }),
       person.tagline && el("p", { class: "story__tagline", text: person.tagline }),
@@ -535,7 +535,8 @@
       open.addEventListener("click", () => openPhoto(p));
       return el("figure", { class: "chapter__figure" }, [open, p.caption ? el("figcaption", { text: p.caption }) : null]);
     };
-    return el("section", { class: "chapter" }, [
+    return el("section", { class: `chapter${part.tone === "quiet" ? " chapter--quiet" : ""}` }, [
+      part.when ? el("p", { class: "chapter__when", text: part.when }) : null,
       part.title ? el("h3", { class: "chapter__title", text: part.title }) : null,
       paragraphs(part.text, "prose story__text"),
       photos.length === 1

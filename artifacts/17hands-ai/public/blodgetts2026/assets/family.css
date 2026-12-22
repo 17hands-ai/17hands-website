@@ -527,3 +527,20 @@ footer b { color: var(--rose); font-weight: 600; }
 .viewer img { max-width: 100%; max-height: calc(100dvh - 7rem); object-fit: contain; border-radius: 10px; }
 .viewer .story__close { position: absolute; top: 0.75rem; right: 0.75rem; float: none; margin: 0; }
 .viewer__caption { color: var(--text-2); font-size: 0.95rem; text-align: center; max-width: 34rem; }
+
+/* ---------- Timeline layout for a story ---------- */
+.chapter__when { font: 600 0.78rem/1.2 var(--sans); letter-spacing: 0.12em; text-transform: uppercase; color: var(--rose); margin-bottom: 0.3rem; }
+.story--timeline .chapter__title { color: var(--text); }
+.story--timeline .chapter {
+  position: relative; margin-top: 2rem; padding-left: 1.6rem;
+  border-left: 2px solid rgba(224, 167, 134, 0.35);
+}
+.story--timeline .chapter::before {
+  content: ""; position: absolute; left: -0.5rem; top: 0.1rem; width: 0.85rem; height: 0.85rem; border-radius: 50%;
+  background: var(--rose); box-shadow: 0 0 0 4px rgba(224, 167, 134, 0.2);
+}
+.story--timeline .chapter:last-child { border-left-color: transparent; }
+/* A gentle entry: a soft light instead of a dot, quieter colours, a calm serif. */
+.chapter--quiet .chapter__when, .chapter--quiet .chapter__title { color: #e8e2f0; }
+.chapter--quiet .story__text { font-family: var(--serif); font-style: italic; color: var(--text-2); }
+.story--timeline .chapter--quiet::before { background: #f4efe6; box-shadow: 0 0 0 4px rgba(244, 239, 230, 0.18), 0 0 14px 4px rgba(244, 239, 230, 0.35); }

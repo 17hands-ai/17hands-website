@@ -23,7 +23,11 @@ export interface RecapHighlight {
 
 /** One part of a longer story: a heading, its text, and the photos that go with it. */
 export interface RecapChapter {
+  /** A date or time label, e.g. "May 2026"; shown above the title in a timeline. */
+  when?: string;
   title?: string;
+  /** "quiet" for a gentle entry (e.g. remembering someone): softer styling, no playful touches. */
+  tone?: "quiet";
   text: string;
   photos?: (RecapPhoto & { caption?: string })[];
 }
@@ -39,6 +43,8 @@ export interface RecapPerson {
   favorites?: string[];
   /** A longer story told in parts, each with its own photos; shown after `text`. */
   chapters?: RecapChapter[];
+  /** "timeline" shows the chapters as dated steps on a vertical line. */
+  layout?: "timeline";
 }
 
 export interface RecapContent {
@@ -68,7 +74,7 @@ export interface RecapTranslation {
     text?: string;
     favorites?: string[];
     /** Matched to the person's chapters by position; captions to photos by position. */
-    chapters?: { title?: string; text?: string; captions?: string[] }[];
+    chapters?: { when?: string; title?: string; text?: string; captions?: string[] }[];
   }[];
   highlights?: { when?: string; title?: string; text?: string }[];
   closing?: string;
@@ -116,6 +122,8 @@ export function signContent(content: RecapContent, urls: Record<string, string>)
       ...p,
       photo: photo(p.photo),
       chapters: p.chapters?.map((c) => ({
+        when: c.when,
+        tone: c.tone,
         title: c.title,
         text: c.text,
         photos: (c.photos || []).flatMap((ph) => {
