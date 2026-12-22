@@ -544,3 +544,5 @@ footer b { color: var(--rose); font-weight: 600; }
 .chapter--quiet .chapter__when, .chapter--quiet .chapter__title { color: #e8e2f0; }
 .chapter--quiet .story__text { font-family: var(--serif); font-style: italic; color: var(--text-2); }
 .story--timeline .chapter--quiet::before { background: #f4efe6; box-shadow: 0 0 0 4px rgba(244, 239, 230, 0.18), 0 0 14px 4px rgba(244, 239, 230, 0.35); }
+/* A single photo keeps its own shape (portraits stay portraits), within a sensible height. */
+.chapter__single .chapter__open img { aspect-ratio: auto; max-height: min(34rem, 70vh); object-fit: cover; }
