@@ -380,14 +380,54 @@
     return button;
   }
 
-  function decorOrnament(d) {
+  /** A painted ornament that tells a Christmas joke when tapped. */
+  function decorOrnament(d, i) {
     const W = window.PaintedTree.WIDTH;
     const H = window.PaintedTree.HEIGHT;
-    const img = el("img", { class: "ornament ornament--decor", src: `${ASSETS}${d.img}.webp`, alt: "", "aria-hidden": "true", decoding: "async" });
-    img.style.left = pct(d.x - d.w / 2, W);
-    img.style.top = pct(d.y - d.w * 0.6, H);
-    img.style.width = pct(d.w, W);
-    return img;
+    const button = el("button", { type: "button", class: "ornament ornament--decor", "aria-label": t("joke.label") }, [
+      el("img", { src: `${ASSETS}${d.img}.webp`, alt: "", decoding: "async" }),
+    ]);
+    button.style.left = pct(d.x - d.w / 2, W);
+    button.style.top = pct(d.y - d.w * 0.6, H);
+    button.style.width = pct(d.w, W);
+    button.addEventListener("click", () => {
+      track("card-open", { card: "joke" });
+      openJoke(i);
+    });
+    return button;
+  }
+
+  // Each painted ornament starts on its own joke; "Another one" walks through the rest.
+  const JOKES = 11;
+  function openJoke(start) {
+    let n = start % JOKES;
+    const question = el("h2", { class: "story__title joke__question", id: "story-title" });
+    const answer = el("p", { class: "joke__answer", "aria-live": "polite" });
+    const reveal = el("button", { type: "button", class: "button", text: t("joke.reveal") });
+    const next = el("button", { type: "button", class: "button button--ghost", text: t("joke.next") });
+    const show = () => {
+      question.textContent = t(`joke.${n + 1}.q`);
+      answer.textContent = t(`joke.${n + 1}.a`);
+      answer.hidden = true;
+      reveal.hidden = false;
+    };
+    reveal.addEventListener("click", () => {
+      answer.hidden = false;
+      reveal.hidden = true;
+    });
+    next.addEventListener("click", () => {
+      n = (n + 1) % JOKES;
+      show();
+    });
+    show();
+    openStory(
+      el("article", { class: "story__body gift-story joke-story" }, [
+        el("div", { class: "gift-story__art", "aria-hidden": "true", text: "🎄😄" }),
+        question,
+        answer,
+        el("div", { class: "gift-story__actions" }, [reveal, next]),
+      ]),
+    );
   }
 
   function treeScene(content) {
@@ -406,7 +446,7 @@
     if (content && String(content.intro || "").trim()) hint.hidden = true;
 
     // Decorations first, so photo ornaments sit on top of them.
-    const decor = DECOR.map(decorOrnament);
+    const decor = DECOR.map((d, i) => decorOrnament(d, i));
     const people = content ? content.people || [] : PLACEHOLDER_PEOPLE;
     const photos = [
       photoOrnament(FAMILY_SPOT, {
