@@ -357,6 +357,7 @@ footer b { color: var(--rose); font-weight: 600; }
 .tree__brush svg { position: absolute; left: -14px; bottom: -8px; width: clamp(56px, 15vw, 92px); height: auto; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45)); }
 .tree__hint { color: var(--muted); font-size: 0.95rem; margin-top: 1.25rem; opacity: 0; transition: opacity 0.6s ease 0.8s; }
 .tree__hint.is-visible { opacity: 1; }
+.tree__hint--jokes { font-style: italic; color: var(--rose); margin-top: 0.75rem; transition-delay: 1.6s; }
 .tree__replay {
   appearance: none; cursor: pointer; background: none; border: 1px solid var(--rose-soft); color: var(--text-2);
   font: 600 0.875rem/1 var(--sans); border-radius: 999px; padding: 0.6rem 1rem; margin-top: 0.9rem;
