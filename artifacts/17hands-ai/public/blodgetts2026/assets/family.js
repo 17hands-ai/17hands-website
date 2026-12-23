@@ -444,6 +444,8 @@
     });
     // The intro now sits right under the tree and says the same, so skip the hint then.
     if (content && String(content.intro || "").trim()) hint.hidden = true;
+    // The painted ornaments tell jokes; nothing else gives that away.
+    const jokeHint = el("p", { class: "tree__hint tree__hint--jokes", text: t("tree.jokeHint") });
 
     // Decorations first, so photo ornaments sit on top of them.
     const decor = DECOR.map((d, i) => decorOrnament(d, i));
@@ -495,6 +497,7 @@
         node.classList.add("is-hung");
       });
       hint.classList.add("is-visible");
+      jokeHint.classList.add("is-visible");
       replay.hidden = false;
     };
     const unhang = () => {
@@ -503,6 +506,7 @@
         node.classList.remove("is-hung");
       });
       hint.classList.remove("is-visible");
+      jokeHint.classList.remove("is-visible");
       replay.hidden = true;
     };
 
@@ -531,6 +535,7 @@
       el("h2", { class: "sr-only", id: "tree-title", text: t("tree.title") }),
       stage,
       hint,
+      jokeHint,
       replay,
     ]);
   }
