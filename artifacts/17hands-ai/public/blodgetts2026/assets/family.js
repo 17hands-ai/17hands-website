@@ -165,21 +165,26 @@
       for (const k of keys) if (over && over[k] !== undefined && over[k] !== "") out[k] = over[k];
       return out;
     };
+    // Chapters are matched by position; captions to photos by position.
+    const chapters = (list, over) =>
+      list &&
+      list.map((c, j) => {
+        const tr = (over && over.chapters && over.chapters[j]) || {};
+        return {
+          ...pick(c, tr, ["when", "title", "text"]),
+          photos: (c.photos || []).map((ph, k) => (tr.captions && tr.captions[k] ? { ...ph, caption: tr.captions[k] } : ph)),
+        };
+      });
     return {
       ...pick(content, ru, ["title", "intro", "closing", "signoff"]),
-      together: content.together && pick(content.together, ru.together, ["title", "text"]),
+      together: content.together && {
+        ...pick(content.together, ru.together, ["title", "text", "signature"]),
+        chapters: chapters(content.together.chapters, ru.together),
+      },
       people: (content.people || []).map((p, i) => {
         const over = (ru.people || [])[i];
         const out = pick(p, over, ["name", "tagline", "text", "favorites"]);
-        if (p.chapters) {
-          out.chapters = p.chapters.map((c, j) => {
-            const tr = (over && over.chapters && over.chapters[j]) || {};
-            return {
-              ...pick(c, tr, ["when", "title", "text"]),
-              photos: (c.photos || []).map((ph, k) => (tr.captions && tr.captions[k] ? { ...ph, caption: tr.captions[k] } : ph)),
-            };
-          });
-        }
+        if (p.chapters) out.chapters = chapters(p.chapters, over);
         return out;
       }),
       highlights: (content.highlights || []).map((h, i) => pick(h, (ru.highlights || [])[i], ["when", "title", "text"])),
@@ -633,10 +638,13 @@
       const target = document.getElementById("highlights-title");
       if (target) target.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
     });
-    return el("article", { class: "story__body" }, [
+    const parts = together.chapters || [];
+    return el("article", { class: `story__body${parts.length ? " story--timeline" : ""}` }, [
       photo && el("div", { class: "story__cover" }, photo),
       el("h2", { class: "story__title", id: "story-title", text: together.title || t("story.together") }),
       paragraphs(together.text || content.intro, "prose story__text"),
+      ...parts.map(chapter),
+      together.signature && el("p", { class: "story__signature", text: together.signature }),
       content.highlights && content.highlights.length ? toHighlights : null,
     ]);
   }
