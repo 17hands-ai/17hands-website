@@ -168,6 +168,21 @@ describe("public photos and env content", () => {
     expect(person.chapters?.[1].photos?.[1]).toEqual({ alt: "m", caption: undefined });
   });
 
+  it("signs family story chapter photos and keeps its signature", async () => {
+    const { mediaPaths, signContent } = await import("./content.js");
+    const content = {
+      year: 2026, title: "t", intro: "i", highlights: [], people: [],
+      together: {
+        title: "Us", text: "intro", signature: "— K",
+        chapters: [{ when: "April", text: "trip", photos: [{ path: "2026/us.jpg", alt: "u", caption: "c" }] }],
+      },
+    };
+    expect(mediaPaths(content)).toEqual(["2026/us.jpg"]);
+    const together = signContent(content, { "2026/us.jpg": "https://signed/us" }).together;
+    expect(together).toMatchObject({ title: "Us", signature: "— K" });
+    expect(together?.chapters?.[0]).toMatchObject({ when: "April", photos: [{ src: "https://signed/us", caption: "c" }] });
+  });
+
   it("serves site photo paths as they are and signs only bucket paths", async () => {
     const { mediaPaths, signContent } = await import("./content.js");
     const content = {

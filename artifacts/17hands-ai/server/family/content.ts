@@ -47,6 +47,15 @@ export interface RecapPerson {
   layout?: "timeline";
 }
 
+/** The family story: an intro, optional timeline chapters and a signature line. */
+export interface RecapTogether {
+  title?: string;
+  text?: string;
+  chapters?: RecapChapter[];
+  /** e.g. "— Kanoa", shown at the end. */
+  signature?: string;
+}
+
 export interface RecapContent {
   year: number;
   title: string;
@@ -54,7 +63,7 @@ export interface RecapContent {
   /** The family group photo, shown in the large ornament on the tree. */
   cover?: RecapPhoto;
   /** What the large family ornament opens: the year as a family. */
-  together?: { title?: string; text: string };
+  together?: RecapTogether;
   highlights: RecapHighlight[];
   people: RecapPerson[];
   closing?: string;
@@ -67,7 +76,12 @@ export interface RecapContent {
 export interface RecapTranslation {
   title?: string;
   intro?: string;
-  together?: { title?: string; text?: string };
+  together?: {
+    title?: string;
+    text?: string;
+    signature?: string;
+    chapters?: { when?: string; title?: string; text?: string; captions?: string[] }[];
+  };
   people?: {
     name?: string;
     tagline?: string;
@@ -100,6 +114,7 @@ const isPublicAsset = (path: string) => path.startsWith(PUBLIC_ASSET_PREFIX) && 
 export function mediaPaths(content: RecapContent): string[] {
   const paths = [
     content.cover?.path,
+    ...(content.together?.chapters || []).flatMap((c) => (c.photos || []).map((ph) => ph.path)),
     ...content.highlights.map((h) => h.photo?.path),
     ...content.people.flatMap((p) => [p.photo?.path, ...(p.chapters || []).flatMap((c) => (c.photos || []).map((ph) => ph.path))]),
     content.music?.path,
@@ -111,28 +126,30 @@ export function mediaPaths(content: RecapContent): string[] {
 export function signContent(content: RecapContent, urls: Record<string, string>): Signed<RecapContent> {
   const src = (path: string) => (isPublicAsset(path) ? path : urls[path]);
   const photo = (p?: RecapPhoto) => (p && src(p.path) ? { src: src(p.path), alt: p.alt } : undefined);
+  const chapters = (list?: RecapChapter[]) =>
+    list?.map((c) => ({
+      when: c.when,
+      tone: c.tone,
+      title: c.title,
+      text: c.text,
+      // Keep every slot, so Russian captions (matched by position) stay on the right photo.
+      // A photo that could not be signed keeps no src, and the page leaves it out.
+      photos: (c.photos || []).map((ph) => {
+        const signed = photo(ph);
+        return signed ? { ...signed, caption: ph.caption } : { alt: ph.alt, caption: ph.caption };
+      }),
+    }));
   return {
     year: content.year,
     title: content.title,
     intro: content.intro,
     cover: photo(content.cover),
-    together: content.together,
+    together: content.together && { ...content.together, chapters: chapters(content.together.chapters) },
     highlights: content.highlights.map((h) => ({ ...h, photo: photo(h.photo) })),
     people: content.people.map((p) => ({
       ...p,
       photo: photo(p.photo),
-      chapters: p.chapters?.map((c) => ({
-        when: c.when,
-        tone: c.tone,
-        title: c.title,
-        text: c.text,
-        // Keep every slot, so Russian captions (matched by position) stay on the right photo.
-        // A photo that could not be signed keeps no src, and the page leaves it out.
-        photos: (c.photos || []).map((ph) => {
-          const signed = photo(ph);
-          return signed ? { ...signed, caption: ph.caption } : { alt: ph.alt, caption: ph.caption };
-        }),
-      })),
+      chapters: chapters(p.chapters),
     })),
     closing: content.closing,
     signoff: content.signoff,
