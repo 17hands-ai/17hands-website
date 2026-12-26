@@ -1,4 +1,4 @@
-// The Tox Folsom owner bio pages (/bio/kam, /bio/max).
+// The Tox Folsom owner bio pages (/bio/kam, /bio/max). Also loaded by /bio/matt for tap tracking.
 
 // Remove anything dated (the grand opening card and ticker) once its time has passed.
 for (const el of document.querySelectorAll('[data-hide-after]')) {
