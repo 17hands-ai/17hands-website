@@ -62,7 +62,7 @@ export const pages: PageMeta[] = [
     answers: "Max Visockas's links: owner of The Tox Folsom, a lymphatic drainage and body sculpting studio in Folsom, CA. Save his contact, call, text, email, Instagram, the studio page and directions.",
     standalone: true,
   },
-  // Not indexed: its booking links still point at the concept site, not Matt's live one.
+  // Not indexed yet: to list it, drop noindex here and the robots meta in its HTML, and add `answers`.
   {
     path: "/bio/matt",
     title: "Matt Rando · Willow Glen Workout Garage",
