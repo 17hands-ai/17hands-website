@@ -76,6 +76,7 @@ SCALLOP = (646.1, 604.8)  # centre the 16 lobes were drawn around
 LOBES = 16
 RIBBON = (502, 733)  # rows the black ribbon covers
 HALF = 606  # half the side of the square the layers share
+CUP_PEARLS = [(639, 798), (686, 792), (665, 815), (600, 837), (626, 830), (654, 840), (688, 833), (617, 862), (647, 868), (677, 860)]
 CREAM, BLACK, ORANGE, PEACH, PINK = (254, 246, 234), (0, 0, 0), (255, 150, 0), (253, 233, 216), (253, 178, 186)
 
 
@@ -108,6 +109,12 @@ def lift(src: Image.Image, mask: Image.Image, seeds) -> Image.Image:
                 alpha = 1 - max(a[x, y]) / 240
                 o[x, y] = (0, 0, 0, max(0, min(255, round(alpha * 265))))
     return out
+
+
+def boxed(size, box) -> Image.Image:
+    mask = Image.new("L", size, 0)
+    ImageDraw.Draw(mask).rectangle(box, fill=255)
+    return mask
 
 
 def build_ring(src: Image.Image) -> Image.Image:
@@ -161,10 +168,11 @@ def build_badge(path: Path) -> dict:
     pen.rectangle((732, 0, src.width, 659), fill=0)
 
     lid = lift(src, lid_mask, lid_seeds)
-    # The straw reaches a little higher than drawn, so it still meets the tongue when the head lifts.
+    # Square off the straw where the tongue met it; the page draws the moving tip over this.
     pen = ImageDraw.Draw(lid)
-    pen.rounded_rectangle((632, 600, 666, 626), radius=7, fill=BLACK)
-    pen.rounded_rectangle((639, 606, 660, 640), radius=3, fill=PINK)
+    pen.rectangle((0, 0, src.width, 611), fill=(0, 0, 0, 0))
+    pen.rectangle((632, 612, 666, 626), fill=BLACK)
+    pen.rectangle((639, 612, 660, 640), fill=PINK)
 
     # Chin: the lid hides it in the drawing, so paint it in before cutting the head out.
     chin = Image.new("L", src.size, 0)
@@ -185,6 +193,18 @@ def build_badge(path: Path) -> dict:
     head = lift(face, ImageChops.lighter(ImageChops.subtract(head_mask, lid_mask), ImageChops.lighter(behind, tongue)), head_seeds)
     head = Image.composite(face.convert("RGBA"), head, behind)
 
+    # Closed mouth for the sip: covers the tongue and redraws the smile without it.
+    mouth = Image.new("RGBA", src.size)
+    skin = src.getpixel((600, 598))
+    cover = ImageChops.lighter(tongue, boxed(src.size, (586, 541, 713, 580)))
+    ImageDraw.Draw(cover).rectangle((620, 0, 679, 548), fill=0)  # leave the nose alone
+    mouth.paste(skin, (0, 0), cover)
+    pen = ImageDraw.Draw(mouth)
+    for x in (621, 678):
+        pen.arc((x - 34, 520, x + 34, 580), 20, 160, fill=BLACK, width=11)
+    for x, y in ((594, 559), (705, 559)):
+        pen.ellipse((x - 5, y - 5, x + 5, y + 5), fill=BLACK)
+
     # Base: the drawing with the head removed and what was behind it filled in.
     base = src.copy()
     fill = Image.new("RGB", src.size, CREAM)
@@ -194,6 +214,11 @@ def build_badge(path: Path) -> dict:
     # Two pixels of slack clears the outline's soft edge, which would leave a halo behind the head.
     base.paste(fill, (0, 0), head_mask.filter(ImageFilter.MaxFilter(5)))
     base.paste(lid, (0, 0), lid)
+    # The page draws the cup's pearls so they can move; leave plain tea where they were.
+    pen = ImageDraw.Draw(base)
+    for x, y in CUP_PEARLS:
+        tea = src.getpixel((x + 17, y)) if x < 610 else src.getpixel((643, 765))
+        pen.ellipse((max(x - 14, 590), y - 14, x + 14, y + 14), fill=tea)
     pen = ImageDraw.Draw(base)
     rim = [c + s * DISC_R for s in (-1, 1) for c in DISC]
     for start, end in ((17, 163), (193, 347)):  # the ribbon passes over the rest
@@ -208,7 +233,7 @@ def build_badge(path: Path) -> dict:
     base.putalpha(ImageChops.lighter(shape, paper))
 
     box = (DISC[0] - HALF, DISC[1] - HALF, DISC[0] + HALF, DISC[1] + HALF)
-    return {"ring": build_ring(src), "base": base.crop(box), "head": head.crop(box), "lid": lid.crop(box)}
+    return {"ring": build_ring(src), "base": base.crop(box), "head": head.crop(box), "mouth": mouth.crop(box), "lid": lid.crop(box)}
 
 
 def cut_logo(path: Path) -> Image.Image:
