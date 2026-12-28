@@ -70,6 +70,14 @@ export const pages: PageMeta[] = [
     standalone: true,
     noindex: true,
   },
+  // Draft, not indexed: to list it, drop noindex here and the robots meta in its HTML, and add `answers`.
+  {
+    path: "/bio/sam",
+    title: "Samantha Tran · Teaspoon El Dorado Hills",
+    description: "Specialty teas, Vietnamese coffee and small batch boba in El Dorado Hills. Request catering, get directions or email the shop.",
+    standalone: true,
+    noindex: true,
+  },
   // Family year-in-review, linked from the Christmas card QR code. Private: not indexed or listed.
   {
     path: "/blodgetts2026",
