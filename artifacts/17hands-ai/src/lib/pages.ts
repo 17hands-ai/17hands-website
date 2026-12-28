@@ -69,27 +69,25 @@ export const pages: PageMeta[] = [
     answers: "Dawn Baltar's links: REALTOR® and team leader of The Baltar Group, powered by eXp Realty, serving Folsom, El Dorado Hills and Granite Bay, CA. Save her contact, call, text, email, request a buyer or listing consultation, home value, homes for sale, market reports and client reviews.",
     standalone: true,
   },
-  // Not indexed yet: to list it, drop noindex here and the robots meta in its HTML, and add `answers`.
   {
     path: "/bio/matt",
     title: "Matt Rando · Willow Glen Workout Garage",
     description: "Matt Rando, founder and coach at Willow Glen Workout Garage. Book a consultation, call, or find the right way to train.",
+    answers: "Matt Rando's links: founder and coach at Willow Glen Workout Garage in San Jose, CA. Book a consultation, call, email, save his contact, 1-on-1 personal training, small group classes at The Yard, online training and nutrition coaching, and directions.",
     standalone: true,
-    noindex: true,
+  },
+  {
+    path: "/bio/sam",
+    title: "Samantha Tran · Teaspoon El Dorado Hills",
+    description: "Specialty teas, Vietnamese coffee and small batch boba in El Dorado Hills. Request catering, email the shop or save the contact.",
+    answers: "Samantha Tran's links: owner of Teaspoon El Dorado Hills, a boba, specialty tea and Vietnamese coffee shop in El Dorado Hills, CA. Request catering, email, Instagram, Facebook, save her contact and get directions.",
+    standalone: true,
   },
   // The owner's view of bio page intake submissions. Sign-in required; not indexed or listed.
   {
     path: "/intake-admin",
     title: "Bio page submissions · 17hands",
     description: "Private.",
-    standalone: true,
-    noindex: true,
-  },
-  // Draft, not indexed: to list it, drop noindex here and the robots meta in its HTML, and add `answers`.
-  {
-    path: "/bio/sam",
-    title: "Samantha Tran · Teaspoon El Dorado Hills",
-    description: "Specialty teas, Vietnamese coffee and small batch boba in El Dorado Hills. Request catering, email the shop or save the contact.",
     standalone: true,
     noindex: true,
   },
