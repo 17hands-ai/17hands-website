@@ -31,9 +31,9 @@ describe("confirmationEmail", () => {
 
 describe("noticeEmail", () => {
   it("names the client, the reference and the link, and nothing else", () => {
-    const notice = noticeEmail({ id, fullName: "Dana Reyes", urlTemplate: "https://db.example/rows?id={id}" });
+    const notice = noticeEmail({ id, fullName: "Dana Reyes" });
     expect(notice.subject).toBe("New bio page intake (ref 844019A2)");
-    expect(notice.text).toBe(`Dana Reyes sent their bio page details.\n\nReference: 844019A2\n\nOpen the submission:\nhttps://db.example/rows?id=${id}\n`);
+    expect(notice.text).toBe(`Dana Reyes sent their bio page details.\n\nReference: 844019A2\n\nOpen the submission:\nhttps://17hands.ai/intake-admin?id=${id}\n`);
   });
 });
 

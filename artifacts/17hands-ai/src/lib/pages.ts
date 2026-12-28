@@ -70,6 +70,14 @@ export const pages: PageMeta[] = [
     standalone: true,
     noindex: true,
   },
+  // The owner's view of bio page intake submissions. Sign-in required; not indexed or listed.
+  {
+    path: "/intake-admin",
+    title: "Bio page submissions · 17hands",
+    description: "Private.",
+    standalone: true,
+    noindex: true,
+  },
   // Family year-in-review, linked from the Christmas card QR code. Private: not indexed or listed.
   {
     path: "/blodgetts2026",

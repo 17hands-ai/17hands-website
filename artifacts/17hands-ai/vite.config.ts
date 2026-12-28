@@ -121,7 +121,11 @@ function intakeDevApi(): Plugin {
           const config = (await server.ssrLoadModule("/server/intake/config.ts")) as typeof import("./server/intake/config");
           const handlers = (await server.ssrLoadModule("/server/intake/handlers.ts")) as typeof import("./server/intake/handlers");
           const { MemoryStore } = (await server.ssrLoadModule("/server/intake/memory-store.ts")) as typeof import("./server/intake/memory-store");
-          memory ??= new MemoryStore((p) => `/api/bio-intake/dev-upload?path=${encodeURIComponent(p)}`);
+          const admin = (await server.ssrLoadModule("/server/intake/admin.ts")) as typeof import("./server/intake/admin");
+          memory ??= new MemoryStore(
+            (p) => `/api/bio-intake/dev-upload?path=${encodeURIComponent(p)}`,
+            (p) => `/api/bio-intake/dev-file?path=${encodeURIComponent(p)}`,
+          );
           if (!announced) {
             announced = true;
             console.log("[bio-intake dev]", config.devServices(env));
@@ -141,12 +145,37 @@ function intakeDevApi(): Plugin {
             memory.files.set(url.searchParams.get("path") ?? "", new Uint8Array(body));
             return send(200, "{}");
           }
-          const handler = { "/api/bio-intake/start": handlers.handleStart, "/api/bio-intake/submit": handlers.handleSubmit }[url.pathname];
-          if (!handler) return send(404, "{}");
+          // Stand-in for a Supabase signed download URL, only reachable with memory storage.
+          if (url.pathname === "/api/bio-intake/dev-file" && req.method === "GET") {
+            const file = memory.files.get(url.searchParams.get("path") ?? "");
+            if (!file) return send(404, "{}");
+            const name = url.searchParams.get("path")!;
+            const type = { jpg: "image/jpeg", png: "image/png", webp: "image/webp", svg: "image/svg+xml" }[name.slice(name.lastIndexOf(".") + 1)];
+            res.statusCode = 200;
+            res.setHeader("content-type", type ?? "application/octet-stream");
+            res.setHeader("content-security-policy", "default-src 'none'; style-src 'unsafe-inline'; sandbox");
+            const download = url.searchParams.get("download");
+            if (download) res.setHeader("content-disposition", `attachment; filename="${download.replace(/[^\w.-]/g, "")}"`);
+            return res.end(Buffer.from(file));
+          }
 
           const headers = new Headers();
           for (const [name, value] of Object.entries(req.headers)) if (typeof value === "string") headers.set(name, value);
           const request = new Request(url, { method: req.method, headers, body: req.method === "POST" ? body : undefined });
+
+          const adminHandler = {
+            "/api/bio-intake/admin/session": admin.handleAdminSession,
+            "/api/bio-intake/admin/submissions": admin.handleAdminSubmissions,
+          }[url.pathname];
+          if (adminHandler) {
+            const response = await admin.guardedAdmin(adminHandler, () => config.devAdminDeps(env, [url.origin], memory!))(request);
+            response.headers.forEach((value, name) => res.setHeader(name, value));
+            res.statusCode = response.status;
+            return res.end(await response.text());
+          }
+
+          const handler = { "/api/bio-intake/start": handlers.handleStart, "/api/bio-intake/submit": handlers.handleSubmit }[url.pathname];
+          if (!handler) return send(404, "{}");
           const response = await handlers.guarded(handler, () => config.devDeps(env, [url.origin], memory!))(request);
           if (url.pathname.endsWith("/submit") && response.ok && memory.submissions.length) {
             const { id, full_name, headshot_path, logo_path } = memory.submissions[memory.submissions.length - 1];
