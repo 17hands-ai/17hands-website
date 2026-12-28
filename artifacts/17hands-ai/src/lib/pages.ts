@@ -62,6 +62,13 @@ export const pages: PageMeta[] = [
     answers: "Max Visockas's links: owner of The Tox Folsom, a lymphatic drainage and body sculpting studio in Folsom, CA. Save his contact, call, text, email, Instagram, the studio page and directions.",
     standalone: true,
   },
+  {
+    path: "/bio/dawn",
+    title: "Dawn Baltar, REALTOR® · The Baltar Group",
+    description: "Dawn Baltar, REALTOR® and team leader of The Baltar Group, powered by eXp Realty, serving Folsom, El Dorado Hills and Granite Bay. CA DRE Lic# 01150790.",
+    answers: "Dawn Baltar's links: REALTOR® and team leader of The Baltar Group, powered by eXp Realty, serving Folsom, El Dorado Hills and Granite Bay, CA. Save her contact, call, text, email, request a buyer or listing consultation, home value, homes for sale, market reports and client reviews.",
+    standalone: true,
+  },
   // Not indexed yet: to list it, drop noindex here and the robots meta in its HTML, and add `answers`.
   {
     path: "/bio/matt",
@@ -83,14 +90,6 @@ export const pages: PageMeta[] = [
     path: "/bio/sam",
     title: "Samantha Tran · Teaspoon El Dorado Hills",
     description: "Specialty teas, Vietnamese coffee and small batch boba in El Dorado Hills. Request catering, email the shop or save the contact.",
-    standalone: true,
-    noindex: true,
-  },
-  // Draft, not indexed: to list it, drop noindex here and the robots meta in its HTML, and add `answers`.
-  {
-    path: "/bio/dawn",
-    title: "Dawn Baltar, REALTOR® · The Baltar Group",
-    description: "Dawn Baltar, REALTOR® and team leader of The Baltar Group, powered by eXp Realty, serving Folsom, El Dorado Hills and Granite Bay. CA DRE Lic# 01150790.",
     standalone: true,
     noindex: true,
   },
