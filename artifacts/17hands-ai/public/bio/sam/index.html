@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Samantha Tran · Teaspoon El Dorado Hills</title>
+<meta name="description" content="Specialty teas, Vietnamese coffee and small batch boba in El Dorado Hills. Request catering, get directions or email the shop.">
+<meta name="robots" content="noindex, follow">
+<link rel="canonical" href="%SITE_ORIGIN%/bio/sam">
+<meta name="theme-color" content="#fbc005">
+<meta property="og:type" content="profile">
+<meta property="og:site_name" content="Teaspoon El Dorado Hills">
+<meta property="og:title" content="Samantha Tran · Teaspoon El Dorado Hills">
+<meta property="og:description" content="Specialty teas, Vietnamese coffee and small batch boba.">
+<meta property="og:url" content="%SITE_ORIGIN%/bio/sam">
+<meta property="og:image" content="%SITE_ORIGIN%/bio/sam/og-sam.jpg?v=1">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Teaspoon El Dorado Hills badge: a Shiba sipping boba.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/bio/sam/favicon.png">
+<link rel="preload" href="/bio/sam/fonts/nunito-800.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+  @font-face { font-family: "Nunito"; src: url(/bio/sam/fonts/nunito-400.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+  @font-face { font-family: "Nunito"; src: url(/bio/sam/fonts/nunito-700.woff2) format("woff2"); font-weight: 700; font-display: swap; }
+  @font-face { font-family: "Nunito"; src: url(/bio/sam/fonts/nunito-800.woff2) format("woff2"); font-weight: 800; font-display: swap; }
+  :root {
+    --gold: #fbc005; --gold-lo: #eeb200;
+    --black: #0d0b07; --milk: #fffdf8; --soft: #5f5848;
+    --rule: rgb(13 11 7 / 0.12);
+    --r: 14px;
+    --ease: cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; background: var(--black); }
+  body { margin: 0; background: var(--black); color: var(--black); font: 400 16px/1.5 "Nunito", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  a { color: inherit; text-decoration: none; }
+  a:focus-visible { outline: 3px solid var(--black); outline-offset: 3px; border-radius: var(--r); }
+  ::selection { background: var(--black); color: var(--gold); }
+  .col { width: 100%; max-width: 472px; margin: 0 auto; padding: 0 20px; }
+  h1, h2, .btn, .row__name, .row__price { font-weight: 800; }
+
+  /* The page is a cup: gold tea on top, milk below, pearls settled at the bottom. */
+  .top { background: var(--gold); padding: max(28px, env(safe-area-inset-top)) 0 56px; text-align: center; }
+  .badge { display: block; width: min(76vw, 312px); height: auto; margin: 0 auto; animation: settle 0.9s var(--ease) both; }
+  @keyframes settle { from { transform: rotate(-9deg) scale(0.94); } to { transform: none; } }
+  h1 { margin: 20px 0 0; font-size: clamp(34px, 10vw, 44px); line-height: 1; letter-spacing: -0.01em; text-transform: uppercase; }
+  .place { margin: 8px 0 0; font-size: 17px; font-weight: 700; }
+
+  .actions { margin-top: 24px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .btn { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 52px; padding: 0 6px; border-radius: var(--r);
+    background: var(--milk); font-size: 15px; line-height: 1.1; transition: background-color 160ms var(--ease), transform 120ms var(--ease); }
+  .btn svg { width: 18px; height: 18px; flex: none; }
+  .btn:hover { background: #fff3cc; }
+  .btn:active, .row:active { transform: scale(0.98); }
+  .btn--primary { grid-column: 1 / -1; min-height: 62px; font-size: 19px; background: var(--black); color: var(--milk); }
+  .btn--primary svg { color: var(--gold); }
+  .btn--primary:hover { background: #2a251a; }
+
+  /* Scalloped rim, taken from the edge of her badge. */
+  .milk { position: relative; background: var(--milk); padding: 28px 0 96px; }
+  .milk::before { content: ""; position: absolute; left: 0; right: 0; top: -15px; height: 16px; clip-path: inset(1px 0 0);
+    background: radial-gradient(circle at 50% 100%, var(--milk) 15.5px, transparent 16px) 50% 0 / 32px 16px repeat-x; }
+  h2 { margin: 0; font-size: 26px; line-height: 1.1; letter-spacing: -0.01em; text-transform: uppercase; text-wrap: balance; }
+  .note { margin: 6px 0 12px; text-wrap: balance; font-size: 15px; color: var(--soft); }
+  .rows { list-style: none; margin: 0; padding: 0; }
+  .rows > li + li { border-top: 1px solid var(--rule); }
+  .row { display: grid; grid-template-columns: 76px 1fr auto; align-items: center; gap: 14px; padding: 12px 0; transition: transform 120ms var(--ease); }
+  .row img { display: block; width: 76px; height: 76px; border-radius: 12px; object-fit: cover; }
+  .row__name { display: block; font-size: 17px; line-height: 1.2; text-wrap: balance; }
+  .row:hover .row__name { text-decoration: underline; text-decoration-color: var(--gold); text-decoration-thickness: 3px; text-underline-offset: 4px; }
+  .row__sub { display: block; margin-top: 2px; font-size: 14px; color: var(--soft); }
+  .row__price { font-size: 20px; line-height: 1; text-align: right; font-variant-numeric: tabular-nums; }
+  .row__price small { display: block; margin-bottom: 3px; font-size: 13px; font-weight: 700; color: var(--soft); }
+  .offers { margin-bottom: 52px; }
+
+  .serve { margin: 0; padding: 0; list-style: none; font-size: min(8.2vw, 38px); font-weight: 800; line-height: 1.16; white-space: nowrap; letter-spacing: -0.02em; text-transform: uppercase; }
+
+  .foot { position: relative; background: var(--black); color: var(--milk); text-align: center; padding: 34px 0 calc(28px + env(safe-area-inset-bottom)); }
+  .pearls { position: absolute; left: 0; right: 0; bottom: calc(100% - 1px); height: 58px; clip-path: inset(1px 0 0);
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='236' height='58'%3E%3Cg fill='%230d0b07'%3E%3Ccircle cx='18' cy='42' r='17'/%3E%3Ccircle cx='53' cy='44' r='17'/%3E%3Ccircle cx='88' cy='42' r='17'/%3E%3Ccircle cx='124' cy='45' r='17'/%3E%3Ccircle cx='160' cy='42' r='17'/%3E%3Ccircle cx='196' cy='44' r='17'/%3E%3Ccircle cx='230' cy='43' r='17'/%3E%3Ccircle cx='-6' cy='43' r='17'/%3E%3Ccircle cx='106' cy='17' r='16'/%3E%3Ccircle cx='178' cy='18' r='16'/%3E%3Cpath d='M0 46h236v12H0z'/%3E%3C/g%3E%3Cg fill='%23fffdf8' opacity='.85'%3E%3Ccircle cx='12' cy='35' r='3'/%3E%3Ccircle cx='47' cy='37' r='3'/%3E%3Ccircle cx='82' cy='35' r='3'/%3E%3Ccircle cx='118' cy='38' r='3'/%3E%3Ccircle cx='154' cy='35' r='3'/%3E%3Ccircle cx='190' cy='37' r='3'/%3E%3Ccircle cx='224' cy='36' r='3'/%3E%3Ccircle cx='100' cy='10' r='3'/%3E%3Ccircle cx='172' cy='11' r='3'/%3E%3C/g%3E%3C/svg%3E") 50% 100% repeat-x; }
+  .foot a:focus-visible { outline-color: var(--gold); }
+  .logo { display: block; width: 220px; height: auto; margin: 0 auto 20px; }
+  .foot address { font-style: normal; }
+  .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 24px; margin-top: 6px; color: var(--gold); font-weight: 700; }
+  .links a, .made { display: inline-flex; align-items: center; min-height: 44px; }
+  .links a:hover, .made:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .made { margin-top: 18px; gap: 0.35em; font-size: 14px; color: #b9b19f; }
+  .made b { color: var(--milk); }
+
+  @media (max-width: 359px) {
+    .col { padding: 0 14px; }
+    .btn { font-size: 14px; gap: 5px; }
+    .row { grid-template-columns: 60px 1fr auto; gap: 10px; }
+    .row img { width: 60px; height: 60px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .badge { animation: none; } .btn, .row { transition: none; } }
+</style>
+<!-- %ANALYTICS% -->
+</head>
+<body>
+<main>
+  <header class="top">
+    <div class="col">
+      <img class="badge" src="/bio/sam/badge.webp" width="840" height="839" alt="Teaspoon El Dorado Hills badge: a smiling Shiba sipping boba. Handcrafted tea, premium boba." fetchpriority="high">
+      <h1>Samantha Tran</h1>
+      <p class="place">Teaspoon El Dorado Hills</p>
+      <nav class="actions" aria-label="Contact">
+        <a data-event="sam_catering" data-hide-after="2027-01-16T00:00:00-08:00" class="btn btn--primary" href="https://teaspoonedh.com/catering">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9h12l-1.4 11.2a1 1 0 0 1-1 .8H8.400a1 1 0 0 1-1-.8zM5 9a7 5 0 0 1 14 0M12 9l1.5-7"/></svg>
+          Holiday catering
+        </a>
+        <a data-event="sam_email" class="btn" href="mailto:teaspooneldoradohills@gmail.com">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg>
+          Email
+        </a>
+        <a data-event="sam_directions" class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=Teaspoon+4420+Town+Center+Blvd+Ste+110+El+Dorado+Hills+CA+95762">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>
+          Directions
+        </a>
+        <a data-event="sam_save_contact" class="btn" href="/bio/sam/samantha-tran.vcf">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="8" r="3.5"/><path d="M3.5 20a6.5 6.5 0 0 1 13 0M19 8v6M16 11h6"/></svg>
+          Save
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="milk">
+    <div class="col">
+      <!-- Offers end January 15, 2027. This section and the main button remove themselves after that. -->
+      <section class="offers" data-hide-after="2027-01-16T00:00:00-08:00" aria-labelledby="offers-h">
+        <h2 id="offers-h">Bring the boba to the party</h2>
+        <p class="note">Catering and events only, through January 15, 2027.</p>
+        <ul class="rows">
+          <li><a data-event="sam_pkg_social" class="row" href="https://teaspoonedh.com/catering">
+            <img src="/bio/sam/onsite.webp" width="253" height="253" alt="">
+            <span><span class="row__name">Teaspoon Social</span><span class="row__sub">On-site catering</span></span>
+            <span class="row__price"><small>From</small>$499</span></a></li>
+          <li><a data-event="sam_pkg_party_pour" class="row" href="https://teaspoonedh.com/catering">
+            <img src="/bio/sam/holiday.webp" width="274" height="274" alt="">
+            <span><span class="row__name">Holiday Party Pour Bundle</span><span class="row__sub">1 free Party Pour</span></span>
+            <span class="row__price">$95</span></a></li>
+          <li><a data-event="sam_pkg_sip_snack" class="row" href="https://teaspoonedh.com/catering">
+            <img src="/bio/sam/combo.webp" width="285" height="285" alt="">
+            <span><span class="row__name">Sip &amp; Snack Combo</span><span class="row__sub">Spam musubi and drinks</span></span>
+            <span class="row__price">$199</span></a></li>
+        </ul>
+      </section>
+      <ul class="serve" aria-label="What we make">
+        <li>Specialty teas</li><li>Vietnamese coffee</li><li>Small batch boba</li>
+      </ul>
+    </div>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="pearls" aria-hidden="true"></div>
+  <div class="col">
+    <img class="logo" src="/bio/sam/logo.webp" width="720" height="301" alt="Teaspoon El Dorado Hills" loading="lazy">
+    <address>4420 Town Center Blvd, Ste 110<br>El Dorado Hills, CA 95762</address>
+    <p class="links"><a data-event="sam_directions" href="https://www.google.com/maps/search/?api=1&amp;query=Teaspoon+4420+Town+Center+Blvd+Ste+110+El+Dorado+Hills+CA+95762">Get directions</a><a data-event="sam_website" href="https://teaspoonedh.com/">teaspoonedh.com</a></p>
+    <a class="made" href="/" data-event="built_by_17hands">Built by <b>17hands.ai</b></a>
+  </div>
+</footer>
+<script src="/bio/assets/tox-bio.js" defer></script>
+</body>
+</html>
