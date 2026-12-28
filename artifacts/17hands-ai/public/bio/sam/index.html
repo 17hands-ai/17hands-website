@@ -44,28 +44,41 @@
   /* The page is a cup: gold tea on top, milk below, pearls settled at the bottom. */
   .top { background: var(--gold); padding: max(28px, env(safe-area-inset-top)) 0 56px; text-align: center; }
   .badge { position: relative; width: min(78vw, 320px); aspect-ratio: 1; margin: 0 auto; }
-  .badge img, .badge svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
-  /* The scalloped ring turns around the logo; the pup sways, then leans in for a sip every 8 seconds. */
+  .badge img, .badge svg, .badge__head { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+  /* The scalloped ring turns around the logo. Every 6.5 seconds, starting right away, the pup dips to
+     the straw, shuts its mouth on it and sips: the cup's pearls stir and three go up the straw. */
+  .badge { --sip: 6.5s; }
   .badge__ring { animation: turn 36s linear infinite; }
-  .badge__head { transform-origin: 50.2% 54%; animation: sip 8s ease-in-out infinite; }
-  .badge circle { opacity: 0; animation: pearl 8s linear infinite; }
-  .badge circle:nth-child(2) { animation-delay: 0.55s; }
-  .badge circle:nth-child(3) { animation-delay: 1.1s; }
+  .badge__head { transform-origin: 50.2% 54%; animation: dip var(--sip) ease-in-out infinite; }
+  .badge__mouth { opacity: 0; animation: shut var(--sip) linear infinite; }
+  .straw { animation: reach var(--sip) ease-in-out infinite; }
+  .stir { animation: stir var(--sip) ease-in-out infinite; }
+  .stir:nth-child(even) { --side: -1; }
+  .sucked { animation: sucked var(--sip) var(--wait) ease-in infinite; }
   @keyframes turn { to { transform: rotate(1turn); } }
-  @keyframes sip {
-    0%, 100% { transform: translateY(-0.4%) rotate(3deg); }
-    16% { transform: translateY(-0.3%) rotate(-3deg); }
-    30% { transform: translateY(-0.4%) rotate(2deg); }
-    39%, 51%, 63% { transform: translateY(0.9%) rotate(0deg); }
-    45%, 57% { transform: translateY(0.5%) rotate(0deg); }
-    72% { transform: translateY(-0.6%) rotate(0deg); }
-    86% { transform: translateY(-0.3%) rotate(-2.5deg); }
+  @keyframes dip {
+    0%, 100% { transform: translateY(-0.3%) rotate(1.5deg); }
+    7%, 21%, 35%, 42% { transform: translateY(1.6%) rotate(0deg); }
+    14%, 28% { transform: translateY(1.25%) rotate(0deg); }
+    49% { transform: translateY(-0.5%) rotate(0deg); }
+    64% { transform: translateY(-0.3%) rotate(-3deg); }
+    82% { transform: translateY(-0.3%) rotate(3deg); }
   }
-  @keyframes pearl {
-    0%, 41% { transform: none; opacity: 0; }
-    42% { transform: none; opacity: 1; }
-    50% { transform: translateY(-134px); opacity: 1; }
-    51%, 100% { transform: translateY(-134px); opacity: 0; }
+  @keyframes shut { 0%, 3% { opacity: 0; } 5%, 43% { opacity: 1; } 45%, 100% { opacity: 0; } }
+  @keyframes reach { 0%, 49%, 100% { transform: none; } 7%, 42% { transform: translateY(-26px); } }
+  @keyframes stir {
+    0%, 7%, 56%, 100% { transform: none; }
+    14%, 28% { transform: translate(calc(var(--side, 1) * 7px), -13px); }
+    21%, 35% { transform: translate(calc(var(--side, 1) * -6px), -5px); }
+    43% { transform: translate(calc(var(--side, 1) * 3px), -9px); }
+  }
+  @keyframes sucked {
+    0%, 8% { transform: none; opacity: 1; }
+    13% { transform: translate(var(--dx), var(--dy)); opacity: 1; }
+    19% { transform: translate(var(--dx), calc(var(--dy) - 160px)); opacity: 1; }
+    19.1%, 50% { transform: translate(var(--dx), calc(var(--dy) - 160px)); opacity: 0; }
+    50.1% { transform: translateY(-26px); opacity: 0; }
+    60%, 100% { transform: none; opacity: 1; }
   }
 
   /* Loose boba. Dark pearls keep to the margins; pale ones pass behind the text, where it stays readable. */
@@ -144,12 +157,27 @@
       <div class="badge">
         <img class="badge__ring" src="/bio/sam/badge-ring.webp" width="840" height="840" alt="" fetchpriority="high">
         <img src="/bio/sam/badge-base.webp" width="840" height="840" alt="Teaspoon El Dorado Hills badge: a smiling Shiba sipping boba. Handcrafted tea, premium boba." fetchpriority="high">
-        <img class="badge__head" src="/bio/sam/badge-head.webp" width="840" height="840" alt="" fetchpriority="high">
+        <div class="badge__head">
+          <img src="/bio/sam/badge-head.webp" width="840" height="840" alt="" fetchpriority="high">
+          <img class="badge__mouth" src="/bio/sam/badge-mouth.webp" width="840" height="840" alt="">
+        </div>
         <img src="/bio/sam/badge-lid.webp" width="840" height="840" alt="">
-        <!-- Pearls travelling up the straw, in the artwork's own pixel coordinates. -->
+        <!-- Straw tip and pearls, in the artwork's own pixel coordinates. -->
         <svg viewBox="37 -6 1212 1212" aria-hidden="true">
-          <clipPath id="straw"><path d="M639 607h21v61h-21zM639 700h21v18h-21z"/></clipPath>
-          <g clip-path="url(#straw)" fill="#3b1a07"><circle cx="649.5" cy="730" r="9"/><circle cx="649.5" cy="730" r="9"/><circle cx="649.5" cy="730" r="9"/></g>
+          <clipPath id="tea"><path d="M639 570h21v98h-21zM639 700h21v18h-21zM583 718h134l-10 170h-114z"/></clipPath>
+          <g class="straw"><path d="M632 660v-53q0-7 7-7h20q7 0 7 7v53z" fill="#000"/><path d="M639 660v-51q0-3 3-3h15q3 0 3 3v51z" fill="#fdb2ba"/></g>
+          <g clip-path="url(#tea)" fill="#3b1a07">
+            <circle class="stir" cx="686" cy="792" r="10.5"/>
+            <circle class="stir" cx="602" cy="837" r="10.5"/>
+            <circle class="stir" cx="626" cy="830" r="10.5"/>
+            <circle class="stir" cx="688" cy="833" r="10.5"/>
+            <circle class="stir" cx="617" cy="862" r="10.5"/>
+            <circle class="stir" cx="647" cy="868" r="10.5"/>
+            <circle class="stir" cx="677" cy="860" r="10.5"/>
+            <circle class="sucked" cx="639" cy="798" r="10" style="--dx: 10.5px; --dy: -60px; --wait: 0s"/>
+            <circle class="sucked" cx="665" cy="815" r="10" style="--dx: -15.5px; --dy: -77px; --wait: 0.5s"/>
+            <circle class="sucked" cx="654" cy="840" r="10" style="--dx: -4.5px; --dy: -102px; --wait: 1s"/>
+          </g>
         </svg>
       </div>
       <h1><a data-event="sam_save_contact_name" href="/bio/sam/samantha-tran.vcf" aria-label="Samantha Tran, save contact">Samantha Tran</a></h1>
