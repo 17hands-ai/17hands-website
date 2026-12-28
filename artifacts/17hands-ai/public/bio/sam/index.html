@@ -77,6 +77,10 @@
 
   .serve { margin: 0; padding: 0; list-style: none; font-size: min(8.2vw, 38px); font-weight: 800; line-height: 1.16; white-space: nowrap; letter-spacing: -0.02em; text-transform: uppercase; }
 
+  .social { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 28px; }
+  .social .btn { background: var(--gold); }
+  .social .btn:hover { background: var(--gold-lo); }
+
   .foot { position: relative; background: var(--black); color: var(--milk); text-align: center; padding: 34px 0 calc(28px + env(safe-area-inset-bottom)); }
   .pearls { position: absolute; left: 0; right: 0; bottom: calc(100% - 1px); height: 58px; clip-path: inset(1px 0 0);
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='236' height='58'%3E%3Cg fill='%230d0b07'%3E%3Ccircle cx='18' cy='42' r='17'/%3E%3Ccircle cx='53' cy='44' r='17'/%3E%3Ccircle cx='88' cy='42' r='17'/%3E%3Ccircle cx='124' cy='45' r='17'/%3E%3Ccircle cx='160' cy='42' r='17'/%3E%3Ccircle cx='196' cy='44' r='17'/%3E%3Ccircle cx='230' cy='43' r='17'/%3E%3Ccircle cx='-6' cy='43' r='17'/%3E%3Ccircle cx='106' cy='17' r='16'/%3E%3Ccircle cx='178' cy='18' r='16'/%3E%3Cpath d='M0 46h236v12H0z'/%3E%3C/g%3E%3Cg fill='%23fffdf8' opacity='.85'%3E%3Ccircle cx='12' cy='35' r='3'/%3E%3Ccircle cx='47' cy='37' r='3'/%3E%3Ccircle cx='82' cy='35' r='3'/%3E%3Ccircle cx='118' cy='38' r='3'/%3E%3Ccircle cx='154' cy='35' r='3'/%3E%3Ccircle cx='190' cy='37' r='3'/%3E%3Ccircle cx='224' cy='36' r='3'/%3E%3Ccircle cx='100' cy='10' r='3'/%3E%3Ccircle cx='172' cy='11' r='3'/%3E%3C/g%3E%3C/svg%3E") 50% 100% repeat-x; }
@@ -151,6 +155,16 @@
       <ul class="serve" aria-label="What we make">
         <li>Specialty teas</li><li>Vietnamese coffee</li><li>Small batch boba</li>
       </ul>
+      <nav class="social" aria-label="Social media">
+        <a data-event="sam_instagram" class="btn" href="https://www.instagram.com/teaspoon_eldoradohills/">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none"/></svg>
+          Instagram
+        </a>
+        <a data-event="sam_facebook" class="btn" href="https://www.facebook.com/teaspoonedh">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M14 21v-7h2.6l.4-3H14V9.2c0-.9.3-1.5 1.6-1.5H17V5.1A20 20 0 0 0 14.8 5C12.6 5 11 6.3 11 8.8V11H8.5v3H11v7z"/></svg>
+          Facebook
+        </a>
+      </nav>
     </div>
   </div>
 </main>

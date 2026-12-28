@@ -32,6 +32,8 @@ FIELDS = [
     "URL:https://teaspoonedh.com/",
     "item1.URL:https://teaspoonedh.com/catering",
     "item1.X-ABLabel:Catering",
+    "X-SOCIALPROFILE;TYPE=instagram:https://www.instagram.com/teaspoon_eldoradohills/",
+    "X-SOCIALPROFILE;TYPE=facebook:https://www.facebook.com/teaspoonedh",
     # No prices or dates: a saved contact outlives the holiday offers.
     "NOTE:Owner of Teaspoon El Dorado Hills. Specialty teas\\, Vietnamese coffee and small batch boba.\\n\\n"
     "Catering for office parties\\, family gatherings and events: on-site drink bar\\, Party Pour bundles\\, "
