@@ -15,7 +15,7 @@
 <meta property="og:site_name" content="The Baltar Group">
 <meta property="og:title" content="Dawn Baltar, REALTOR® · The Baltar Group">
 <meta property="og:description" content="Folsom, El Dorado Hills and Granite Bay real estate with The Baltar Group, powered by eXp Realty.">
-<meta property="og:image" content="%SITE_ORIGIN%/bio/dawn/og-dawn.jpg?v=3">
+<meta property="og:image" content="%SITE_ORIGIN%/bio/dawn/og-dawn.jpg?v=4">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Dawn Baltar, REALTOR®, The Baltar Group, eXp Realty">
@@ -68,6 +68,10 @@ body {
 /* ---------- Header ---------- */
 header { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 18px; }
 .logo { display: block; width: min(100%, 230px); height: auto; filter: drop-shadow(0 6px 14px rgba(0,0,0,.5)); }
+/* DRE team-advertising rule: the broker's name is about as large as the team name in the logo above it. */
+.broker { margin: -6px 0 0; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.broker small { font-size: 12px; font-weight: 300; letter-spacing: .04em; color: var(--ivory-dim); }
+.broker b { font-size: 27px; font-weight: 800; line-height: 1.1; letter-spacing: .02em; }
 /* Flip card: portrait on the front, contact card on the back; turns on its vertical axis. */
 .flip {
   position: relative;
@@ -298,6 +302,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--gold-hi); outli
 
   <header>
     <img class="logo" src="/bio/dawn/logo.webp" alt="Baltar Group, Fine Luxury Homes" width="720" height="459">
+    <p class="broker"><small>powered by</small> <b>eXp Realty</b></p>
     <div class="flip" id="flip">
       <div class="flip-inner">
         <button class="face face-front" type="button" data-flip aria-label="Show Dawn Baltar's contact card">
