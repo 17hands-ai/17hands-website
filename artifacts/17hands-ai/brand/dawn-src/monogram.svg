@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 640 640" width="640" height="640">
+  <!-- DB monogram for /bio/dawn: brushed gold with a bevelled edge, matching the RB and KN marks. Letters are paths, so no font is needed. -->
+  <defs>
+    <linearGradient id="face" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#d9a441"/><stop offset=".3" stop-color="#f3cf7a"/><stop offset=".55" stop-color="#c48f33"/><stop offset=".8" stop-color="#e6b95c"/><stop offset="1" stop-color="#a87423"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffe9ae"/><stop offset=".45" stop-color="#b98230"/><stop offset="1" stop-color="#5e3b0c"/>
+    </linearGradient>
+    <filter id="brushed" x="0" y="0" width="1" height="1">
+      <feTurbulence type="fractalNoise" baseFrequency=".008 .55" numOctaves="3" seed="4" result="n"/>
+      <feColorMatrix in="n" values="0 0 0 0 .3  0 0 0 0 .17  0 0 0 0 .02  1.5 0 0 0 -.56" result="grain"/>
+      <feComposite in="grain" in2="SourceAlpha" operator="in" result="g"/>
+      <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="g"/></feMerge>
+    </filter>
+    <filter id="lift" x="-.2" y="-.2" width="1.4" height="1.4"><feDropShadow dx="-5" dy="7" stdDeviation="7" flood-color="#2a1702" flood-opacity=".75"/></filter>
+    <path id="d" fill-rule="evenodd" d="M24 24H190C314 24 390 104 390 222S314 420 190 420H24ZM116 104V340H186C254 340 296 296 296 222S254 104 186 104Z"/>
+    <path id="b" fill-rule="evenodd" d="M270 220H464C552 220 604 258 604 322C604 362 584 392 550 408C594 422 620 456 620 504C620 574 564 616 468 616H270ZM360 294V380H456C494 380 514 365 514 337S494 294 456 294ZM360 450V542H464C506 542 528 527 528 496S506 450 464 450Z"/>
+  </defs>
+  <g id="D"><use xlink:href="#d" fill="url(#edge)" stroke="url(#edge)" stroke-width="6" stroke-linejoin="round"/><g filter="url(#brushed)"><use xlink:href="#d" fill="url(#face)" stroke="none"/></g><use xlink:href="#d" fill="none" stroke="url(#edge)" stroke-width="11" stroke-linejoin="round"/><use xlink:href="#d" fill="none" stroke="#fff0c2" stroke-opacity=".55" stroke-width="1.5"/></g>
+  <g filter="url(#lift)"><use xlink:href="#b" fill="url(#edge)" stroke="url(#edge)" stroke-width="6" stroke-linejoin="round"/><g filter="url(#brushed)"><use xlink:href="#b" fill="url(#face)"/></g><use xlink:href="#b" fill="none" stroke="url(#edge)" stroke-width="11" stroke-linejoin="round"/><use xlink:href="#b" fill="none" stroke="#fff0c2" stroke-opacity=".55" stroke-width="1.5"/></g>
+</svg>

@@ -86,6 +86,14 @@ export const pages: PageMeta[] = [
     standalone: true,
     noindex: true,
   },
+  // Draft, not indexed: to list it, drop noindex here and the robots meta in its HTML, and add `answers`.
+  {
+    path: "/bio/dawn",
+    title: "Dawn Baltar, REALTOR® · The Baltar Group",
+    description: "Dawn Baltar, REALTOR® and team leader of The Baltar Group, powered by eXp Realty, serving Folsom, El Dorado Hills and Granite Bay. CA DRE Lic# 01150790.",
+    standalone: true,
+    noindex: true,
+  },
   // Family year-in-review, linked from the Christmas card QR code. Private: not indexed or listed.
   {
     path: "/blodgetts2026",

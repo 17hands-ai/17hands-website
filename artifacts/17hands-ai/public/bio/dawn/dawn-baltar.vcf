@@ -1,0 +1,15 @@
+BEGIN:VCARD
+VERSION:3.0
+N:Baltar;Dawn;;;
+FN:Dawn Baltar
+ORG:The Baltar Group\, powered by eXp Realty
+TITLE:REALTOR®\, Team Leader · DRE Lic# 01150790
+TEL;TYPE=CELL,VOICE:+1-916-879-0428
+EMAIL;TYPE=INTERNET,WORK:dawn.baltar@thebaltargroup.com
+ADR;TYPE=WORK:;;4359 Town Center Blvd\, Suite 311;El Dorado Hills;CA;95762;USA
+URL:https://thebaltargroup.com/
+item1.URL:https://17hands.ai/bio/dawn
+item1.X-ABLabel:Links
+X-SOCIALPROFILE;TYPE=instagram:https://www.instagram.com/baltargroup/
+X-SOCIALPROFILE;TYPE=facebook:https://www.facebook.com/dawnbaltarrealtor/
+END:VCARD
