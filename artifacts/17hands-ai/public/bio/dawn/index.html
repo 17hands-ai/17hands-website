@@ -8,14 +8,14 @@
 <meta name="robots" content="noindex, follow">
 <link rel="canonical" href="%SITE_ORIGIN%/bio/dawn">
 <meta name="theme-color" content="#161616">
-<link rel="icon" type="image/png" href="/bio/dawn/favicon.png">
-<link rel="apple-touch-icon" href="/bio/dawn/favicon.png">
+<link rel="icon" type="image/png" href="/bio/dawn/favicon.png?v=2">
+<link rel="apple-touch-icon" href="/bio/dawn/favicon.png?v=2">
 <meta property="og:type" content="profile">
 <meta property="og:url" content="%SITE_ORIGIN%/bio/dawn">
 <meta property="og:site_name" content="The Baltar Group">
 <meta property="og:title" content="Dawn Baltar, REALTOR® · The Baltar Group">
 <meta property="og:description" content="Folsom, El Dorado Hills and Granite Bay real estate with The Baltar Group, powered by eXp Realty.">
-<meta property="og:image" content="%SITE_ORIGIN%/bio/dawn/og-dawn.jpg?v=2">
+<meta property="og:image" content="%SITE_ORIGIN%/bio/dawn/og-dawn.jpg?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Dawn Baltar, REALTOR®, The Baltar Group, eXp Realty">
@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;800&display=swap">
 <style>
-/* Layout: one narrow column on matte black, brushed-gold monogram up top, link "plates" below, contact card at the foot. Single dark theme by brand choice. */
+/* Layout: one narrow column on matte black, Baltar Group logo up top, link "plates" below, contact card at the foot. Single dark theme by brand choice. */
 :root {
   --black: #161616;      /* Matte Black */
   --plate: #1e1e1d;      /* raised surface */
@@ -67,7 +67,7 @@ body {
 
 /* ---------- Header ---------- */
 header { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 18px; }
-.logo { display: block; width: 88px; height: auto; filter: drop-shadow(0 6px 14px rgba(0,0,0,.5)); }
+.logo { display: block; width: min(100%, 230px); height: auto; filter: drop-shadow(0 6px 14px rgba(0,0,0,.5)); }
 /* Flip card: portrait on the front, contact card on the back; turns on its vertical axis. */
 .flip {
   position: relative;
@@ -297,7 +297,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--gold-hi); outli
 <main class="wrap">
 
   <header>
-    <img class="logo" src="/bio/dawn/db-logo.png" alt="DB monogram" width="480" height="480">
+    <img class="logo" src="/bio/dawn/logo.webp" alt="Baltar Group, Fine Luxury Homes" width="720" height="459">
     <div class="flip" id="flip">
       <div class="flip-inner">
         <button class="face face-front" type="button" data-flip aria-label="Show Dawn Baltar's contact card">
@@ -306,7 +306,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--gold-hi); outli
         </button>
         <div class="face face-back" data-flip-back aria-label="Dawn Baltar contact card" role="group" inert>
           <div class="back-inner">
-            <img class="back-logo" src="/bio/dawn/db-logo.png" alt="" width="480" height="480">
+            <img class="back-logo" src="/bio/dawn/emblem.webp" alt="" width="240" height="240">
             <div class="back-name"><b>Dawn Baltar</b><small>Realtor®</small></div>
             <hr class="back-rule">
             <ul class="back-list">
