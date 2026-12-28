@@ -4,7 +4,7 @@
  * (see supabase/migrations).
  */
 import { createClient } from "@supabase/supabase-js";
-import type { IntakeStore, SubmissionRow } from "./store.js";
+import type { IntakeStore, StoredSubmission, SubmissionRow, SubmissionSummary } from "./store.js";
 
 export const SUBMISSIONS_TABLE = "bio_intake_submissions";
 
@@ -66,6 +66,22 @@ export function supabaseStore(options: { url: string; serviceKey: string; bucket
         for (const file of (files ?? []) as Entry[]) if (file.created_at) pending.push({ path: `pending/${folder.name}/${file.name}`, createdAt: file.created_at });
       }
       return pending;
+    },
+    async listSubmissions(limit) {
+      const { data } = must(
+        "list submissions",
+        await client.from(SUBMISSIONS_TABLE).select("id, created_at, status, full_name, business_name").order("created_at", { ascending: false }).limit(limit),
+      );
+      return (data ?? []) as SubmissionSummary[];
+    },
+    async getSubmission(id) {
+      const { data } = must("get submission", await client.from(SUBMISSIONS_TABLE).select("*").eq("id", id).limit(1));
+      const rows = (data ?? []) as StoredSubmission[];
+      return rows[0] ?? null;
+    },
+    async createDownloadUrl(path, seconds, downloadName) {
+      const { data } = must("signed download url", await bucket().createSignedUrl(path, seconds, downloadName ? { download: downloadName } : undefined));
+      return data!.signedUrl;
     },
   };
 }

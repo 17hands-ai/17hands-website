@@ -88,16 +88,7 @@ Build and Deployment). The `api/` folder and `vercel.json` are only picked up fr
 2. **API Keys** > create a key with "Sending access" only.
 3. Choose a sender on the verified domain, e.g. `17hands intake <intake@17hands.ai>`.
 
-#### 4. The link in the email
-
-Open `bio_intake_submissions` in the Supabase **Table Editor**, add a filter `id` `equals` any
-value, and copy the address from the browser. Replace the value with `{id}`. The result looks like:
-
-```
-https://supabase.com/dashboard/project/<project-ref>/editor/<table-id>?schema=public&filter=id%3Aeq%3A{id}
-```
-
-#### 5. Environment variables
+#### 4. Environment variables
 
 Vercel: **Project > Settings > Environment Variables**. Add each for **Production** and
 **Preview**, and mark the four secrets as **Sensitive**. Locally, copy `.env.example` to `.env`.
@@ -113,7 +104,6 @@ Vercel: **Project > Settings > Environment Variables**. Add each for **Productio
 | `INTAKE_EMAIL_FROM` | Sender on your verified domain | no |
 | `INTAKE_NOTIFY_EMAIL` | Where notices are sent | no |
 | `INTAKE_REPLY_TO` | Optional. Where a client's reply to their confirmation goes. Defaults to `info@17hands.ai`. | no |
-| `INTAKE_SUBMISSION_URL_TEMPLATE` | The link from step 4 | no |
 | `INTAKE_SIGNING_SECRET` | Output of `openssl rand -base64 48` | **yes** |
 | `INTAKE_ALLOWED_ORIGINS` | `https://17hands.ai` | no |
 | `CRON_SECRET` | Output of `openssl rand -base64 32`. Production only is enough. | **yes** |
@@ -161,9 +151,23 @@ Either one failing is logged and does not fail the submission.
 
 ### Reading a submission
 
-The email link opens the row in Supabase. For something easier to read, with the images, save the
-submission to a folder on your machine. This needs `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`
-in `.env`.
+The link in the notice email opens the submission at `/intake-admin`, a private page that shows
+the answers, the photo and the logo, with download and copy buttons. It is read-only.
+
+There is no password. The page emails a sign-in link to `INTAKE_NOTIFY_EMAIL` and to nobody else;
+the address is never taken from the request. The link works once and for 15 minutes, and signs
+that browser in for 14 days (an HttpOnly, Secure, SameSite=Strict cookie scoped to the admin API).
+Requests for a link are rate limited per address and in total, so the page cannot be used to
+flood the inbox. Whoever can read that inbox can read submissions, so the inbox is the thing to
+protect. Sessions are stateless: "Sign out" clears the cookie in that browser, and changing
+`INTAKE_SIGNING_SECRET` ends every session at once. Photos are shown through Supabase links that
+expire after an hour. The code is `server/intake/admin.ts` and `public/intake-admin/`.
+
+Under `pnpm dev` the page is at `/intake-admin/index.html`, and without Resend keys the sign-in
+link is printed to the terminal.
+
+To keep a copy on your machine instead, save the submission to a folder. This needs
+`SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` in `.env`.
 
 ```bash
 pnpm intake:export

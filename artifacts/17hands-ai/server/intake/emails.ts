@@ -107,10 +107,21 @@ ${STEPS.map(
   return { subject: `We received your bio page details (ref ${ref})`, text, html };
 }
 
-/** The owner's notice: who, which submission, and a link. Answers and files stay in Supabase. */
-export function noticeEmail({ id, fullName, urlTemplate }: { id: string; fullName: string; urlTemplate: string }) {
+/** Where the owner reads a submission: the private page, which asks them to sign in first. */
+export const adminUrl = (id?: string) => `${SITE}/intake-admin${id ? `?id=${id}` : ""}`;
+
+/** The owner's notice: who, which submission, and a link. Answers and files stay behind the sign-in. */
+export function noticeEmail({ id, fullName }: { id: string; fullName: string }) {
   return {
     subject: `New bio page intake (ref ${reference(id)})`,
-    text: `${fullName} sent their bio page details.\n\nReference: ${reference(id)}\n\nOpen the submission:\n${urlTemplate.replaceAll("{id}", id)}\n`,
+    text: `${fullName} sent their bio page details.\n\nReference: ${reference(id)}\n\nOpen the submission:\n${adminUrl(id)}\n`,
+  };
+}
+
+/** The owner's sign-in link. It carries no client data, and whoever holds it can sign in once, for 15 minutes. */
+export function signInEmail({ url }: { url: string }) {
+  return {
+    subject: "Your 17hands sign-in link",
+    text: `Open this link to see your bio page submissions:\n\n${url}\n\nIt works once and expires in 15 minutes. Open it on the device you want to stay signed in on.\n\nIf you did not ask for this, ignore this email. Nobody can sign in without the link.\n`,
   };
 }

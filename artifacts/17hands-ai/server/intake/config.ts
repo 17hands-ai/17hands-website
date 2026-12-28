@@ -4,11 +4,12 @@
  * fall back to stand-ins (memory storage, Cloudflare's public test key, email printed to the terminal).
  */
 import { CONTACT_EMAIL } from "../../src/lib/site.js";
-import { confirmationEmail, noticeEmail } from "./emails.js";
+import type { AdminDeps } from "./admin.js";
+import { confirmationEmail, noticeEmail, signInEmail } from "./emails.js";
 import type { IntakeDeps } from "./handlers.js";
 import type { PurgeDeps } from "./purge.js";
 import { MemoryStore } from "./memory-store.js";
-import { supabaseStore, SUBMISSIONS_TABLE } from "./supabase-store.js";
+import { supabaseStore } from "./supabase-store.js";
 
 type Env = Record<string, string | undefined>;
 
@@ -33,9 +34,9 @@ const sendWithResend = async (apiKey: string, message: Record<string, unknown>) 
 };
 
 const resendNotifier =
-  (options: { apiKey: string; from: string; to: string; urlTemplate: string }) =>
+  (options: { apiKey: string; from: string; to: string }) =>
   ({ id, fullName }: { id: string; fullName: string }) =>
-    sendWithResend(options.apiKey, { from: options.from, to: [options.to], ...noticeEmail({ id, fullName, urlTemplate: options.urlTemplate }) });
+    sendWithResend(options.apiKey, { from: options.from, to: [options.to], ...noticeEmail({ id, fullName }) });
 
 /** The client's receipt. Replies go to the public contact address, not the sending address. */
 const resendConfirmer =
@@ -67,12 +68,9 @@ export function productionDeps(env: Env = process.env): IntakeDeps {
     "RESEND_API_KEY",
     "INTAKE_EMAIL_FROM",
     "INTAKE_NOTIFY_EMAIL",
-    "INTAKE_SUBMISSION_URL_TEMPLATE",
     "INTAKE_SIGNING_SECRET",
   ]);
   if (env.INTAKE_SIGNING_SECRET!.length < 32) throw new Error("INTAKE_SIGNING_SECRET must be at least 32 characters.");
-  // Vercel sets these per deployment, which lets the form work on preview URLs without extra setup.
-  const deploymentOrigins = [env.VERCEL_URL, env.VERCEL_BRANCH_URL].filter(Boolean).map((host) => `https://${host}`);
   cached = {
     store: supabaseStore({
       url: env.SUPABASE_URL!,
@@ -84,7 +82,6 @@ export function productionDeps(env: Env = process.env): IntakeDeps {
       apiKey: env.RESEND_API_KEY!,
       from: env.INTAKE_EMAIL_FROM!,
       to: env.INTAKE_NOTIFY_EMAIL!,
-      urlTemplate: env.INTAKE_SUBMISSION_URL_TEMPLATE!,
     }),
     confirm: resendConfirmer({
       apiKey: env.RESEND_API_KEY!,
@@ -92,7 +89,7 @@ export function productionDeps(env: Env = process.env): IntakeDeps {
       replyTo: replyAddress(env),
     }),
     signingSecret: env.INTAKE_SIGNING_SECRET!,
-    allowedOrigins: [...list(env.INTAKE_ALLOWED_ORIGINS || "https://17hands.ai"), ...deploymentOrigins],
+    allowedOrigins: allowedOrigins(env),
   };
   return cached;
 }
@@ -111,6 +108,46 @@ export function purgeDeps(env: Env = process.env): PurgeDeps {
   };
 }
 
+const allowedOrigins = (env: Env) => [
+  ...list(env.INTAKE_ALLOWED_ORIGINS || "https://17hands.ai"),
+  // Vercel sets these per deployment, which lets preview URLs work without extra setup.
+  ...[env.VERCEL_URL, env.VERCEL_BRANCH_URL].filter(Boolean).map((host) => `https://${host}`),
+];
+
+/** The owner's private view: storage, the sign-in email, and the secret that signs links and sessions. */
+export function adminDeps(env: Env = process.env): AdminDeps {
+  required(env, ["SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY", "RESEND_API_KEY", "INTAKE_EMAIL_FROM", "INTAKE_NOTIFY_EMAIL", "INTAKE_SIGNING_SECRET"]);
+  if (env.INTAKE_SIGNING_SECRET!.length < 32) throw new Error("INTAKE_SIGNING_SECRET must be at least 32 characters.");
+  return {
+    store: supabaseStore({
+      url: env.SUPABASE_URL!,
+      serviceKey: env.SUPABASE_SERVICE_ROLE_KEY!,
+      bucket: env.SUPABASE_INTAKE_BUCKET || "bio-intake",
+    }),
+    sendLink: (url) => sendWithResend(env.RESEND_API_KEY!, { from: env.INTAKE_EMAIL_FROM!, to: [env.INTAKE_NOTIFY_EMAIL!], ...signInEmail({ url }) }),
+    signingSecret: env.INTAKE_SIGNING_SECRET!,
+    allowedOrigins: allowedOrigins(env),
+  };
+}
+
+/** `pnpm dev`: real services when their keys are in .env, otherwise memory storage and the link printed to the terminal. */
+export function devAdminDeps(env: Env, origins: string[], memory: MemoryStore): AdminDeps {
+  const hasSupabase = Boolean(env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY);
+  const hasResend = Boolean(env.RESEND_API_KEY && env.INTAKE_EMAIL_FROM && env.INTAKE_NOTIFY_EMAIL);
+  return {
+    store: hasSupabase
+      ? supabaseStore({ url: env.SUPABASE_URL!, serviceKey: env.SUPABASE_SERVICE_ROLE_KEY!, bucket: env.SUPABASE_INTAKE_BUCKET || "bio-intake" })
+      : memory,
+    sendLink: hasResend
+      ? (url) => sendWithResend(env.RESEND_API_KEY!, { from: env.INTAKE_EMAIL_FROM!, to: [env.INTAKE_NOTIFY_EMAIL!], ...signInEmail({ url }) })
+      : async (url) => {
+          console.log(`[bio-intake dev] sign-in email not sent (no Resend keys). The link:\n${url}`);
+        },
+    signingSecret: env.INTAKE_SIGNING_SECRET || "dev-only-signing-secret-not-for-production",
+    allowedOrigins: origins,
+  };
+}
+
 /**
  * Dependencies for `pnpm dev`. Each service is real when its keys are in .env and a stand-in
  * when they are not, so the form can be reviewed before any account exists.
@@ -118,14 +155,13 @@ export function purgeDeps(env: Env = process.env): PurgeDeps {
 export function devDeps(env: Env, origins: string[], memory: MemoryStore): IntakeDeps {
   const hasSupabase = Boolean(env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY);
   const hasResend = Boolean(env.RESEND_API_KEY && env.INTAKE_EMAIL_FROM && env.INTAKE_NOTIFY_EMAIL);
-  const urlTemplate = env.INTAKE_SUBMISSION_URL_TEMPLATE || `(set INTAKE_SUBMISSION_URL_TEMPLATE) ${SUBMISSIONS_TABLE} id {id}`;
   return {
     store: hasSupabase
       ? supabaseStore({ url: env.SUPABASE_URL!, serviceKey: env.SUPABASE_SERVICE_ROLE_KEY!, bucket: env.SUPABASE_INTAKE_BUCKET || "bio-intake" })
       : memory,
     verifyTurnstile: turnstileVerifier(env.TURNSTILE_SECRET_KEY || TURNSTILE_TEST_SECRET),
     notify: hasResend
-      ? resendNotifier({ apiKey: env.RESEND_API_KEY!, from: env.INTAKE_EMAIL_FROM!, to: env.INTAKE_NOTIFY_EMAIL!, urlTemplate })
+      ? resendNotifier({ apiKey: env.RESEND_API_KEY!, from: env.INTAKE_EMAIL_FROM!, to: env.INTAKE_NOTIFY_EMAIL! })
       : async ({ id, fullName }) => {
           console.log(`[bio-intake dev] email not sent (no Resend keys). Would say: ${fullName} sent their bio page details. Submission ${id}.`);
         },

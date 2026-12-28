@@ -25,6 +25,16 @@ export interface SubmissionRow {
   delete_files_after: string;
 }
 
+/** A row as the database returns it: what the form stored, plus the columns the database fills in. */
+export interface StoredSubmission extends SubmissionRow {
+  created_at: string;
+  status: string;
+  notified_at: string | null;
+  files_deleted_at: string | null;
+}
+
+export type SubmissionSummary = Pick<StoredSubmission, "id" | "created_at" | "status" | "full_name" | "business_name">;
+
 export interface IntakeStore {
   /** Count this request against `key` in the current window and return the new count. */
   hitRateLimit(key: string, windowSeconds: number): Promise<number>;
@@ -41,4 +51,9 @@ export interface IntakeStore {
   markFilesDeleted(id: string, at: string): Promise<void>;
   /** Every upload still under pending/, i.e. started and not yet submitted. */
   listPending(): Promise<{ path: string; createdAt: string }[]>;
+  /** Newest first, for the owner's private view. */
+  listSubmissions(limit: number): Promise<SubmissionSummary[]>;
+  getSubmission(id: string): Promise<StoredSubmission | null>;
+  /** A link to one stored file that stops working after `seconds`. With `downloadName` the browser saves it under that name. */
+  createDownloadUrl(path: string, seconds: number, downloadName?: string): Promise<string>;
 }
