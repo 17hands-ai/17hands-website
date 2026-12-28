@@ -15,7 +15,7 @@
 <meta property="og:site_name" content="The Baltar Group">
 <meta property="og:title" content="Dawn Baltar, REALTOR® · The Baltar Group">
 <meta property="og:description" content="Folsom, El Dorado Hills and Granite Bay real estate with The Baltar Group, powered by eXp Realty.">
-<meta property="og:image" content="%SITE_ORIGIN%/bio/dawn/og-dawn.jpg?v=4">
+<meta property="og:image" content="%SITE_ORIGIN%/bio/dawn/og-dawn.jpg?v=5">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Dawn Baltar, REALTOR®, The Baltar Group, eXp Realty">
@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;800&display=swap">
 <style>
-/* Layout: one narrow column on matte black, Baltar Group logo up top, link "plates" below, contact card at the foot. Single dark theme by brand choice. */
+/* Layout: one narrow column on matte black, portrait up top, link "plates" below, contact card and Baltar Group logo at the foot. Single dark theme by brand choice. */
 :root {
   --black: #161616;      /* Matte Black */
   --plate: #1e1e1d;      /* raised surface */
@@ -67,11 +67,6 @@ body {
 
 /* ---------- Header ---------- */
 header { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 18px; }
-.logo { display: block; width: min(100%, 230px); height: auto; filter: drop-shadow(0 6px 14px rgba(0,0,0,.5)); }
-/* DRE team-advertising rule: the broker's name is about as large as the team name in the logo above it. */
-.broker { margin: -6px 0 0; display: flex; flex-direction: column; align-items: center; gap: 2px; }
-.broker small { font-size: 12px; font-weight: 300; letter-spacing: .04em; color: var(--ivory-dim); }
-.broker b { font-size: 27px; font-weight: 800; line-height: 1.1; letter-spacing: .02em; }
 /* Flip card: portrait on the front, contact card on the back; turns on its vertical axis. */
 .flip {
   position: relative;
@@ -170,6 +165,12 @@ h1 {
 }
 .rule { width: 100%; max-width: 280px; height: 1px; background: linear-gradient(90deg, transparent, var(--gold), transparent); border: 0; margin: 4px 0 0; }
 .tagline { margin: 0; font-weight: 300; font-size: 14px; letter-spacing: .1em; color: var(--ivory); }
+
+/* Team and broker on one line, same size: DRE team-advertising rule. */
+.pair { margin: 0; display: flex; align-items: center; justify-content: center; gap: 14px; font-weight: 500; font-size: 14px; letter-spacing: .05em; white-space: nowrap; }
+.pair img { width: 30px; height: 30px; margin-right: -4px; }
+.pair span + span { border-left: 1px solid var(--gold); padding-left: 14px; line-height: 18px; }
+@media (max-width: 340px) { .pair { font-size: 12px; gap: 10px; } .pair span + span { padding-left: 10px; } }
 
 /* ---------- Quick actions ---------- */
 .quick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
@@ -270,9 +271,10 @@ nav { display: flex; flex-direction: column; gap: 12px; }
 .socials svg { width: 18px; height: 18px; fill: var(--gold); }
 
 footer { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
-/* DRE team-advertising rule: the broker is shown as prominently as the team name, so both use .brokerage b. */
+/* DRE team-advertising rule: the broker's name is about as large as the team name in the logo. */
 .brokerage { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-.brokerage b { font-weight: 500; font-size: 15px; letter-spacing: .08em; }
+.brokerage img { display: block; width: 190px; height: auto; margin-bottom: 8px; }
+.brokerage b { font-weight: 800; font-size: 21px; letter-spacing: .02em; }
 .brokerage b a { color: inherit; text-decoration: none; }
 .brokerage b a:hover { color: var(--gold-hi); }
 .brokerage small { font-weight: 300; font-size: 12px; color: var(--ivory-dim); letter-spacing: .04em; }
@@ -301,8 +303,6 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--gold-hi); outli
 <main class="wrap">
 
   <header>
-    <img class="logo" src="/bio/dawn/logo.webp" alt="Baltar Group, Fine Luxury Homes" width="720" height="459">
-    <p class="broker"><small>powered by</small> <b>eXp Realty</b></p>
     <div class="flip" id="flip">
       <div class="flip-inner">
         <button class="face face-front" type="button" data-flip aria-label="Show Dawn Baltar's contact card">
@@ -334,6 +334,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--gold-hi); outli
       <hr class="rule">
     </div>
     <p class="tagline">Who you work with matters.</p>
+    <p class="pair"><img src="/bio/dawn/emblem.webp" alt="" width="240" height="240"><span>The Baltar Group</span> <span>eXp Realty</span></p>
   </header>
 
   <div class="quick" aria-label="Quick contact">
@@ -439,7 +440,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--gold-hi); outli
 
   <footer>
     <div class="brokerage">
-      <b><a data-event="dawn_website" href="https://thebaltargroup.com/" target="_blank" rel="noopener">The Baltar Group</a></b>
+      <a data-event="dawn_website" href="https://thebaltargroup.com/" target="_blank" rel="noopener"><img src="/bio/dawn/logo.webp" alt="The Baltar Group, Fine Luxury Homes" width="720" height="459" loading="lazy"></a>
       <small>powered by</small>
       <b><a data-event="dawn_exprealty" href="https://exprealty.com/" target="_blank" rel="noopener">eXp Realty</a></b>
     </div>
