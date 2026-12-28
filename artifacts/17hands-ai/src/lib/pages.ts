@@ -82,7 +82,7 @@ export const pages: PageMeta[] = [
   {
     path: "/bio/sam",
     title: "Samantha Tran · Teaspoon El Dorado Hills",
-    description: "Specialty teas, Vietnamese coffee and small batch boba in El Dorado Hills. Request catering, get directions or email the shop.",
+    description: "Specialty teas, Vietnamese coffee and small batch boba in El Dorado Hills. Request catering, email the shop or save the contact.",
     standalone: true,
     noindex: true,
   },
