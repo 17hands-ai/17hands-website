@@ -11,10 +11,11 @@ Edit FIELDS and rerun; never hand-edit the .vcf.
 
 import base64
 import io
+import math
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageChops, ImageDraw
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 OUT = Path(__file__).resolve().parent.parent / "public" / "bio" / "sam"
 GOLD = (251, 192, 5)
@@ -34,6 +35,11 @@ FIELDS = [
     "item1.X-ABLabel:Catering",
     "X-SOCIALPROFILE;TYPE=instagram:https://www.instagram.com/teaspoon_eldoradohills/",
     "X-SOCIALPROFILE;TYPE=facebook:https://www.facebook.com/teaspoonedh",
+    # Android ignores X-SOCIALPROFILE, so the same two go in as labelled links.
+    "item2.URL:https://www.instagram.com/teaspoon_eldoradohills/",
+    "item2.X-ABLabel:Instagram",
+    "item3.URL:https://www.facebook.com/teaspoonedh",
+    "item3.X-ABLabel:Facebook",
     # No prices or dates: a saved contact outlives the holiday offers.
     "NOTE:Owner of Teaspoon El Dorado Hills. Specialty teas\\, Vietnamese coffee and small batch boba.\\n\\n"
     "Catering for office parties\\, family gatherings and events: on-site drink bar\\, Party Pour bundles\\, "
@@ -41,9 +47,8 @@ FIELDS = [
 ]
 
 
-def cut_badge(path: Path) -> Image.Image:
-    """Drop the white paper around the badge. Its outline is black, so edge brightness is transparency."""
-    src = Image.open(path).convert("RGB")
+def cut_badge_alpha(src: Image.Image) -> Image.Image:
+    """Opacity with the white paper dropped. The outline is black, so edge brightness is transparency."""
     grey = src.convert("L")
     # Flood the light area from the corners only, so white inside the badge is kept.
     light = grey.point(lambda v: 255 if v > 24 else 0)
@@ -51,11 +56,159 @@ def cut_badge(path: Path) -> Image.Image:
         if light.getpixel(corner) == 255:
             ImageDraw.floodfill(light, corner, 128)
     outside = light.point(lambda v: 255 if v == 128 else 0)
-    alpha = Image.composite(grey.point(lambda v: 0 if v > 225 else 255 - v), Image.new("L", src.size, 255), outside)
-    rgb = Image.composite(Image.new("RGB", src.size, (0, 0, 0)), src, outside)
+    return Image.composite(grey.point(lambda v: 0 if v > 225 else 255 - v), Image.new("L", src.size, 255), outside)
+
+
+def cut_badge(path: Path) -> Image.Image:
+    src = Image.open(path).convert("RGB")
+    alpha = cut_badge_alpha(src)
+    # Soft edge pixels go black, so no white fringe shows.
+    rgb = Image.composite(src, Image.new("RGB", src.size, BLACK), alpha.point(lambda v: 255 if v == 255 else 0))
     out = rgb.convert("RGBA")
     out.putalpha(alpha)
     return out.crop(alpha.getbbox())
+
+
+# Badge geometry, in headshot.png pixels.
+DISC = (643, 600)  # centre of the cream disc; the ring turns around it
+DISC_R = 462
+SCALLOP = (646.1, 604.8)  # centre the 16 lobes were drawn around
+LOBES = 16
+RIBBON = (502, 733)  # rows the black ribbon covers
+HALF = 606  # half the side of the square the layers share
+CREAM, BLACK, ORANGE, PEACH, PINK = (254, 246, 234), (0, 0, 0), (255, 150, 0), (253, 233, 216), (253, 178, 186)
+
+
+def region(src: Image.Image, seeds, grow: int) -> Image.Image:
+    """Areas enclosed by the drawing's black outline, plus the outline itself."""
+    lit = src.convert("L").point(lambda v: 255 if v > 90 else 0)
+    for seed in seeds:
+        if lit.getpixel(seed) == 255:
+            ImageDraw.floodfill(lit, seed, 128)
+    mask = lit.point(lambda v: 255 if v == 128 else 0).filter(ImageFilter.MaxFilter(grow * 2 + 1))
+    # Close what the outline surrounds (nose, eyes).
+    hole = mask.copy()
+    ImageDraw.floodfill(hole, (0, 0), 128)
+    return hole.point(lambda v: 0 if v == 128 else 255)
+
+
+def lift(src: Image.Image, mask: Image.Image, seeds) -> Image.Image:
+    """Cut a region out. Past the black outline everything is bright, so brightness is transparency."""
+    inner = region(src, seeds, 5)
+    out = Image.new("RGBA", src.size)
+    a, m, n, o = src.load(), mask.load(), inner.load(), out.load()
+    left, top, right, bottom = mask.getbbox()
+    for y in range(top, bottom):
+        for x in range(left, right):
+            if not m[x, y]:
+                continue
+            if n[x, y]:
+                o[x, y] = (*a[x, y], 255)
+            else:
+                alpha = 1 - max(a[x, y]) / 240
+                o[x, y] = (0, 0, 0, max(0, min(255, round(alpha * 265))))
+    return out
+
+
+def build_ring(src: Image.Image) -> Image.Image:
+    """The ribbon hides part of the ring, so rebuild all of it by mirroring one clean half lobe."""
+    size, step = HALF * 2, 2 * math.pi / LOBES
+    a = src.load()
+
+    def outer(t):
+        r = 640.0
+        while r > 480:
+            x, y = SCALLOP[0] + r * math.cos(t), SCALLOP[1] + r * math.sin(t)
+            if 0 <= x < src.width and 0 <= y < src.height and sum(a[int(x), int(y)]) < 240:
+                return r
+            r -= 0.5
+        return 0
+
+    # Highest point of the lobe nearest the lower right, clear of ribbon and lettering.
+    peak = max((math.radians(d / 4) for d in range(4 * 45, 4 * 68)), key=outer)
+    n = 200
+    raw = [outer(peak + step / 2 * i / n) for i in range(n + 1)]
+    edge = [sum(raw[abs(k) if k <= n else 2 * n - k] for k in range(i - 6, i + 7)) / 13 for i in range(n + 1)]
+    out = Image.new("RGBA", (size, size))
+    o = out.load()
+    for y in range(size):
+        for x in range(size):
+            dx, dy = x - HALF, y - HALF
+            r = math.hypot(dx, dy)
+            if not 430 < r < 606:
+                continue
+            t = math.atan2(dy, dx) % step
+            t = min(t, step - t)
+            rim = edge[round(t / (step / 2) * n)]
+            if r > rim - 14:
+                o[x, y] = (0, 0, 0, round(255 * max(0, min(1, rim + 0.5 - r))))
+                continue
+            q = max(r, 492)  # inside the band there is only cream, so hold the innermost gold
+            o[x, y] = a[round(SCALLOP[0] + q * math.cos(peak + t)), round(SCALLOP[1] + q * math.sin(peak + t))]
+    return out
+
+
+def build_badge(path: Path) -> dict:
+    """Split the badge into layers: the turning ring, the still base, the pup's head, and the lid it dips behind."""
+    src = Image.open(path).convert("RGB")
+    head_seeds = [(645, 420), (450, 400), (840, 400), (480, 400), (815, 400), (650, 590)]
+    lid_seeds = [(600, 640), (700, 640), (650, 680), (650, 650)]
+    head_mask, lid_mask = region(src, head_seeds, 12), region(src, lid_seeds, 12)
+    pen = ImageDraw.Draw(lid_mask)
+    pen.rectangle((0, 701, src.width, src.height), fill=0)
+    # Above the rim keep only the dome; the chin line it crosses belongs to the head.
+    pen.rectangle((0, 0, 569, 659), fill=0)
+    pen.rectangle((732, 0, src.width, 659), fill=0)
+
+    lid = lift(src, lid_mask, lid_seeds)
+    # The straw reaches a little higher than drawn, so it still meets the tongue when the head lifts.
+    pen = ImageDraw.Draw(lid)
+    pen.rounded_rectangle((632, 600, 666, 626), radius=7, fill=BLACK)
+    pen.rounded_rectangle((639, 606, 660, 640), radius=3, fill=PINK)
+
+    # Chin: the lid hides it in the drawing, so paint it in before cutting the head out.
+    chin = Image.new("L", src.size, 0)
+    ImageDraw.Draw(chin).ellipse((453, 458, 837, 672), fill=255)
+    pen = ImageDraw.Draw(chin)
+    pen.rectangle((0, 0, 566, src.height), fill=0)
+    pen.rectangle((732, 0, src.width, src.height), fill=0)
+    tongue = region(src, [(650, 590)], 12)
+    pen = ImageDraw.Draw(tongue)
+    pen.rectangle((0, 613, src.width, src.height), fill=0)
+    pen.rectangle((0, 0, 623, src.height), fill=0)
+    pen.rectangle((677, 0, src.width, src.height), fill=0)
+    behind = ImageChops.subtract(ImageChops.darker(lid_mask, chin), tongue)
+    face = src.copy()
+    under = Image.new("RGB", src.size, PEACH)
+    ImageDraw.Draw(under).ellipse((453, 458, 837, 672), outline=BLACK, width=12)
+    face.paste(under, (0, 0), behind)
+    head = lift(face, ImageChops.lighter(ImageChops.subtract(head_mask, lid_mask), ImageChops.lighter(behind, tongue)), head_seeds)
+    head = Image.composite(face.convert("RGBA"), head, behind)
+
+    # Base: the drawing with the head removed and what was behind it filled in.
+    base = src.copy()
+    fill = Image.new("RGB", src.size, CREAM)
+    pen = ImageDraw.Draw(fill)
+    pen.rectangle((0, RIBBON[0], src.width, RIBBON[1]), fill=BLACK)
+    pen.polygon([(497, 662), (508, 645), (525, 631), (560, 616), (730, 616), (768, 630), (785, 643), (797, 662), (797, 700), (497, 700)], fill=ORANGE)
+    # Two pixels of slack clears the outline's soft edge, which would leave a halo behind the head.
+    base.paste(fill, (0, 0), head_mask.filter(ImageFilter.MaxFilter(5)))
+    base.paste(lid, (0, 0), lid)
+    pen = ImageDraw.Draw(base)
+    rim = [c + s * DISC_R for s in (-1, 1) for c in DISC]
+    for start, end in ((17, 163), (193, 347)):  # the ribbon passes over the rest
+        pen.arc(rim, start, end, fill=(168, 118, 28), width=3)
+    big = Image.new("L", (src.width * 2, src.height * 2), 0)
+    ImageDraw.Draw(big).ellipse([2 * (c + s * DISC_R) for s in (-1, 1) for c in DISC], fill=255)
+    shape = big.resize(src.size, Image.LANCZOS)
+    paper = cut_badge_alpha(src)
+    ImageDraw.Draw(paper).rectangle((0, 0, src.width, RIBBON[0] - 1), fill=0)
+    ImageDraw.Draw(paper).rectangle((0, RIBBON[1] + 1, src.width, src.height), fill=0)
+    base = base.convert("RGBA")
+    base.putalpha(ImageChops.lighter(shape, paper))
+
+    box = (DISC[0] - HALF, DISC[1] - HALF, DISC[0] + HALF, DISC[1] + HALF)
+    return {"ring": build_ring(src), "base": base.crop(box), "head": head.crop(box), "lid": lid.crop(box)}
 
 
 def cut_logo(path: Path) -> Image.Image:
@@ -92,7 +245,8 @@ def main() -> None:
 
     badge = cut_badge(intake / "headshot.png")
     logo = cut_logo(intake / "logo.png")
-    fit(badge, 840).save(OUT / "badge.webp", quality=88, method=6)
+    for name, layer in build_badge(intake / "headshot.png").items():
+        fit(layer, 840).save(OUT / f"badge-{name}.webp", quality=88, method=6)
     fit(logo, 720).save(OUT / "logo.webp", quality=90, method=6)
 
     icon = Image.new("RGBA", (180, 180))
