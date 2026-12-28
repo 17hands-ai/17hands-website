@@ -19,14 +19,23 @@ from PIL import Image, ImageChops, ImageDraw
 OUT = Path(__file__).resolve().parent.parent / "public" / "bio" / "sam"
 GOLD = (251, 192, 5)
 
-# No TEL: Sam has not said whether the number on the form may be public.
+# The phone belongs in this card only; the page itself does not show it.
+# Commas and semicolons in text values must be escaped as \\, and \\;
 FIELDS = [
     "N:Tran;Samantha;;;",
     "FN:Samantha Tran",
     "ORG:Teaspoon El Dorado Hills",
-    "EMAIL;TYPE=INTERNET,WORK:teaspooneldoradohills@gmail.com",
+    "TITLE:Owner",
+    "TEL;TYPE=CELL,VOICE:+1-408-603-9600",
+    "EMAIL;TYPE=INTERNET,WORK:teaspoonsocial@gmail.com",
     "ADR;TYPE=WORK:;;4420 Town Center Blvd\\, Ste 110;El Dorado Hills;CA;95762;USA",
     "URL:https://teaspoonedh.com/",
+    "item1.URL:https://teaspoonedh.com/catering",
+    "item1.X-ABLabel:Catering",
+    # No prices or dates: a saved contact outlives the holiday offers.
+    "NOTE:Owner of Teaspoon El Dorado Hills. Specialty teas\\, Vietnamese coffee and small batch boba.\\n\\n"
+    "Catering for office parties\\, family gatherings and events: on-site drink bar\\, Party Pour bundles\\, "
+    "and Spam musubi and drinks combos. Request a date: https://teaspoonedh.com/catering",
 ]
 
 
