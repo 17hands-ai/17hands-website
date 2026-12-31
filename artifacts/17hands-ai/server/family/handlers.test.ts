@@ -213,4 +213,14 @@ describe("public photos and env content", () => {
     expect(() => withEnvContent(store, "{nope")).toThrow(/not valid JSON/);
     expect(() => withEnvContent(store, "{}")).toThrow(/needs year/);
   });
+
+  it("reads a gzip-compressed FAMILY_CONTENT_JSON", async () => {
+    const { withEnvContent } = await import("./config.js");
+    const { gzipSync } = await import("node:zlib");
+    const store = new MemoryFamilyStore();
+    const json = JSON.stringify({ year: 2026, title: "Год ✨", intro: "", highlights: [], people: [] });
+    const wrapped = withEnvContent(store, `gzip:${gzipSync(json).toString("base64")}`);
+    expect((await wrapped.getContent(2026))?.title).toBe("Год ✨");
+    expect(() => withEnvContent(store, "gzip:not-gzip")).toThrow(/not valid JSON/);
+  });
 });
