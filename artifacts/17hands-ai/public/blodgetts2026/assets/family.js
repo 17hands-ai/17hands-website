@@ -42,8 +42,13 @@
       rel: "noopener noreferrer",
       text: handle,
     });
-  // **like this** becomes bold; never parsed as HTML.
-  const bold = (text) => text.split(/\*\*(.+?)\*\*/).map((part, i) => (i % 2 ? el("strong", { text: part }) : part));
+  // **like this** becomes bold; never parsed as HTML. A bold bare domain (**example.com**) becomes a
+  // link to https://example.com/; the strict pattern means the URL holds only letters, digits, dots and hyphens.
+  const DOMAIN = /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}$/i;
+  const siteLink = (domain) =>
+    el("a", { class: "inline-link", href: `https://${domain}/`, target: "_blank", rel: "noopener noreferrer" }, el("strong", { text: domain }));
+  const bold = (text) =>
+    text.split(/\*\*(.+?)\*\*/).map((part, i) => (i % 2 ? (DOMAIN.test(part) ? siteLink(part) : el("strong", { text: part })) : part));
   const paragraph = (p) =>
     /instagram/i.test(p)
       ? el("p", {}, p.split(HANDLE).flatMap((part, i) => (i % 2 ? [instagramLink(part)] : bold(part))))
