@@ -3,6 +3,7 @@
  * and nowhere else. In production a missing variable is an error; `pnpm dev` falls back to a
  * memory store with sample content and the passcode "dev".
  */
+import { gunzipSync } from "node:zlib";
 import type { RecapContent } from "./content.js";
 import type { FamilyDeps } from "./handlers.js";
 import { MemoryFamilyStore } from "./memory-store.js";
@@ -29,16 +30,22 @@ const resendNoteNotifier = (options: { apiKey: string; from: string; to: string 
   if (!response.ok) throw new Error(`resend responded ${response.status}`);
 };
 
+/** Prefix for a gzip-compressed, base64-encoded value, which keeps a long recap under Vercel's 64 KB variable limit. */
+const GZIP_PREFIX = "gzip:";
+
 /**
  * Recap text can live in the FAMILY_CONTENT_JSON environment variable instead of the bucket, so
  * names and stories stay out of this public repository without an upload step. It wins over the
- * bucket when set. Invalid JSON is a configuration error, not an empty recap.
+ * bucket when set. The value is plain JSON, or "gzip:" followed by base64 of the gzipped JSON.
+ * Invalid JSON is a configuration error, not an empty recap.
  */
 export function withEnvContent(store: FamilyStore, json: string | undefined): FamilyStore {
   if (!json?.trim()) return store;
   let content: RecapContent;
   try {
-    content = JSON.parse(json) as RecapContent;
+    const value = json.trim();
+    const text = value.startsWith(GZIP_PREFIX) ? gunzipSync(Buffer.from(value.slice(GZIP_PREFIX.length), "base64")).toString("utf8") : value;
+    content = JSON.parse(text) as RecapContent;
   } catch {
     throw new Error("FAMILY_CONTENT_JSON is not valid JSON.");
   }
